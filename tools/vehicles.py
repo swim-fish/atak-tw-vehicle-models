@@ -1855,6 +1855,913 @@ def ambulance(i):
     return _ambulance(i, L, hw, 2.48, livery)
 
 
+# ---- second batch: helpers ---------------------------------------------------
+def diag_stripes(c, u0, v0, u1, v1, c1, c2, pitch=0.2):
+    """45-degree diagonal stripes of c1 on c2 filling the rectangle."""
+    c.rect(u0, v0, u1, v1, c2)
+    h = v1 - v0
+    u = u0 - h - 2 * pitch
+    k = 0
+    while u < u1 + pitch:
+        if k % 2 == 0:
+            band = [(u, v0), (u + pitch, v0), (u + pitch + h, v1), (u + h, v1)]
+            cp = _clip(band, u0, v0, u1, v1)
+            if len(cp) >= 3:
+                c.poly(cp, c1)
+        u += pitch
+        k += 1
+
+
+def dish_plan(c, x, s, r):
+    """Satellite dish stowed face up, seen from above: shaded bowl, feed and three struts."""
+    for f, col in ((1.0, "#7d8287"), (0.92, "#c3c8cd"), (0.72, "#d6dade"), (0.45, "#e6e9ec")):
+        c.circle(x, s, r * f, col)
+    fs = s + r * 0.15
+    for a in (-math.pi / 2, math.pi / 6, 5 * math.pi / 6):
+        c.line([(x + r * 0.9 * math.cos(a), s + r * 0.9 * math.sin(a)), (x, fs)], "#3a3d40",
+               max(0.025, r * 0.05))
+    c.circle(x, fs, r * 0.12, "#2a2a2a")
+
+
+def bar_plan(m: Model, x0, s0, x1, s1, w, y0, y1, color=P):
+    """Straight bar of width w between two plan points (arms at any angle)."""
+    ln = math.hypot(x1 - x0, s1 - s0)
+    nx, ns = -(s1 - s0) / ln * w / 2, (x1 - x0) / ln * w / 2
+    pts = [(x0 + nx, s0 + ns), (x1 + nx, s1 + ns), (x1 - nx, s1 - ns), (x0 - nx, s0 - ns)]
+    m.loft(pts, y0, pts, y1, color)
+    return pts
+
+
+def _coach(m: Model, L, hw, *, floor, top, roof):
+    """Box coach body with a slightly inset roof cap (police bus, command post)."""
+    lower = [(-hw + 0.12, 0.0), (hw - 0.12, 0.0), (hw, 0.12), (hw, L - 0.1), (hw - 0.1, L),
+             (-hw + 0.1, L), (-hw, L - 0.1), (-hw, 0.12)]
+    m.loft(lower, floor, lower, top, P)
+    cap = [(-hw + 0.2, 0.25), (hw - 0.2, 0.25), (hw - 0.06, 0.4), (hw - 0.06, L - 0.15),
+           (-hw + 0.06, L - 0.15), (-hw + 0.06, 0.4)]
+    m.loft([(-hw + 0.12, 0.0), (hw - 0.12, 0.0), (hw, 0.12), (hw, L - 0.1), (-hw, L - 0.1),
+            (-hw, 0.12)], top, cap, roof, P, skip=("bottom",))
+
+
+# ---- second batch: fire ------------------------------------------------------
+def fire_hazmat(i):
+    """Hazmat response unit: box body, roof decon tent pack, air cylinders, awnings, ~8.8 x 2.49 x 3.45."""
+    L, hw = 8.8, 1.24
+    m = Model(i, L)
+    chassis(m, 0.4, L - 0.3, hw)
+    truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED, crew=True,
+              lights=FIRE_BAR)
+    b0, by0, by1 = 2.5, 0.75, 3.15
+    box_body(m, b0, L, hw, by0, by1, RED)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    fr.rect(-hw, 3.01, hw, by1, RED)
+    # roof: hazard band behind the cab, awning cases on both edges, decon tent pack,
+    # spare air cylinders, detector mast at the rear
+    t.rect(-hw, b0, hw, L, shade(RED, -0.06))
+    diag_stripes(t, -hw + 0.24, b0 + 0.08, hw - 0.24, b0 + 0.5, BLACK, YELLOW, pitch=0.16)
+    for sg in (-1, 1):
+        x = sg * (hw - 0.12)
+        m.cyl_s(b0 + 0.1, L - 0.1, x, by1 + 0.1, 0.1, P, seg=8)
+        t.rect(x - 0.1, b0 + 0.1, x + 0.1, L - 0.1, "#8d9297", outline="#5f656b", width=0.02)
+        t.line([(x, b0 + 0.15), (x, L - 0.15)], "#b4b9be", 0.04)
+    sd.rect(b0 + 0.1, by1, L - 0.1, by1 + 0.2, "#8d9297")
+    m.box(b0 + 0.7, b0 + 2.3, -0.85, 0.85, by1, by1 + 0.38, P, front=YELLOW, rear=YELLOW)
+    t.rect(-0.85, b0 + 0.7, 0.85, b0 + 2.3, YELLOW, outline=shade(YELLOW, -0.4), width=0.03)
+    for s in (b0 + 1.2, b0 + 1.8):
+        t.line([(-0.8, s), (0.8, s)], shade(YELLOW, -0.3), 0.03)
+    sd.rect(b0 + 0.7, by1, b0 + 2.3, by1 + 0.38, YELLOW)
+    for x in (-0.6, -0.2, 0.2, 0.6):
+        m.cyl_s(b0 + 2.6, b0 + 4.3, x, by1 + 0.17, 0.17, P, seg=8)
+        t.rect(x - 0.17, b0 + 2.6, x + 0.17, b0 + 4.3, WHITE)
+        t.rect(x - 0.07, b0 + 2.65, x + 0.07, b0 + 4.25, shade(WHITE, -0.12))
+        t.rect(x - 0.17, b0 + 4.15, x + 0.17, b0 + 4.3, "#2a2a2a")
+    t.rect(-0.8, b0 + 3.2, 0.8, b0 + 3.32, DARK)                 # cylinder strap
+    sd.rect(b0 + 2.6, by1, b0 + 4.3, by1 + 0.34, WHITE)
+    m.box(L - 1.5, L - 0.5, -0.7, 0.7, by1, by1 + 0.3, P, front=ALU, rear=ALU)
+    t.rect(-0.7, L - 1.5, 0.7, L - 0.5, ALU, outline=shade(ALU, -0.4), width=0.03)
+    m.cyl_y(L - 1.0, 0.0, by1 + 0.3, by1 + 0.5, 0.05, DARK, seg=6)         # detector mast
+    m.box(L - 1.12, L - 0.88, -0.12, 0.12, by1 + 0.5, by1 + 0.6, WHITE)
+    t.rect(-0.12, L - 1.12, 0.12, L - 0.88, WHITE, outline=DARK, width=0.02)
+    sd.rect(L - 1.5, by1, L - 0.5, by1 + 0.3, ALU)
+    for a, b in ((2.65, 4.4), (4.55, 6.3), (6.45, 8.6)):
+        shutter(sd, a, 1.2, b, 3.0)
+    stripe(m, 0.12, L, 1.0, 1.13, WHITE)
+    stripe(m, b0, L, 1.13, 1.2, YELLOW)
+    strobes(m, (2.7, 5.6, 8.6), 3.05)
+    _fire_rear(m, hw, by0, by1, shutter_top=3.0)
+    rear_bumper(m, L, hw, 0.55, 0.8)
+    wheels(m, hw, 0.52, [(1.35, False), (5.75, True)])
+    return m
+
+
+def fire_lighting(i):
+    """Lighting unit: generator body, floodlight mast stowed forward, lamp array over the cab, ~7.8 x 2.45 x 3.3."""
+    L, hw = 7.8, 1.22
+    m = Model(i, L)
+    chassis(m, 0.4, L - 0.3, hw)
+    truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.88, roof=2.85, color=RED, crew=True,
+              lights=FIRE_BAR)
+    b0, by0, by1 = 2.55, 0.75, 2.85
+    box_body(m, b0, L, hw, by0, by1, RED)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    # roof: dark deck, generator grille and exhaust at the rear, mast pivot, mast tube
+    t.rect(-hw + 0.06, b0 + 0.06, hw - 0.06, L - 0.06, "#4a4d51")
+    louvres(t, -0.95, L - 1.75, 0.95, L - 0.25, "#8d9297", pitch=0.07, vertical=True)
+    m.cyl_y(L - 1.0, hw - 0.3, by1, by1 + 0.4, 0.08, DARK, seg=6, top=BLACK)
+    t.circle(hw - 0.3, L - 1.0, 0.09, BLACK)
+    m.box(L - 2.45, L - 1.95, -0.4, 0.4, by1, by1 + 0.32, P, front=DARK, rear=DARK)
+    t.rect(-0.4, L - 2.45, 0.4, L - 1.95, "#2b2d30", outline=GREY, width=0.02)
+    ms0, ms1 = 1.55, L - 2.1
+    m.box(ms0, ms1, -0.14, 0.14, by1 + 0.12, by1 + 0.4, P, front=GREY, rear=GREY)
+    t.rect(-0.14, ms0, 0.14, ms1, SILVER, outline=GREY, width=0.02)
+    for s in (b0 + 0.3, 3.9, 4.6):
+        t.rect(-0.14, s, 0.14, s + 0.07, GREY)
+    m.box(b0 + 0.05, b0 + 0.25, -0.3, 0.3, by1, by1 + 0.12, DARK)          # mast rest
+    m.box(1.45, 1.65, -0.3, 0.3, 2.85, 3.0, DARK)                         # rest on the cab
+    sd.rect(ms0, by1 + 0.12, ms1, by1 + 0.4, SILVER)
+    sd.rect(L - 2.45, by1, L - 1.95, by1 + 0.32, "#2b2d30")
+    # lamp head: 2 x 4 floodlights on a frame resting over the cab, light bar ahead of it
+    lh0, lh1 = 0.72, 1.62
+    m.box(lh0, lh1, -1.05, 1.05, 3.0, 3.28, P, rear=DARK)
+    t.rect(-1.05, lh0, 1.05, lh1, DARK)
+    for s in (lh0 + 0.06, lh0 + 0.47):
+        for k in range(4):
+            x = -1.0 + k * 0.5
+            lamp(t, x + 0.03, s, x + 0.47, s + 0.37, LAMP)
+            t.rect(x + 0.16, s + 0.12, x + 0.34, s + 0.25, "#fff6c8")
+    sd.rect(lh0, 3.0, lh1, 3.28, DARK)
+    fr.rect(-1.05, 3.0, 1.05, 3.28, DARK)
+    for k in range(4):
+        fr.rect(-1.0 + k * 0.5 + 0.05, 3.04, -1.0 + k * 0.5 + 0.45, 3.24, "#c8ccd0")
+    # sides: generator louvres, lockers, small side floodlights
+    louvres(sd, L - 2.0, 1.3, L - 0.25, 2.6, shade(RED, -0.15), pitch=0.08)
+    for a, b in ((2.7, 4.1), (4.25, 5.65)):
+        shutter(sd, a, 1.2, b, 2.65)
+    for s in (2.9, 5.4):
+        lamp(sd, s - 0.18, 2.68, s + 0.18, 2.82, LAMP)
+    stripe(m, 0.12, L, 1.0, 1.13, WHITE)
+    strobes(m, (2.7, 7.6), 2.7)
+    _fire_rear(m, hw, by0, by1, shutter_top=2.65)
+    rear_bumper(m, L, hw, 0.55, 0.8)
+    wheels(m, hw, 0.52, [(1.35, False), (5.45, True)])
+    return m
+
+
+# ---- second batch: police ----------------------------------------------------
+def police_bus(i):
+    """Large police personnel carrier (coach body), blue front and rear, window grilles, ~11.0 x 2.5 x 3.45."""
+    L, hw = 11.0, 1.25
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    for c in (t, sd, fr, r):
+        c.fill(WHITE)
+    floor, top, roof = 0.35, 3.05, 3.18
+    _coach(m, L, hw, floor=floor, top=top, roof=roof)
+    # plan: blue front and rear caps, light bar, air conditioner, hatches
+    t.rect(-hw, 0.0, hw, 1.35, BLUE)
+    t.rect(-hw, L - 1.0, hw, L, BLUE)
+    t.rect(-hw + 0.06, 1.35, hw - 0.06, L - 1.0, "#f4f5f6")
+    for s in frange(2.6, L - 1.2, 1.25):
+        t.line([(-hw + 0.1, s), (hw - 0.1, s)], "#d4d7da", 0.02)
+    glass_panel(t, [(-hw + 0.12, 0.0), (hw - 0.12, 0.0), (hw - 0.2, 0.22), (-hw + 0.2, 0.22)])
+    light_bar(m, 0.6, roof, 0.95, POLICE_BAR, depth=0.3, h=0.12)
+    m.box(4.0, 6.4, -0.9, 0.9, roof, roof + 0.25, P, front=WHITE, rear=WHITE)
+    t.rect(-0.9, 4.0, 0.9, 6.4, "#a9aeb3", outline="#5f656b", width=0.04)
+    for s in (4.6, 5.8):
+        for x in (-0.45, 0.45):
+            t.circle(x, s, 0.3, "#5f656b")
+            t.circle(x, s, 0.24, "#3a3f45")
+    sd.rect(4.0, roof, 6.4, roof + 0.25, "#c3c7cb")
+    for s in (2.6, 8.2, 9.4):
+        t.rect(-0.35, s - 0.3, 0.35, s + 0.3, "#c8ccd0", outline="#8d9297", width=0.02)
+    # sides: blue skirt and stripe, window band covered by grilles, front door
+    sd.rect(0, floor, L, 1.2, BLUE)
+    sd.rect(0, 2.82, L, 2.95, BLUE)
+    glass_panel(sd, [(0.2, 1.35), (L - 0.2, 1.35), (L - 0.2, 2.65), (0.3, 2.72)])
+    for s in frange(0.25, L - 0.2, 0.09):
+        sd.line([(s, 1.35), (s, 2.7)], "#9aa0a6", 0.014)
+    for y in frange(1.42, 2.7, 0.18):
+        sd.line([(0.2, y), (L - 0.2, y)], "#9aa0a6", 0.014)
+    for s in frange(1.6, L - 0.4, 1.4):
+        sd.rect(s - 0.05, 1.35, s + 0.05, 2.7, "#1a1f25")
+    sd.rect(0.35, floor, 1.25, 2.75, "#1f2a33", outline="#9aa0a6", width=0.03)
+    sd.rect(0.12, 1.22, L - 0.12, 1.3, WHITE)
+    # front: windscreen with grille, blue lower face, lamps
+    fr.rect(-hw, floor, hw, 1.0, BLUE)
+    glass_panel(fr, [(-hw + 0.1, 1.05), (hw - 0.1, 1.05), (hw - 0.1, 2.6), (-hw + 0.1, 2.6)])
+    for x in frange(-hw + 0.15, hw - 0.1, 0.12):
+        fr.line([(x, 1.08), (x, 2.57)], "#8a9096", 0.016)
+    fr.rect(-hw + 0.25, 2.66, hw - 0.25, 2.92, "#151515")
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.08), sg * (hw - 0.4)))
+        lamp(fr, a, 0.55, b, 0.72, LAMP)
+    fr.rect(-hw, floor, hw, 0.47, "#5b6066")
+    r.rect(-hw, floor, hw, 1.2, BLUE)
+    glass_panel(r, [(-hw + 0.25, 2.0), (hw - 0.25, 2.0), (hw - 0.25, 2.7), (-hw + 0.25, 2.7)])
+    for x in frange(-hw + 0.3, hw - 0.2, 0.12):
+        r.line([(x, 2.02), (x, 2.68)], "#8a9096", 0.016)
+    louvres(r, -hw + 0.25, 1.25, hw - 0.25, 1.85, "#c8ccd0", pitch=0.08)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.06), sg * (hw - 0.22)))
+        lamp(r, a, 0.6, b, 1.6, TAIL)
+    mirrors(m, 0.0, hw, 2.0, out=0.18, h=0.35, arm_y=2.6)
+    wheels(m, hw, 0.5, [(2.5, False), (8.2, True)], width=0.3)
+    return m
+
+
+def tow_truck(i):
+    """Light-truck wrecker (boom and rear wheel-lift), the usual Taiwan illegal-parking tow type, ~6.9 x 1.95 x 2.6."""
+    L, hw = 6.9, 0.97
+    m = Model(i, L)
+    chassis(m, 0.3, 6.3, hw, 0.38, 0.72)
+    truck_cab(m, length=1.85, hw=hw, floor=0.62, belt=1.45, roof=2.2, color=WHITE,
+              lights=[AMBER, "#ffd060", AMBER, AMBER, "#ffd060", AMBER], slope=0.2,
+              chamfer=0.12)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    b0, b1 = 2.05, 6.0
+    m.box(b0, b1, -hw, hw, 0.72, 1.05, P, front=DARK)
+    t.rect(-hw, b0, hw, b1, "#55595d")
+    tread(t, -0.55, b0 + 2.0, 0.55, b1 - 0.08, base="#7d8287")
+    sd.rect(b0, 0.72, b1, 1.05, WHITE)
+    # tool boxes either side and a headboard behind the cab
+    for sg in (-1, 1):
+        a, b = sorted((sg * hw, sg * (hw - 0.42)))
+        m.box(b0 + 0.1, b0 + 1.9, a, b, 1.05, 1.6, P, front=WHITE, rear=WHITE)
+        t.rect(a, b0 + 0.1, b, b0 + 1.9, WHITE, outline=GREY, width=0.025)
+        t.line([(a + 0.05, b0 + 1.0), (b - 0.05, b0 + 1.0)], GREY, 0.02)
+    m.box(b0, b0 + 0.1, -hw + 0.05, hw - 0.05, 1.05, 2.15, DARK)
+    for s0, s1 in ((b0 + 0.1, b0 + 1.0), (b0 + 1.0, b0 + 1.9)):
+        sd.rect(s0, 1.05, s1, 1.6, WHITE, outline=GREY, width=0.02)
+    # boom: tower behind the toolboxes, boom running back past the deck, hook block
+    m.box(b0 + 1.95, b0 + 2.4, -0.38, 0.38, 1.05, 2.05, P, front=YELLOW, rear=YELLOW)
+    t.rect(-0.38, b0 + 1.95, 0.38, b0 + 2.4, shade(YELLOW, -0.12), outline=DARK, width=0.02)
+    m.box(b0 + 2.0, L - 0.55, -0.15, 0.15, 2.05, 2.35, P, front=YELLOW, rear=YELLOW)
+    t.rect(-0.15, b0 + 2.0, 0.15, L - 0.55, YELLOW, outline=shade(YELLOW, -0.45), width=0.02)
+    t.rect(-0.1, L - 0.75, 0.1, L - 0.55, DARK)
+    m.box(L - 0.72, L - 0.58, -0.06, 0.06, 1.35, 2.05, DARK)                # cable and hook
+    sd.rect(b0 + 1.95, 1.05, b0 + 2.4, 2.05, YELLOW)
+    sd.rect(b0 + 2.0, 2.05, L - 0.55, 2.35, YELLOW)
+    sd.rect(L - 0.72, 1.35, L - 0.58, 2.05, DARK)
+    m.cyl_s(b0 + 2.3, b0 + 3.5, 0.0, 1.9, 0.07, CHROME, seg=6)             # lift ram
+    # wheel-lift: beam from under the deck, cross bar and yellow forks at the tail
+    m.box(b1 - 0.3, L - 0.32, -0.14, 0.14, 0.3, 0.46, DARK)
+    m.box(L - 0.32, L, -0.95, 0.95, 0.2, 0.4, P)
+    t.rect(-0.95, L - 0.32, 0.95, L, DARK)
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.5, sg * 0.95))
+        m.box(L - 0.62, L - 0.32, a, b, 0.2, 0.36, P)
+        t.rect(a, L - 0.62, b, L - 0.0, YELLOW, outline=DARK, width=0.02)
+    t.rect(-0.14, b1, 0.14, L - 0.32, DARK)
+    sd.rect(L - 0.62, 0.2, L, 0.4, YELLOW)
+    r.rect(-0.95, 0.2, 0.95, 0.4, YELLOW)
+    r.rect(-hw, 0.72, hw, 1.05, WHITE)
+    chevrons(r, -hw + 0.03, 0.74, hw - 0.03, 1.03, CHEV_RED, WHITE, pitch=0.1)
+    r.rect(-0.38, 1.05, 0.38, 2.35, YELLOW)
+    tail_lights(m, hw, 1.06, h=0.16, w=0.14)
+    sd.rect(0.12, 0.88, 1.95, 1.02, BLUE)
+    sd.rect(b0, 0.8, b1, 0.92, BLUE)
+    wheels(m, hw, 0.37, [(1.05, False), (4.55, True)], width=0.21)
+    return m
+
+
+# ---- second batch: sanitation ------------------------------------------------
+def street_sweeper(i):
+    """Truck-mounted road sweeper: water tank, hopper, gutter brooms either side, ~7.4 x 3.3 (brooms) x 2.95."""
+    L, hw = 7.4, 1.2
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    chassis(m, 0.4, L - 0.3, hw)
+    # gutter brooms behind the cab; painted first so the body plan paint covers their
+    # hidden inner part
+    bs = 2.62
+    for sg in (-1, 1):
+        x = sg * 1.26
+        m.cyl_y(bs, x, 0.0, 0.14, 0.42, P, seg=14)
+        m.cyl_y(bs, x, 0.14, 0.38, 0.12, DARK, seg=8)
+        t.circle(x, bs, 0.42, "#2a2a2a")
+        for k in range(12):
+            a = k * math.pi / 6
+            t.line([(x + 0.16 * math.cos(a), bs + 0.16 * math.sin(a)),
+                    (x + 0.4 * math.cos(a), bs + 0.4 * math.sin(a))], "#4a4d50", 0.03)
+        t.circle(x, bs, 0.14, ORANGE)
+        a, b = sorted((sg * (hw - 0.4), x))
+        m.box(bs - 0.06, bs + 0.06, a, b, 0.3, 0.38, DARK)
+    sd.rect(bs - 0.42, 0.0, bs + 0.42, 0.14, "#2a2a2a")
+    sd.rect(bs - 0.12, 0.14, bs + 0.12, 0.38, DARK)
+    m.box(bs - 0.5, bs + 1.6, -0.55, 0.55, 0.12, 0.42, DARK)               # main broom box
+    truck_cab(m, length=1.95, hw=hw, floor=0.95, belt=1.78, roof=2.55, color=WHITE,
+              lights=[AMBER] * 4, light_half=0.45)
+    # water tank (blue) and hopper (white) with fan housing
+    w0, w1, h0 = 2.2, 3.35, 3.4
+    m.box(w0, w1, -hw, hw, 0.85, 2.45, P, front=DARK, side_inset=0.12)
+    t.rect(-hw, w0, hw, w1, "#2c6db0")
+    t.rect(-hw + 0.12, w0 + 0.05, hw - 0.12, w1 - 0.05, "#3a7cc0")
+    hatch(t, 0.0, (w0 + w1) / 2, 0.24, "#c8ccd0")
+    sd.rect(w0, 0.85, w1, 2.45, "#2c6db0")
+    m.box(h0, L, -hw, hw, 0.8, 2.6, P, front=WHITE)
+    m.box(h0, L - 0.05, -hw, hw, 2.6, 2.85, P, side_inset=0.18, front=WHITE, rear_inset=0.15)
+    t.rect(-hw, h0, hw, L, WHITE)
+    t.rect(-hw, h0, -hw + 0.18, L, shade(WHITE, -0.08))
+    t.rect(hw - 0.18, h0, hw, L, shade(WHITE, -0.08))
+    m.box(h0 + 0.3, h0 + 1.6, -0.75, 0.75, 2.85, 3.0, P, front=WHITE, rear=WHITE)
+    louvres(t, -0.75, h0 + 0.3, 0.75, h0 + 1.6, "#9aa0a6", pitch=0.07, vertical=True)
+    t.circle(0.0, h0 + 0.95, 0.45, "#6b7176")
+    t.circle(0.0, h0 + 0.95, 0.12, DARK)
+    for sg in (-1, 1):
+        m.cyl_y(L - 0.45, sg * (hw - 0.3), 2.85, 3.0, 0.1, AMBER, seg=6)
+    t.rect(-hw, L - 0.12, hw, L, ORANGE)
+    sd.rect(h0, 0.8, L, 2.85, WHITE)
+    sd.rect(h0 + 0.3, 2.85, h0 + 1.6, 3.0, "#c8ccd0")
+    sd.rect(h0, 1.0, L, 1.15, ORANGE)
+    sd.rect(0.12, 1.02, w0 - 0.05, 1.15, ORANGE)
+    sd.rect(h0 + 0.15, 1.3, L - 0.15, 2.55, None, outline="#9aa0a6", width=0.025)
+    sd.line([(L - 0.6, 1.3), (L - 0.6, 2.55)], "#9aa0a6", 0.025)
+    sd.rect(h0 - 0.05, 0.12, L - 0.4, 0.42, DARK)
+    # rear: tipping door with an amber arrow board
+    r.rect(-hw, 0.8, hw, 2.85, WHITE)
+    r.rect(-0.85, 1.55, 0.85, 2.6, "#1a1a1a")
+    for k, x in enumerate(frange(-0.7, 0.75, 0.2)):
+        r.circle(x, 2.07, 0.06, AMBER)
+    r.poly([(0.45, 2.3), (0.75, 2.07), (0.45, 1.84)], AMBER)
+    chevrons(r, -hw + 0.05, 0.85, hw - 0.05, 1.45, CHEV_RED, WHITE, pitch=0.12)
+    tail_lights(m, hw, 0.6, h=0.18)
+    wheels(m, hw, 0.47, [(1.2, False), (5.15, True)])
+    return m
+
+
+def grab_truck(i):
+    """Bulky-waste grab truck: knuckle crane behind the cab, folded boom, grab resting in a tall open bed, ~7.6 x 2.4 x 3.0."""
+    L, hw = 7.6, 1.2
+    m = Model(i, L)
+    chassis(m, 0.4, L - 0.3, hw)
+    truck_cab(m, length=1.95, hw=hw, floor=0.95, belt=1.78, roof=2.55, color=YELLOW,
+              lights=[AMBER] * 4, light_half=0.45)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    CR, BED = "#e8641c", "#2f5d3a"
+    cs = 2.45
+    m.box(cs - 0.35, cs + 0.35, -hw, hw, 0.8, 1.3, P, front=DARK)
+    t.rect(-hw, cs - 0.35, hw, cs + 0.35, "#3a3d40")
+    sd.rect(cs - 0.35, 0.8, cs + 0.35, 1.3, DARK)
+    m.box(cs - 0.15, cs + 0.15, -hw - 0.05, hw + 0.05, 0.4, 0.8, DARK)      # stabilisers
+    # open tub bed: tall green sides, mixed bulky waste inside
+    b0 = cs + 0.4
+    m.box(b0, L, -hw, hw, 0.8, 2.0, P, front=DARK)
+    t.rect(-hw, b0, hw, L, BED)
+    t.rect(-hw + 0.08, b0 + 0.08, hw - 0.08, L - 0.08, "#3d4245")
+    junk = [(-0.95, b0 + 0.2, -0.1, b0 + 1.35, "#8a6a48"),       # wardrobe panel
+            (0.05, b0 + 0.25, 0.95, b0 + 1.0, "#6f7f9a"),         # mattress
+            (-0.9, b0 + 1.55, 0.2, b0 + 2.35, "#9b5a3c"),         # sofa
+            (0.35, b0 + 1.2, 1.0, b0 + 2.6, "#b39a6e")]           # boards
+    for x0, s0, x1, s1, col in junk:
+        t.rect(x0, s0, x1, s1, col, outline=shade(col, -0.35), width=0.03)
+    t.rect(-0.85, b0 + 1.6, 0.15, b0 + 1.8, shade("#9b5a3c", -0.2))
+    for k, x in enumerate(frange(-0.9, 1.0, 0.3)):
+        t.line([(x, L - 1.6), (x + 0.25, L - 0.15)], "#4f7a3a", 0.06)    # branches
+    sd.rect(b0, 0.8, L, 2.0, BED)
+    for s in frange(b0 + 0.5, L - 0.2, 0.7):
+        sd.rect(s - 0.04, 0.8, s + 0.04, 2.0, shade(BED, -0.25))
+    sd.rect(b0, 1.9, L, 2.0, shade(BED, -0.2))
+    r.rect(-hw, 0.8, hw, 2.0, BED)
+    r.rect(-hw + 0.08, 0.85, hw - 0.08, 1.95, None, outline=shade(BED, -0.3), width=0.04)
+    # crane: column, inner boom back over the bed, outer boom folded under it, grab
+    m.cyl_y(cs, 0.0, 1.3, 2.75, 0.3, P, seg=10)
+    t.circle(0, cs, 0.34, DARK)
+    t.circle(0, cs, 0.26, CR)
+    sd.rect(cs - 0.3, 1.3, cs + 0.3, 2.75, CR)
+    fr.rect(-0.3, 2.56, 0.3, 2.75, CR)
+    m.box(cs - 0.3, 5.9, -0.2, 0.2, 2.6, 2.95, P, front=CR, rear=CR)
+    t.rect(-0.2, cs - 0.3, 0.2, 5.9, CR, outline=shade(CR, -0.45), width=0.02)
+    t.rect(-0.06, cs + 0.5, 0.06, 4.3, CHROME)
+    m.box(3.6, 5.95, 0.22, 0.48, 2.2, 2.55, P, front=CR, rear=CR)
+    t.rect(0.22, 3.6, 0.48, 5.95, shade(CR, 0.12), outline=shade(CR, -0.45), width=0.02)
+    sd.rect(cs - 0.3, 2.6, 5.9, 2.95, CR)
+    sd.rect(3.6, 2.2, 5.95, 2.55, shade(CR, 0.12))
+    m.box(5.95, 6.25, -0.12, 0.48, 2.2, 2.9, P)                             # knuckle
+    t.rect(-0.12, 5.95, 0.48, 6.25, shade(CR, -0.25))
+    sd.rect(5.95, 2.2, 6.25, 2.9, shade(CR, -0.25))
+    gs = 6.75
+    m.cyl_y(gs, 0.0, 1.35, 2.25, 0.55, P, seg=10)                           # closed grab
+    m.box(gs - 0.12, gs + 0.12, -0.12, 0.12, 2.25, 2.7, DARK)
+    t.circle(0, gs, 0.55, shade(CR, -0.3))
+    for k in range(5):
+        a = -math.pi / 2 + k * 2 * math.pi / 5
+        t.poly([(0.0, gs), (0.52 * math.cos(a - 0.5), gs + 0.52 * math.sin(a - 0.5)),
+                (0.52 * math.cos(a + 0.5), gs + 0.52 * math.sin(a + 0.5))], CR)
+    t.circle(0, gs, 0.15, DARK)
+    sd.rect(gs - 0.55, 1.35, gs + 0.55, 2.25, CR)
+    sd.rect(gs - 0.12, 2.25, gs + 0.12, 2.7, DARK)
+    r.rect(-0.55, 2.0, 0.55, 2.25, CR)
+    sd.rect(0.12, 0.88, b0 - 0.1, 1.0, GREEN)
+    chevrons(r, -hw + 0.05, 0.85, hw - 0.05, 1.2, CHEV_RED, WHITE, pitch=0.12)
+    tail_lights(m, hw, 1.25, h=0.18)
+    wheels(m, hw, 0.47, [(1.2, False), (5.3, True)])
+    return m
+
+
+# ---- second batch: transport -------------------------------------------------
+def rehab_bus(i):
+    """Wheelchair-accessible paratransit van: high-roof van, side windows, rear wheelchair lift, ~5.5 x 1.9 x 2.4."""
+    L, hw = 5.35, 0.95
+    m = Model(i, L + 0.16)
+    floor, belt, roof = 0.32, 1.05, 2.38
+    _van(m, L, hw, floor=floor, belt=belt, roof=roof, color=WHITE, nose=0.85, ws=1.55)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    # high roof: moulded ribs, roof vent, rear air conditioner
+    t.rect(-hw + 0.1, 1.75, hw - 0.1, L - 0.1, None, outline=shade(WHITE, -0.12), width=0.02)
+    for x in (-0.55, -0.2, 0.2, 0.55):
+        t.line([(x, 1.85), (x, L - 0.2)], shade(WHITE, -0.1), 0.05)
+    hatch(t, 0, 2.3, 0.22, mix(WHITE, GREY, 0.25))
+    m.box(3.7, 4.65, -0.55, 0.55, roof, roof + 0.16, P, rear=WHITE)
+    louvres(t, -0.55, 3.7, 0.55, 4.65, mix(WHITE, GREY, 0.3), pitch=0.07)
+    t.circle(0, 4.17, 0.27, mix(WHITE, GREY, 0.45))
+    sd.rect(3.7, roof, 4.65, roof + 0.16, mix(WHITE, GREY, 0.3))
+    # sides: passenger windows, sliding door, green service band
+    for a, b in ((2.0, 2.95), (3.05, 4.0), (4.1, L - 0.2)):
+        glass_panel(sd, [(a, belt + 0.15), (b, belt + 0.15), (b, roof - 0.35), (a, roof - 0.35)])
+    sd.rect(1.95, floor + 0.1, 3.0, roof - 0.12, None, outline=shade(WHITE, -0.3), width=0.015)
+    sd.rect(0.1, 0.7, L - 0.05, 0.88, "#1f9a6a")
+    sd.rect(0.1, 0.9, L - 0.05, 0.95, "#f28c00")
+    # rear: wheelchair lift platform folded up against the rear doors
+    m.box(L, L + 0.16, -0.65, 0.65, 0.28, 1.75, P)
+    t.rect(-0.65, L, 0.65, L + 0.16, "#5a5f64")
+    t.rect(-0.62, L + 0.03, 0.62, L + 0.13, CHEV_YEL)                      # platform edge
+    r.rect(-0.65, 0.28, 0.65, 1.75, "#7d8287", outline="#4a4f55", width=0.03)
+    for y in frange(0.45, 1.7, 0.12):
+        r.line([(-0.58, y), (0.58, y)], "#6a6f74", 0.015)
+    r.rect(-0.65, 0.28, 0.65, 0.4, CHEV_YEL)
+    sd.rect(L, 0.28, L + 0.16, 1.75, "#5a5f64")
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.03), sg * (hw - 0.13)))
+        lamp(r, a, belt - 0.1, b, belt + 0.45, TAIL)
+    wheels(m, hw, 0.34, [(0.95, False), (L - 1.25, False)], width=0.22)
+    return m
+
+
+# ---- second batch: coast guard -----------------------------------------------
+def coast_guard_boat(i):
+    """35-ton class coast guard patrol craft, ~21 x 5 m, white hull with diagonal bands.  Y = 0 is the waterline."""
+    L, hw = 21.0, 2.5
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    for c in (t, sd, fr, r):
+        c.fill(WHITE)
+    hull = [(0.0, 0.0), (1.2, 1.2), (2.0, 3.0), (2.4, 5.5), (hw, 8.0), (hw, 20.7), (2.35, L),
+            (-2.35, L), (-hw, 20.7), (-hw, 8.0), (-2.4, 5.5), (-2.0, 3.0), (-1.2, 1.2)]
+    wl = [(x * 0.92, s * 0.97 + 0.55) for x, s in hull]
+    keel = [(x * 0.4, s * 0.9 + 1.6) for x, s in hull]
+    deck_y = 1.8
+    # the underwater body is steeply V-shaped: force the side drawing so its faces do not
+    # fall back to the underside colour
+    m.loft(keel, -1.1, wl, 0.0, "@side", rear="@rear", skip=("top",))
+    m.loft(wl, 0.0, hull, deck_y, P, skip=("bottom",))
+    # superstructure: wheelhouse with raked screen, mast and radar, roof gear
+    c0, c1 = 6.6, 13.6
+    m.box(c0, c1, -1.95, 1.95, deck_y, 4.0, P, front_inset=0.7, side_inset=0.12)
+    m.cyl_y(11.6, 0.0, 4.0, 5.5, 0.1, P, seg=6)
+    m.box(11.4, 11.8, -0.95, 0.95, 5.5, 5.62, P)                          # radar scanner
+    m.box(10.9, 12.3, -0.5, 0.5, 4.0, 4.6, P, front_inset=0.15)           # mast base
+    m.cyl_y(9.2, 0.0, 4.0, 4.35, 0.25, P, seg=8)                          # searchlight
+    m.cyl_y(4.2, 0.0, deck_y, 2.55, 0.2, P, seg=8)                        # water cannon
+    m.cyl_s(3.3, 4.2, 0.0, 2.6, 0.07, DARK, seg=6)
+    m.box(1.6, 1.9, -0.25, 0.25, deck_y, 2.05, DARK)                      # windlass
+    # stowed RIB on the aft deck
+    rib = [(0.0, 15.2), (0.6, 15.6), (0.9, 16.5), (0.9, 19.2), (-0.9, 19.2), (-0.9, 16.5),
+           (-0.6, 15.6)]
+    m.loft(rib, deck_y, rib, deck_y + 0.55, P)
+    m.box(14.0, 14.3, -1.6, 1.6, deck_y, 3.0, DARK)                       # davit frame
+    # plan
+    t.poly(hull, WHITE)
+    t.poly([(x * 0.94, s * 0.985 + 0.2) for x, s in hull], "#a7aeb3")
+    for s in frange(1.0, L - 0.3, 0.5):
+        t.line([(-0.3, s), (0.3, s)], "#9aa1a6", 0.01)
+    t.rect(-1.95, c0, 1.95, c1, WHITE, outline="#7d8287", width=0.03)
+    glass_panel(t, [(-1.83, c0 + 0.02), (1.83, c0 + 0.02), (1.83, c0 + 0.68), (-1.83, c0 + 0.68)])
+    t.rect(-1.7, c0 + 0.85, 1.7, c1 - 0.15, "#e6e9eb")
+    t.rect(-0.5, 10.9, 0.5, 12.3, "#d8dbde", outline=GREY, width=0.02)
+    t.rect(-0.95, 11.4, 0.95, 11.8, "#2a2d30")
+    t.circle(0, 11.6, 0.12, "#5f656b")
+    t.circle(0, 9.2, 0.25, "#3a3d40")
+    t.circle(0, 9.2, 0.16, LAMP)
+    t.circle(0, 4.2, 0.2, DARK)
+    t.rect(-0.07, 3.3, 0.07, 4.2, DARK)
+    t.rect(-0.25, 1.6, 0.25, 1.9, DARK)
+    for sg in (-1, 1):
+        for s in (2.6, 8.5, 19.8):
+            t.circle(sg * 2.05, s, 0.1, DARK)                            # bollards
+    t.poly(rib, "#2e3134")
+    t.poly([(x * 0.7, s * 0.95 + 0.85) for x, s in rib], "#5f656b")
+    t.rect(-0.25, 18.4, 0.25, 19.0, "#1a1a1a")
+    t.rect(-1.6, 14.0, 1.6, 14.3, DARK)
+    # side: antifouling below the waterline, boot top, diagonal coast guard bands
+    sd.rect(0, -1.1, L, 0.0, "#5a2a2a")
+    sd.rect(0, 0.0, L, 0.15, "#1a1a1a")
+    sd.poly([(4.4, 0.15), (5.6, 0.15), (4.7, deck_y), (3.5, deck_y)], "#1d4f9a")
+    sd.poly([(5.9, 0.15), (6.4, 0.15), (5.5, deck_y), (5.0, deck_y)], "#f26b1d")
+    sd.rect(0, deck_y - 0.12, L, deck_y, "#c8ccd0")
+    sd.rect(c0, deck_y, c1, 4.0, WHITE)
+    glass_panel(sd, [(c0 + 0.75, 3.0), (c1 - 0.6, 3.0), (c1 - 0.6, 3.7), (c0 + 0.6, 3.7)])
+    for s in frange(c0 + 1.8, c1 - 0.6, 1.2):
+        sd.rect(s - 0.05, 3.0, s + 0.05, 3.7, WHITE)
+    sd.rect(c1 - 1.6, deck_y + 0.1, c1 - 0.8, 3.0, "#d8dbde", outline=GREY, width=0.02)
+    sd.rect(10.9, 4.0, 12.3, 4.6, "#d8dbde")
+    sd.rect(11.5, 4.6, 11.7, 5.5, WHITE)
+    sd.rect(11.4, 5.5, 11.8, 5.62, "#2a2d30")
+    sd.rect(9.0, 4.0, 9.4, 4.35, "#3a3d40")
+    sd.rect(4.0, deck_y, 4.4, 2.55, DARK)
+    sd.rect(14.0, deck_y, 14.3, 3.0, DARK)
+    sd.poly([(15.2, deck_y), (19.2, deck_y), (19.2, deck_y + 0.55), (15.6, deck_y + 0.55)],
+            "#2e3134")
+    fr.rect(-hw, -1.1, hw, 0.0, "#5a2a2a")
+    fr.rect(-hw, 0.0, hw, 0.15, "#1a1a1a")
+    fr.rect(-1.95, deck_y, 1.95, 4.0, WHITE)
+    glass_panel(fr, [(-1.75, 3.0), (1.75, 3.0), (1.75, 3.85), (-1.75, 3.85)])
+    for x in (-0.6, 0.6):
+        fr.rect(x - 0.05, 3.0, x + 0.05, 3.85, WHITE)
+    fr.rect(-0.2, deck_y, 0.2, 2.55, DARK)
+    r.rect(-hw, -1.1, hw, 0.0, "#5a2a2a")
+    r.rect(-hw, 0.0, hw, 0.15, "#1a1a1a")
+    r.rect(-1.95, deck_y, 1.95, 4.0, WHITE)
+    r.rect(-0.5, deck_y + 0.1, 0.5, 3.6, "#d8dbde", outline=GREY, width=0.02)
+    r.rect(-1.6, deck_y, 1.6, 3.0, None, outline=DARK, width=0.1)
+    r.poly([(-0.9, deck_y), (0.9, deck_y), (0.9, deck_y + 0.55), (-0.9, deck_y + 0.55)], "#2e3134")
+    return m
+
+
+# ---- second batch: unmanned ----------------------------------------------------
+def drone_multirotor(i):
+    """Quadcopter of the 0.9 m wheelbase class used by fire / police units, 21-inch props, ~1.2 x 1.2 x 0.42."""
+    rr, d = 0.27, 0.32                        # rotor radius, motor offset from centre
+    L = 2 * (d + rr)
+    c = L / 2                                 # plan centre (s)
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    BODY, ARM, DISC = "#2b2e33", "#1c1e21", "#c9ced3"
+    for cv in (t, sd, fr, r):
+        cv.fill(BODY)
+    # landing gear: two legs per side and skids
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.17, sg * 0.2))
+        m.box(c - 0.2, c + 0.2, a, b, 0.0, 0.03, ARM)
+        for ds in (-0.12, 0.12):
+            m.box(c + ds - 0.015, c + ds + 0.015, a, b, 0.03, 0.24, ARM)
+    # body, battery on top, gimbal camera under the nose
+    m.box(c - 0.18, c + 0.18, -0.13, 0.13, 0.22, 0.34, P, front_inset=0.03, rear_inset=0.03,
+          side_inset=0.02)
+    m.box(c - 0.08, c + 0.12, -0.08, 0.08, 0.34, 0.38, P)
+    m.box(c - 0.2, c - 0.1, -0.05, 0.05, 0.12, 0.22, DARK)
+    # arms, motors, rotor discs (opaque)
+    motors = [(sx * d, c + ss * d) for ss in (-1, 1) for sx in (-1, 1)]
+    for x, s in motors:
+        bar_plan(m, x * 0.25, c + (s - c) * 0.25, x, s, 0.045, 0.3, 0.34, P)
+        m.cyl_y(s, x, 0.28, 0.38, 0.045, DARK, seg=8)
+        m.cyl_y(s, x, 0.38, 0.4, rr, P, seg=16)
+    # plan: arms, discs with blade marks, coloured tips on the front pair, body
+    for x, s in motors:
+        t.line([(x * 0.25, c + (s - c) * 0.25), (x, s)], ARM, 0.05)
+    for x, s in motors:
+        front = s < c
+        t.circle(x, s, rr, "#f26b1d" if front else "#8d9297")
+        t.circle(x, s, rr - 0.035, DISC)
+        t.circle(x, s, rr * 0.55, "#b4b9be")
+        for a in (0.4, 0.4 + math.pi):
+            t.line([(x + 0.05 * math.cos(a), s + 0.05 * math.sin(a)),
+                    (x + (rr - 0.04) * math.cos(a), s + (rr - 0.04) * math.sin(a))],
+                   "#5f656b", 0.03)
+        t.circle(x, s, 0.05, "#1a1a1a")
+    t.rect(-0.13, c - 0.18, 0.13, c + 0.18, BODY, outline="#111111", width=0.01)
+    t.rect(-0.08, c - 0.08, 0.08, c + 0.12, "#5a5f66", outline="#111111", width=0.01)
+    t.rect(-0.1, c - 0.17, 0.1, c - 0.12, "#f26b1d")
+    t.circle(0.0, c + 0.15, 0.015, "#3aaa35")
+    sd.rect(c - 0.18, 0.22, c + 0.18, 0.34, BODY)
+    sd.rect(c - 0.2, 0.12, c - 0.1, 0.22, DARK)
+    for x, s in motors:
+        sd.rect(s - rr, 0.38, s + rr, 0.4, DISC)
+        sd.rect(s - 0.03, 0.3, s + 0.03, 0.34, ARM)
+    fr.rect(-0.13, 0.22, 0.13, 0.34, BODY)
+    fr.rect(-0.1, 0.27, 0.1, 0.32, "#f26b1d")
+    fr.circle(0.0, 0.17, 0.035, "#0d0d0d")
+    for x, s in motors:
+        fr.rect(x - rr, 0.38, x + rr, 0.4, DISC)
+        r.rect(x - rr, 0.38, x + rr, 0.4, DISC)
+    r.rect(-0.13, 0.22, 0.13, 0.34, BODY)
+    r.rect(-0.04, 0.3, 0.04, 0.32, "#3aaa35")
+    return m
+
+
+# ---- second batch: command and communications ----------------------------------
+def mobile_cell_site(i):
+    """Cell-on-wheels truck: box body, telescopic mast stowed forward, sector antenna head, dish, ~8.6 x 2.45 x 3.65."""
+    L, hw = 8.6, 1.22
+    m = Model(i, L)
+    chassis(m, 0.4, L - 0.3, hw)
+    truck_cab(m, length=2.1, hw=hw, floor=1.0, belt=1.85, roof=2.7, color=WHITE,
+              lights=[AMBER] * 4, light_half=0.5)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    b0, by1 = 2.35, 3.05
+    box_body(m, b0, L, hw, 0.85, by1, WHITE)
+    fr.rect(-hw, 2.81, hw, by1, WHITE)
+    TEL = "#2f6fb5"
+    t.rect(-hw + 0.05, b0 + 0.05, hw - 0.05, L - 0.05, "#e2e5e8", outline=GREY, width=0.03)
+    # mast pivot at the rear, nested mast tube forward, antenna head over the cab
+    m.box(L - 1.1, L - 0.4, -0.35, 0.35, by1, by1 + 0.4, P, front=DARK, rear=DARK)
+    t.rect(-0.35, L - 1.1, 0.35, L - 0.4, "#3a3d40", outline=DARK, width=0.02)
+    ms0, ms1 = 1.75, L - 0.9
+    m.cyl_s(ms0, ms1, 0.0, by1 + 0.3, 0.17, P, seg=10, caps=True)
+    t.rect(-0.17, ms0, 0.17, ms1, "#bfc4c9")
+    t.rect(-0.07, ms0, 0.07, ms1, "#d9dcdf")
+    for s in (3.6, 5.2, 6.6):
+        t.rect(-0.17, s, 0.17, s + 0.08, "#7d8287")
+    sd.rect(ms0, by1 + 0.13, ms1, by1 + 0.47, "#c8ccd0")
+    m.box(b0 + 0.1, b0 + 0.3, -0.25, 0.25, by1, by1 + 0.14, DARK)           # mast rest
+    m.box(0.3, 1.8, -1.0, 1.0, 2.95, 3.15, P, rear=DARK, front=DARK)       # head frame
+    m.box(1.6, 1.8, -0.2, 0.2, 2.7, 2.95, DARK)                           # head rest
+    t.rect(-1.0, 0.3, 1.0, 1.8, "#3a3d40")
+    for x in (-0.68, 0.0, 0.68):
+        m.box(0.35, 1.75, x - 0.27, x + 0.27, 3.15, 3.3, P, front=WHITE, rear=WHITE)
+        t.rect(x - 0.27, 0.35, x + 0.27, 1.75, WHITE, outline="#8d9297", width=0.03)
+        t.line([(x, 0.45), (x, 1.65)], "#d0d4d8", 0.03)
+    sd.rect(0.3, 2.95, 1.8, 3.15, "#3a3d40")
+    sd.rect(0.35, 3.15, 1.75, 3.3, WHITE)
+    fr.rect(-1.0, 2.95, 1.0, 3.15, "#3a3d40")
+    for x in (-0.68, 0.0, 0.68):
+        fr.rect(x - 0.27, 3.15, x + 0.27, 3.3, WHITE)
+    # satellite dish stowed face up (rear left), microwave dish, generator grille (right)
+    ds, dx = 6.7, -0.68
+    m.cyl_y(ds, dx, by1, by1 + 0.22, 0.48, P, seg=14)
+    dish_plan(t, dx, ds, 0.48)
+    sd.rect(ds - 0.48, by1, ds + 0.48, by1 + 0.22, "#c8ccd0")
+    m.cyl_y(4.0, -0.7, by1, by1 + 0.15, 0.3, P, seg=10)
+    t.circle(-0.7, 4.0, 0.3, "#d0d4d8")
+    t.circle(-0.7, 4.0, 0.12, "#b4b9be")
+    louvres(t, 0.35, 3.0, 1.05, 5.4, "#9aa0a6", pitch=0.07)
+    for s, x in ((b0 + 0.3, -hw + 0.2), (b0 + 0.3, hw - 0.2), (L - 0.25, -hw + 0.2),
+                 (L - 0.25, hw - 0.2)):
+        t.circle(x, s, 0.07, DARK)
+    # sides and rear
+    sd.rect(b0, 1.05, L, 1.25, TEL)
+    sd.rect(0.12, 1.05, 2.2, 1.18, TEL)
+    for s0, s1 in ((2.55, 4.0), (4.15, 5.6), (5.75, 7.2)):
+        sd.rect(s0, 1.35, s1, 2.9, WHITE, outline=GREY, width=0.025)
+        sd.rect(s0 + 0.6, 2.05, s0 + 0.75, 2.15, DARK)
+    louvres(sd, 7.35, 1.6, L - 0.15, 2.85, "#c8ccd0", pitch=0.07)
+    r.rect(-hw + 0.1, 1.35, -0.03, 2.95, WHITE, outline=GREY, width=0.025)
+    r.rect(0.03, 1.35, hw - 0.1, 2.95, WHITE, outline=GREY, width=0.025)
+    r.rect(-0.35, by1, 0.35, by1 + 0.4, "#3a3d40")
+    chevrons(r, -hw + 0.03, 0.87, hw - 0.03, 1.3, CHEV_RED, WHITE, pitch=0.12)
+    tail_lights(m, hw, 0.9, h=0.2)
+    for s in (b0 + 0.3, L - 0.25):
+        for sg in (-1, 1):
+            a, b = sorted((sg * (hw - 0.3), sg * (hw - 0.1)))
+            m.box(s - 0.1, s + 0.1, a, b, 0.2, 0.85, DARK)                 # levelling jacks
+    rear_bumper(m, L, hw, 0.55, 0.78)
+    wheels(m, hw, 0.5, [(1.25, False), (5.9, True)])
+    return m
+
+
+def mobile_command(i):
+    """Mobile command post on a coach body: roof satellite dish, camera mast, awning, light bar, ~10.5 x 2.5 x 3.6."""
+    L, hw = 10.5, 1.25
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    for c in (t, sd, fr, r):
+        c.fill(WHITE)
+    floor, top, roof = 0.32, 3.0, 3.12
+    _coach(m, L, hw, floor=floor, top=top, roof=roof)
+    NV = "#1d2a44"
+    t.rect(-hw, 0.0, hw, L, "#e6e8ea")
+    t.rect(-hw + 0.06, 0.25, hw - 0.06, L - 0.15, "#f4f5f6")
+    glass_panel(t, [(-hw + 0.12, 0.0), (hw - 0.12, 0.0), (hw - 0.2, 0.22), (-hw + 0.2, 0.22)])
+    light_bar(m, 0.5, roof, 1.0, [FIRE_LIGHT, LIGHT_BLUE, FIRE_LIGHT, LIGHT_BLUE, FIRE_LIGHT,
+                                  LIGHT_BLUE], depth=0.3, h=0.12)
+    # roof: AC units, big satellite dish stowed face up, camera mast, awning roll
+    for s0 in (1.4, 8.6):
+        m.box(s0, s0 + 1.1, -0.75, 0.55, roof, roof + 0.22, P, front=WHITE, rear=WHITE)
+        louvres(t, -0.75, s0, 0.55, s0 + 1.1, "#a9aeb3", pitch=0.07)
+        t.circle(-0.1, s0 + 0.55, 0.3, "#6b7176")
+        sd.rect(s0, roof, s0 + 1.1, roof + 0.22, "#c3c7cb")
+    ds = 5.6
+    m.cyl_y(ds, -0.1, roof, roof + 0.18, 0.2, DARK, seg=8)
+    m.cyl_y(ds, -0.1, roof + 0.18, roof + 0.42, 0.85, P, seg=16)
+    dish_plan(t, -0.1, ds, 0.85)
+    sd.rect(ds - 0.85, roof + 0.18, ds + 0.85, roof + 0.42, "#c8ccd0")
+    sd.rect(ds - 0.2, roof, ds + 0.2, roof + 0.18, DARK)
+    m.box(2.8, 4.4, -1.0, -0.8, roof, roof + 0.16, P)                      # camera mast
+    m.box(2.55, 2.85, -1.06, -0.74, roof, roof + 0.24, P)
+    t.rect(-1.0, 2.8, -0.8, 4.4, SILVER, outline=GREY, width=0.02)
+    t.rect(-1.06, 2.55, -0.74, 2.85, "#1a1a1a")
+    m.cyl_s(2.2, 9.4, hw - 0.14, roof + 0.1, 0.1, P, seg=8)                  # awning roll
+    t.rect(hw - 0.24, 2.2, hw - 0.04, 9.4, "#7d8287", outline="#4f555b", width=0.02)
+    t.line([(hw - 0.14, 2.25), (hw - 0.14, 9.35)], "#b4b9be", 0.04)
+    sd.rect(2.2, roof, 9.4, roof + 0.2, "#7d8287")
+    for s in (7.4, 7.9):
+        m.cyl_y(s, 0.75, roof, roof + 0.5, 0.025, DARK, seg=5)
+        t.circle(0.75, s, 0.04, DARK)
+    # sides: navy skirt with a reflective stripe, tinted windows, door, equipment hatches
+    sd.rect(0, floor, L, 1.15, NV)
+    sd.rect(0, 1.15, L, 1.25, LIME)
+    glass_panel(sd, [(0.15, 1.35), (2.3, 1.35), (2.3, 2.65), (0.25, 2.75)])
+    glass_panel(sd, [(2.5, 1.9), (L - 0.3, 1.9), (L - 0.3, 2.6), (2.5, 2.6)], base="#1a2028")
+    for s in frange(3.7, L - 0.4, 1.3):
+        sd.rect(s - 0.04, 1.9, s + 0.04, 2.6, WHITE)
+    sd.rect(0.35, floor, 1.2, 2.75, "#1f2a33", outline="#9aa0a6", width=0.03)
+    for s0 in (3.0, 6.5, 8.5):
+        sd.rect(s0, 0.4, s0 + 1.2, 1.1, NV, outline="#5a6578", width=0.02)
+    sd.rect(0.15, 2.85, L - 0.15, 2.92, NV)
+    fr.rect(-hw, floor, hw, 1.0, NV)
+    fr.rect(-hw, 1.0, hw, 1.06, LIME)
+    glass_panel(fr, [(-hw + 0.1, 1.12), (hw - 0.1, 1.12), (hw - 0.1, 2.6), (-hw + 0.1, 2.6)])
+    fr.rect(-hw + 0.25, 2.66, hw - 0.25, 2.9, "#151515")
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.08), sg * (hw - 0.4)))
+        lamp(fr, a, 0.55, b, 0.72, LAMP)
+    r.rect(-hw, floor, hw, 1.15, NV)
+    r.rect(-hw, 1.15, hw, 1.25, LIME)
+    louvres(r, -hw + 0.25, 1.4, hw - 0.25, 2.2, "#c8ccd0", pitch=0.08)
+    ladder_plan(r, hw - 0.45, hw - 0.15, 1.3, 2.95, ALU, gap="#c8ccd0")
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.06), sg * (hw - 0.22)))
+        lamp(r, a, 0.5, b, 1.1, TAIL)
+    mirrors(m, 0.0, hw, 2.0, out=0.18, h=0.35, arm_y=2.6)
+    wheels(m, hw, 0.5, [(2.4, False), (7.9, True)], width=0.3)
+    return m
+
+
+# ---- second batch: site equipment ------------------------------------------------
+def command_tent(i):
+    """Field command frame tent, 3 x 6 m, ridge along the length, entrance at the front (-Z), ~3.2 x 6.2 x 2.85."""
+    L, hw, pd = 6.8, 1.5, 0.6                 # pd: entrance canopy depth ahead of the tent
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    ROOF, WALL = "#2f63b5", "#eef0f2"
+    for c in (t, sd, fr, r):
+        c.fill(WALL)
+    r0 = pd                                    # roof starts behind the entrance canopy
+    w0, w1, eave, ridge, ov = r0 + 0.1, L - 0.1, 2.0, 2.85, 0.1
+    m.box(w0, w1, -hw, hw, 0.0, eave, P, skip=("top", "bottom"))
+    ey = eave - 0.06
+    for sg in (-1, 1):
+        xo = sg * (hw + ov)
+        m.poly([(xo, ey, r0), (0.0, ridge, r0), (0.0, ridge, L), (xo, ey, L)], P,
+               (sg * 0.5, 1, 0))
+    m.poly([(-hw, eave, w0), (hw, eave, w0), (0.0, ridge - 0.04, w0)], P, (0, 0, -1))
+    m.poly([(-hw, eave, w1), (hw, eave, w1), (0.0, ridge - 0.04, w1)], P, (0, 0, 1))
+    # entrance canopy (flat flap on two poles) over the door
+    m.box(0.0, w0 + 0.05, -0.9, 0.9, 1.92, 1.97, P)
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.85, sg * 0.81))
+        m.box(0.05, 0.09, a, b, 0.0, 1.92, "#9aa0a6")
+    # plan: two roof slopes, ridge cap, frame seams, edge valance, entrance canopy
+    t.rect(-hw - ov, r0, hw + ov, L, ROOF)
+    t.rect(-hw - ov, r0, 0.0, L, shade(ROOF, 0.06))
+    for s in frange(r0, L + 0.01, 1.55):
+        t.line([(-hw - ov, s), (hw + ov, s)], shade(ROOF, -0.3), 0.04)
+    t.rect(-hw - ov, r0, hw + ov, L, None, outline=WALL, width=0.08)
+    t.rect(-0.08, r0, 0.08, L, WALL)
+    for sg in (-1, 1):
+        t.line([(sg * (hw * 0.55), r0 + 0.1), (sg * (hw * 0.55), L - 0.1)], shade(ROOF, -0.15),
+               0.025)
+    t.rect(-0.9, 0.0, 0.9, r0, WALL)
+    t.rect(-0.84, 0.05, 0.84, r0, ROOF)
+    sd.rect(0.0, 1.92, w0, 1.97, ROOF)
+    fr.rect(-0.9, 1.92, 0.9, 1.97, ROOF)
+    # side walls: windows, valance, ground skirt
+    sd.rect(0.0, 0.0, L, 0.15, "#7d8287")
+    sd.rect(0.0, eave - 0.18, L, eave, ROOF)
+    for s in (1.5, 3.05, 4.6):
+        sd.rect(s, 0.95, s + 1.0, 1.55, "#9fb3c8", outline="#6b7c8f", width=0.03)
+    for s in frange(w0, w1 + 0.01, 1.5):
+        sd.rect(s - 0.03, 0.15, s + 0.03, eave - 0.18, "#c8ccd0")
+    # front gable: open door with rolled flap; rear gable: window
+    for c in (fr, r):
+        c.poly([(-hw, eave), (hw, eave), (0.0, ridge)], ROOF)
+        c.rect(-hw, eave - 0.18, hw, eave, ROOF)
+        c.rect(-hw, 0.0, hw, 0.15, "#7d8287")
+    fr.rect(-0.65, 0.0, 0.65, 1.85, "#2a2f36")
+    fr.rect(-0.7, 1.7, 0.7, 1.82, "#c8ccd0")
+    fr.rect(-0.55, 0.0, 0.55, 0.05, "#3e444b")
+    r.rect(-0.6, 0.95, 0.6, 1.55, "#9fb3c8", outline="#6b7c8f", width=0.03)
+    return m
+
+
+def stationary_pump(i):
+    """Skid-mounted diesel flood pump set: engine canopy, pump, suction elbow and discharge pipe, ~5.0 x 1.7 x 1.65."""
+    L, hw = 5.0, 0.85
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    CAN, PIPE, VOL = "#2f6a4a", "#d0d4d8", "#a0362a"
+    for c in (t, sd, fr, r):
+        c.fill(CAN)
+    # skid: two runners and a deck plate
+    sk0 = 0.95
+    for sg in (-1, 1):
+        a, b = sorted((sg * hw, sg * (hw - 0.14)))
+        m.box(sk0, L, a, b, 0.0, 0.18, DARK)
+    m.box(sk0, L, -hw, hw, 0.18, 0.26, P)
+    t.rect(-hw, sk0, hw, L, "#3a3d40")
+    sd.rect(sk0, 0.0, L, 0.26, "#2a2a2a")
+    # suction elbow and strainer at the front, pump volute
+    m.cyl_y(0.3, 0.0, 0.0, 0.85, 0.24, P, seg=10)
+    m.cyl_s(0.3, 1.25, 0.0, 0.7, 0.2, P, seg=10, caps=False)
+    m.cyl_s(1.25, 1.95, 0.0, 0.73, 0.47, P, seg=12)
+    m.cyl_y(1.6, 0.0, 1.15, 1.45, 0.17, P, seg=8)                              # discharge riser
+    m.box(1.45, 1.75, -0.2, 0.2, 1.45, 1.65, P)                                # bend
+    m.cyl_s(1.75, L, 0.0, 1.55, 0.17, P, seg=8, caps=True)                     # discharge pipe
+    t.circle(0.0, 0.3, 0.24, "#5f656b")
+    t.circle(0.0, 0.3, 0.17, "#2a2a2a")
+    for k in range(6):
+        a = k * math.pi / 3
+        t.line([(0.06 * math.cos(a), 0.3 + 0.06 * math.sin(a)),
+                (0.16 * math.cos(a), 0.3 + 0.16 * math.sin(a))], "#5f656b", 0.02)
+    t.rect(-0.2, 0.3, 0.2, 1.25, PIPE)
+    t.rect(-0.47, 1.25, 0.47, 1.95, VOL, outline=shade(VOL, -0.4), width=0.03)
+    t.rect(-0.2, 1.45, 0.2, L, PIPE)
+    for s in (1.75, 3.0, 4.25, L - 0.06):
+        t.rect(-0.22, s - 0.04, 0.22, s + 0.04, "#7d8287")
+    t.rect(-0.07, 1.5, 0.07, L - 0.1, "#e6e8ea")
+    # engine canopy with louvres, exhaust, lifting frame, control box
+    e0, e1 = 2.05, 4.5
+    m.box(e0, e1, -hw + 0.05, hw - 0.05, 0.26, 1.35, P, side_inset=0.04, front_inset=0.04,
+          rear_inset=0.04)
+    t.rect(-hw + 0.05, e0, hw - 0.05, e1, shade(CAN, -0.15))
+    t.rect(-hw + 0.1, e0 + 0.05, hw - 0.1, e1 - 0.05, CAN)
+    louvres(t, -0.7, e0 + 0.15, -0.25, e1 - 0.15, shade(CAN, -0.25), pitch=0.07)
+    louvres(t, 0.25, e0 + 0.15, 0.7, e1 - 0.15, shade(CAN, -0.25), pitch=0.07)
+    m.cyl_y(e1 - 0.35, 0.55, 1.35, 1.75, 0.07, BLACK, seg=6)
+    t.circle(0.55, e1 - 0.35, 0.08, BLACK)
+    m.box(e1, L - 0.05, -hw + 0.1, -0.25, 0.26, 1.2, P)                        # control box
+    t.rect(-hw + 0.1, e1, -0.25, L - 0.05, "#c8ccd0", outline=DARK, width=0.02)
+    t.rect(0.25, e1 + 0.05, hw - 0.1, L - 0.1, "#2a2a2a")                       # fuel tank
+    m.box(e1 + 0.05, L - 0.1, 0.25, hw - 0.1, 0.26, 0.6, DARK)
+    sd.rect(0.06, 0.0, 0.54, 0.85, "#5f656b")
+    sd.rect(0.3, 0.5, 1.25, 0.9, PIPE)
+    sd.rect(1.25, 0.26, 1.95, 1.2, VOL)
+    sd.rect(1.43, 1.15, 1.77, 1.65, PIPE)
+    sd.rect(1.75, 1.38, L, 1.72, PIPE)
+    sd.rect(e0, 0.26, e1, 1.35, CAN)
+    louvres(sd, e0 + 0.2, 0.55, e0 + 1.1, 1.15, shade(CAN, -0.25), pitch=0.07)
+    louvres(sd, e0 + 1.3, 0.55, e1 - 0.2, 1.15, shade(CAN, -0.25), pitch=0.07)
+    sd.rect(e1, 0.26, L - 0.05, 1.2, "#c8ccd0", outline=DARK, width=0.02)
+    for c in (fr, r):
+        c.rect(-hw, 0.0, hw, 0.26, "#2a2a2a")
+        c.rect(-hw + 0.05, 0.26, hw - 0.05, 1.35, CAN)
+    fr.circle(0.0, 0.73, 0.47, VOL)
+    fr.circle(0.0, 0.7, 0.2, "#5f656b")
+    fr.rect(-0.24, 0.0, 0.24, 0.85, "#5f656b")
+    fr.circle(0.0, 1.55, 0.17, PIPE)
+    r.circle(0.0, 1.55, 0.17, "#7d8287")
+    r.circle(0.0, 1.55, 0.12, "#2a2a2a")
+    r.rect(-hw + 0.1, 0.26, -0.25, 1.2, "#c8ccd0")
+    for x in (-0.6, -0.4):
+        r.rect(x - 0.05, 0.8, x + 0.05, 0.9, CHEV_RED)
+    return m
+
+
+def road_barrier(i):
+    """Run of three precast concrete Jersey barriers (2 m each) along the heading, yellow-black marking, ~0.6 x 6.0 x 0.81."""
+    L, n = 6.0, 3
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    CON = "#b9b6ae"
+    for c in (t, sd, fr, r):
+        c.fill(CON)
+    prof = [(-0.3, 0.0), (0.3, 0.0), (0.3, 0.08), (0.18, 0.33), (0.08, 0.81), (-0.08, 0.81),
+            (-0.18, 0.33), (-0.3, 0.08)]
+    k = len(prof)
+    for j in range(k):
+        (x0, y0), (x1, y1) = prof[j], prof[(j + 1) % k]
+        if y0 == 0.0 and y1 == 0.0:
+            continue                                                       # base
+        m.poly([(x0, y0, 0.0), (x1, y1, 0.0), (x1, y1, L), (x0, y0, L)], P,
+               ((x0 + x1) / 2, (y0 + y1) / 2 - 0.3, 0))
+    # end caps: the profile is concave at the slope break, so cap it in two parts
+    for part in (prof[:4] + prof[6:], prof[3:7]):
+        m.poly([(x, y, 0.0) for x, y in part], P, (0, 0, -1))
+        m.poly([(x, y, L) for x, y in part], P, (0, 0, 1))
+    seg = L / n
+    # plan: yellow / black diagonal marking, white reflectors on the crest, joints
+    diag_stripes(t, -0.3, 0.0, 0.3, L, BLACK, YELLOW, pitch=0.25)
+    t.rect(-0.08, 0.0, 0.08, L, YELLOW)
+    for j in range(n):
+        s0 = j * seg
+        for s in (s0 + 0.5, s0 + seg - 0.5):
+            t.rect(-0.05, s - 0.08, 0.05, s + 0.08, "#f4f4f0")
+    for j in range(1, n):
+        t.rect(-0.3, j * seg - 0.025, 0.3, j * seg + 0.025, "#4a4844")
+    # side: concrete foot, marked faces, joints, lifting slots at the base
+    diag_stripes(sd, 0.0, 0.08, L, 0.81, BLACK, YELLOW, pitch=0.25)
+    sd.rect(0.0, 0.0, L, 0.08, CON)
+    for j in range(n):
+        for s in (j * seg + 0.45, j * seg + seg - 0.45):
+            sd.rect(s - 0.12, 0.0, s + 0.12, 0.08, "#4a4844")
+    for j in range(1, n):
+        sd.rect(j * seg - 0.025, 0.0, j * seg + 0.025, 0.81, "#4a4844")
+    for c in (fr, r):
+        c.poly(prof, CON)
+        c.rect(-0.08, 0.6, 0.08, 0.81, YELLOW)
+        c.rect(-0.05, 0.66, 0.05, 0.76, "#f4f4f0")
+    return m
+
+
 # ---- catalog ---------------------------------------------------------------
 # category key -> (zh, en, directory)
 CATEGORY_NAMES = {
@@ -1864,6 +2771,10 @@ CATEGORY_NAMES = {
     "utility": ("臺灣公用事業", "TW Utility", "utility"),
     "works": ("臺灣工程防汛", "TW Public Works", "works"),
     "transport": ("臺灣交通醫療", "TW Transport", "transport"),
+    "coastguard": ("臺灣海巡", "TW Coast Guard", "coastguard"),
+    "unmanned": ("臺灣無人載具", "TW Unmanned", "unmanned"),
+    "command": ("臺灣通訊指揮", "TW Command", "command"),
+    "site": ("臺灣現場設施", "TW Site", "site"),
 }
 
 # (category, priority, zh, en, file id, builder)
@@ -1898,6 +2809,21 @@ VEHICLES = [
     ("works", "medium", "吊車", "Mobile Crane", "tw-mobile-crane", mobile_crane),
     ("transport", "medium", "市區公車", "City Bus", "tw-city-bus", city_bus),
     ("transport", "medium", "救護車", "Ambulance", "tw-ambulance", ambulance),
+    # second batch (catalog v5)
+    ("fire", "second", "化災處理車", "Fire Hazmat Unit", "tw-fire-hazmat", fire_hazmat),
+    ("fire", "second", "照明車", "Fire Lighting Unit", "tw-fire-lighting", fire_lighting),
+    ("police", "second", "大型警備車", "Police Bus", "tw-police-bus", police_bus),
+    ("police", "second", "拖吊車", "Tow Truck", "tw-tow-truck", tow_truck),
+    ("env", "second", "掃街車", "Street Sweeper", "tw-street-sweeper", street_sweeper),
+    ("env", "second", "抓斗車", "Grab Truck", "tw-grab-truck", grab_truck),
+    ("transport", "second", "復康巴士", "Rehab Bus", "tw-rehab-bus", rehab_bus),
+    ("coastguard", "second", "巡防艇", "Patrol Boat", "tw-coast-guard-boat", coast_guard_boat),
+    ("unmanned", "second", "多旋翼無人機", "Multirotor Drone", "tw-drone-multirotor", drone_multirotor),
+    ("command", "second", "行動基地台車", "Mobile Cell Site", "tw-mobile-cell-site", mobile_cell_site),
+    ("command", "second", "行動指揮車", "Mobile Command Post", "tw-mobile-command", mobile_command),
+    ("site", "second", "指揮帳", "Command Tent", "tw-command-tent", command_tent),
+    ("site", "second", "固定式抽水機", "Stationary Pump", "tw-stationary-pump", stationary_pump),
+    ("site", "second", "路障", "Road Barrier", "tw-road-barrier", road_barrier),
 ]
 
 # Former (category, name) pairs that must keep resolving to a model.  CoT and ATAK's

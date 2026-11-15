@@ -19,7 +19,7 @@ OUT = ROOT / "app" / "src" / "main" / "assets" / "tw_vehicle_models"
 
 # Bump whenever an archive or a name changes: the plugin re-extracts the archives and
 # clears the cached palette icons when this differs from the installed version.
-CATALOG_VERSION = 4
+CATALOG_VERSION = 5
 
 # "zh_en": "水箱消防車 Fire Pumper"; "en": "TW Fire Pumper"
 NAME_STYLE = "zh_en"
@@ -130,7 +130,7 @@ def main() -> int:
 # Models whose footprint is intentionally not symmetric about the centreline
 ASYMMETRIC = {"tw-excavator", "tw-mobile-crane"}
 # Boats sit with Y = 0 at the waterline, so their lowest point is below zero
-WATERLINE = {"tw-rescue-boat"}
+WATERLINE = {"tw-rescue-boat", "tw-coast-guard-boat"}
 
 if __name__ == "__main__":
     sys.exit(main())

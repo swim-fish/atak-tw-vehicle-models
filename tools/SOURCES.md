@@ -103,6 +103,74 @@ typical, not an official colour standard]. Logos and text are deliberately omitt
 | tw-city-bus | 2.5 x 12.0 x 3.3 | Taichung electric buses: white base with green lightning graphics front and rear (CTEE https://www.ctee.com.tw/news/20250406700553-431401) [C]; 293 e-buses by Aug 2025 (https://www.rdec.taichung.gov.tw/) [C]; 12 m low floor, roof AC forward, battery packs behind [G] | Operator-specific liveries vary; the green roof-edge band is a simplification |
 | tw-ambulance | 2.0 x 5.9 x 2.6 | Private/hospital ambulances must be white with red flashing lights (Taichung Health Bureau checklist, https://www.health.taichung.gov.tw/media/1404648/) [C]; high-roof van with red belt-line stripe [G] | Red cross and organisation name are required on real vehicles but deliberately not drawn (no emblems/text) |
 
+## Second batch (catalog v5)
+
+Research date: 2026-11-15. Fewer Taichung-specific sources were found for these
+vehicles than for the first batch, so most details are **[G]**. Unless stated, truck
+cabs, chassis, stripes and rear markings follow the first-batch conventions above.
+
+### Fire (臺灣消防), additions
+
+The fire-vehicle regulation (直轄市縣市消防車輛裝備及其人力配置標準 annex 2, 2025
+amendment, https://www.rootlaw.com.tw/Attach/L-Doc/A040040130000300-1150728-3000-002.pdf ;
+2024 text https://www.laws.taipei.gov.tw/lawatt/Law/A040040130000300-20240328-3000-002.pdf)
+defines a lighting unit as a vehicle for scene lighting with a generator (independent or
+engine-driven) and high-power floodlights on a roof-mounted extending mast [C]. A
+Taiwanese equipment truck with a pneumatic telescopic light tower of 5 m+ and a 13 kVA
+generator is described at https://www.kingautos.net/308594 [C].
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-fire-hazmat | 2.48 x 8.8 x 3.75 | Red body and fixed flashing lights required for all fire vehicles [C]; Taichung hazmat training on chemical tank incidents (https://rdnet.taichung.gov.tw/media/519503/001.pdf) [C, no vehicle described]; box body with full-height shutters on a medium crew-cab chassis [G] | No Taichung hazmat truck found. Roof layout (yellow/black hazard band behind the cab, yellow decon tent pack, spare air cylinders, roll-out awnings on both edges, detector mast) is invented to separate it from `tw-fire-rescue` from above |
+| tw-fire-lighting | 2.44 x 7.8 x 3.28 | Regulation: generator + floodlights on a roof extending mast [C]; telescopic light tower example [C] | Lamp array of 2 x 4 floodlights resting over the cab, mast stowed forward, generator grille at the rear: typical practice, layout not confirmed |
+
+### Police (臺灣警察), additions
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-police-bus | 2.5 x 11.0 x 3.43 | Police blue/white livery (see Police notes) [C]; Changhua police bought a medium bus in 2025 (https://cars.tvbs.com.tw/tech/336151) [C, no details]; Wikimedia category "Police buses in Taiwan" exists (https://download.osmand.net/wiki/Category:Police_buses_in_Taiwan) [C, images not checked] | 11 m coach size, blue front/rear caps on the roof, blue skirt, window grilles, roof light bar: all [G] |
+| tw-tow-truck | 1.94 x 6.9 x 2.35 | Taichung tows about 21,800 illegally parked vehicles a year; towing is contracted by the Transportation Bureau with police on board (Taichung council report https://www.rdec.taichung.gov.tw/media/1311464/ ; Taichung traffic yearbook https://www.traffic.taichung.gov.tw/df_ufiles/f/113年臺中市政府交通局統計年報.pdf) [C] | **Type chosen: light-truck wrecker with a boom and rear wheel-lift** (the usual city illegal-parking tow truck) rather than a flatbed [G, not confirmed by a fetched source]; white body with blue stripe and amber bar [G] |
+
+### Sanitation (臺灣環保), additions
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-street-sweeper | 2.4 x 7.4 x 3.0 (3.36 over brooms) | Truck-mounted sweeper: cab-over chassis, water tank, hopper with suction fan, two gutter brooms between the axles [G] | No Taichung source found; brooms are drawn about 0.45 m outside the body so they read from above (real brooms reach roughly 0.3-0.5 m out); white with orange stripe, rear arrow board [G] |
+| tw-grab-truck | 2.4 x 7.6 x 2.95 | Bulky waste (sofas, beds, furniture, branches) is collected by appointment (news snippets in a search for Taichung bulky-waste collection; Taichung waste overview https://www.dbas.taichung.gov.tw/media/592882/) [C for the service, not the vehicle] | Knuckle crane behind the cab with orange boom and closed five-tine grab resting in a tall green tub bed, yellow cab copied from the garbage truck [G] |
+
+### Transport (臺灣交通醫療), addition
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-rehab-bus | 1.9 x 5.51 x 2.54 | Taichung Social Affairs Bureau spec for donated small 復康巴士: air-conditioned van, wheelchair lift, overall height at least 1,900 mm, room for two or more wheelchairs, wheelchair door at least 750 mm wide and 1,300 mm high, flat-roof or high-roof versions (https://www.society.taichung.gov.tw/media/1433846/ , https://www.society.taichung.gov.tw/media/1240869/) [C] | High-roof van of the Hiace / Crafter class (5.35 m body + 0.16 m folded lift) [G]; green/orange side band stands in for the city decals (not drawn) [G]; lift platform shown folded outside the rear doors [G] |
+
+## Coast Guard (臺灣海巡)
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-coast-guard-boat | 5.0 x 21.0, 6.72 high (1.1 m draft + 5.62 m above the waterline) | 35-ton class patrol craft: about 21 m long, 5 m beam, 1.5 m maximum draft, FRP or steel, 45 kn (figures from a CGA vessel-programme industry briefing PDF on www.cga.gov.tw, read as a search snippet, so the exact file is not pinned down; 35-ton boat deliveries: https://www.storm.mg/article/2031241) [C, pre-tender figures]; hull side lettering ("TAIWAN", "R.O.C. COAST GUARD") exists but is not drawn (https://news.pts.org.tw/article/513475) [C] | White hull with **blue and orange diagonal bands** drawn as plain colour bands is from the task brief and general appearance, not confirmed by a fetched source; dark-red antifouling, grey deck, wheelhouse/mast/radar layout, water cannon and stowed RIB [G]. Y = 0 is the waterline (listed in `WATERLINE`) |
+
+## Unmanned (臺灣無人載具)
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-drone-multirotor | 1.18 x 1.18 x 0.40 | Fire bureaus deploy drones from command vehicles (https://udn.com/news/story/7240/9274628) [C]; size of an enterprise quadcopter of the ~0.9 m wheelbase class with ~21-inch props (span 1.18 m, 0.4 m high) [S, from general knowledge of the class, no single make modelled] | Colours: dark body, opaque light-grey rotor discs, orange rim on the front pair to show the heading [G] |
+
+## Command (臺灣通訊指揮)
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-mobile-cell-site | 2.44 x 8.6 x 3.51 | Operators send cell-on-wheels trucks to disaster areas (16 trucks after typhoon Danas, July 2025, 6 with LEO satellite links; NCC noted that limited mast height reduces coverage: news results for that event, e.g. https://ec.ltn.com.tw/article/breakingnews/5109162 , https://money.udn.com/money/story/5612/8887212) [C, via search snippets] | Medium truck with box body, telescopic mast stowed forward, three sector panels over the cab, stowed satellite dish, microwave dish, levelling jacks; white with a generic blue stripe (no operator livery) [G] |
+| tw-mobile-command | 2.5 x 10.5 x 3.62 | Taiwanese fire units convert vehicles into forward command posts (https://news.pts.org.tw/article/453784) and use information command vehicles with drones (https://udn.com/news/story/7240/9274628) [C] | Coach body, roof satellite dish, camera mast, awning, red/blue light bar, navy skirt with lime reflective stripe: agency-neutral [G] |
+
+## Site (臺灣現場設施)
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-command-tent | 3.2 x 6.8 x 2.85 | 3 x 6 m frame tent with ridge roof [G]; the 0.6 m entrance canopy at the front (-Z) marks the heading from above | Colours (blue roof, white walls), window and door positions [G] |
+| tw-stationary-pump | 1.7 x 4.93 x 1.75 | Large flood pumps are part of Taichung flood response (https://eoc.taichung.gov.tw/) [C]; skid-mounted diesel pump set with front suction elbow and strainer, red pump volute, discharge pipe running back over a green engine canopy [G] | Size and colours; drawn without wheels or drawbar so it differs from `tw-mobile-pump` |
+| tw-road-barrier | 0.6 x 6.0 x 0.81 | Concrete Jersey barrier profile about 0.81 m high and 0.61 m base (general US practice, not a Taiwanese standard drawing) [G]; three 2 m segments laid along the heading so rotating the item orients the line | Yellow/black diagonal marking and white reflectors on the crest [G]; Taiwanese segment length not confirmed |
+
 ## What is not modelled
 
 - Logos, emblems (fire bureau, police, Taipower, Taiwan Water, red cross), agency names,
