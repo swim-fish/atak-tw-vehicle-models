@@ -223,9 +223,9 @@ No text, company names or logos are drawn; hazard symbols are blank shapes.
 | Model | Body W x L x H (m) | Based on | Still a guess |
 |---|---|---|---|
 | tw-civilian-tow-truck | 1.94 x 6.9 x 2.35 | The former `tw-tow-truck` geometry unchanged (light-truck wrecker with boom and wheel-lift); private tow trucks in Taiwan are usually yellow (owner); Freeway Bureau contract recovery trucks have yellow bodies (TVBS report, https://cars.tvbs.com.tw/life/16487 , search summary) [C for yellow being used] | Yellow cab, body and lockers, dark deck, dark boom tower, black / yellow hazard-striped boom, red / white striped wheel-lift bar, amber light bar [G] |
-| tw-taxi | 1.78 x 4.63 x 1.47 (1.62 with the roof box) | Taiwan taxis are yellow saloons (general knowledge); Toyota Corolla Altis class, about 4.63 x 1.78 x 1.46 [S, class figure, no make modelled] | Plain white roof light box with a dark rim and no lettering; exact yellow shade [G] |
+| tw-taxi | 1.78 x 4.63 x 1.47 (1.62 with the roof box) | Taiwan taxis are yellow saloons (general knowledge); Toyota Corolla Altis class, about 4.63 x 1.78 x 1.46 [S, class figure, no make modelled] | Plain white roof light box with a dark rim; "TAXI" on the roof behind it is an identification aid, not a documented marking; exact yellow shade [G] |
 
-### Freeway (臺灣國道)
+### Freeway (臺灣高公局)
 
 The Freeway Bureau's patrol and work-zone protection vehicles were not documented by a
 fetched source. Reports confirm that crash-cushion (緩撞) trucks guard freeway work zones

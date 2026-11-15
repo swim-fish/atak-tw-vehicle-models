@@ -182,10 +182,11 @@ def glass_panel(c, pts, base=GLASS):
 # ---- roof numbers ------------------------------------------------------------
 # Block digits for the roof numbers "110" (police) and "119" (fire), built from
 # rectangles and one slanted flag in glyph units: height 1.0 (towards the tail), stroke
-# DIGIT_STROKE.  No font file is used.  Only the digits 0, 1 and 9 are needed.
+# DIGIT_STROKE.  No font file is used.  Only the digits 0, 1 and 9 and the letters of
+# "TAXI" are needed.
 DIGIT_STROKE = 0.19
 DIGIT_GAP = 0.14
-DIGIT_WIDTH = {"0": 0.6, "1": 0.5, "9": 0.6}
+DIGIT_WIDTH = {"0": 0.6, "1": 0.5, "9": 0.6, "T": 0.6, "A": 0.6, "X": 0.6, "I": 0.19}
 
 
 def _digit_shapes(ch, w, t):
@@ -202,6 +203,18 @@ def _digit_shapes(ch, w, t):
         return [("rect", (0, 0, w, t)), ("rect", (0, mid, w, mid + t)),
                 ("rect", (0, 1 - t, w, 1)), ("rect", (0, 0, t, mid + t)),
                 ("rect", (w - t, 0, w, 1))]
+    if ch == "T":
+        return [("rect", (0, 0, w, t)), ("rect", ((w - t) / 2, 0, (w + t) / 2, 1))]
+    if ch == "A":
+        mid = 0.5
+        return [("rect", (0, 0, w, t)), ("rect", (0, mid, w, mid + t)),
+                ("rect", (0, 0, t, 1)), ("rect", (w - t, 0, w, 1))]
+    if ch == "X":
+        d = t * 1.15
+        return [("poly", ((0, 0), (d, 0), (w, 1), (w - d, 1))),
+                ("poly", ((w - d, 0), (w, 0), (d, 1), (0, 1)))]
+    if ch == "I":
+        return [("rect", (0, 0, w, 1))]
     raise ValueError(f"no block glyph for {ch!r}")
 
 
@@ -2988,8 +3001,8 @@ TAXI_YELLOW = "#f7c600"
 
 
 def taxi(i):
-    """Taiwan taxi: yellow mid-size saloon (Corolla Altis class) with a plain roof light
-    box (no text), ~4.63 x 1.78 x 1.47 (1.62 with the light box)."""
+    """Taiwan taxi: yellow mid-size saloon (Corolla Altis class) with a roof light box and
+    "TAXI" painted on the roof behind it, ~4.63 x 1.78 x 1.47 (1.62 with the light box)."""
     L, hw = 4.63, 0.89
     m = Model(i, L)
     floor, belt, roof = 0.3, 0.84, 1.45
@@ -2999,8 +3012,8 @@ def taxi(i):
     _car_art(m, L, hw, floor=floor, belt=belt, roof=roof, ws0=ws0, ws1=ws1, rw0=rw0, rw1=rw1,
              body=TAXI_YELLOW, nose_col=TAXI_YELLOW, tail_col=TAXI_YELLOW, hb=hb, hr=hr)
     t, sd, fr, r = m.top, m.side, m.front, m.rear
-    # roof light box across the roof, plain white with a dark rim (no lettering)
-    s0, s1, half = 2.55, 2.8, 0.32
+    # roof light box across the front of the roof, plain white with a dark rim
+    s0, s1, half = 2.24, 2.49, 0.32
     m.box(s0, s1, -half, half, roof, roof + 0.17, P, front_inset=0.03, rear_inset=0.03)
     t.rect(-half, s0, half, s1, "#3a3d40")
     t.rect(-half + 0.03, s0 + 0.03, half - 0.03, s1 - 0.03, WHITE)
@@ -3008,6 +3021,7 @@ def taxi(i):
         c.rect(-half, roof, half, roof + 0.17, "#3a3d40")
         c.rect(-half + 0.03, roof + 0.03, half - 0.03, roof + 0.14, WHITE)
     sd.rect(s0, roof, s1, roof + 0.17, WHITE)
+    roof_number(m, "TAXI", 0.0, 2.88, 0.5, "#1c1d1f", aspect=0.85)
     mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.12, h=0.13)
     wheels(m, hw, 0.32, [(0.95, False), (3.65, False)], width=0.22)
     return m
@@ -3439,7 +3453,7 @@ CATEGORY_NAMES = {
     "command": ("臺灣通訊指揮", "TW Command", "command"),
     "site": ("臺灣現場設施", "TW Site", "site"),
     "civilian": ("臺灣民用車輛", "TW Civilian", "civilian"),
-    "freeway": ("臺灣國道", "TW Freeway", "freeway"),
+    "freeway": ("臺灣高公局", "TW Freeway Bureau", "freeway"),
     "construction": ("臺灣營建", "TW Construction", "construction"),
     "freight": ("臺灣貨運", "TW Freight", "freight"),
 }
@@ -3470,8 +3484,6 @@ VEHICLES = [
     ("utility", "medium", "自來水搶修車", "Water Service Truck", "tw-water-service-truck", water_service_truck),
     ("utility", "medium", "自來水送水車", "Water Tanker", "tw-water-tanker", water_tanker),
     ("works", "high", "移動式抽水機", "Mobile Pump", "tw-mobile-pump", mobile_pump),
-    ("works", "high", "挖土機", "Excavator", "tw-excavator", excavator),
-    ("works", "medium", "小型鏟裝機", "Skid Loader", "tw-skid-loader", skid_loader),
     ("works", "medium", "傾卸卡車", "Dump Truck", "tw-dump-truck", dump_truck),
     ("works", "medium", "吊車", "Mobile Crane", "tw-mobile-crane", mobile_crane),
     ("transport", "medium", "市區公車", "City Bus", "tw-city-bus", city_bus),
@@ -3501,6 +3513,9 @@ VEHICLES = [
      freeway_tma),
     ("construction", "second", "水泥車", "Concrete Mixer", "tw-concrete-mixer", concrete_mixer),
     ("construction", "second", "砂石車", "Gravel Truck", "tw-gravel-truck", gravel_truck),
+    # moved from "works" and the skid loader renamed in catalog v10 (before any release)
+    ("construction", "high", "挖土機", "Excavator", "tw-excavator", excavator),
+    ("construction", "medium", "小山貓", "Skid Loader", "tw-skid-loader", skid_loader),
     ("freight", "second", "聯結車", "Tractor Trailer", "tw-tractor-trailer", tractor_trailer),
     ("freight", "second", "貨車", "Box Truck", "tw-box-truck", box_truck),
     ("freight", "second", "堆高機", "Forklift", "tw-forklift", forklift),

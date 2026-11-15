@@ -1,5 +1,5 @@
 {
-  "version": 9,
+  "version": 10,
   "categories": [
     {
       "name": "臺灣消防 TW Fire",
@@ -346,26 +346,6 @@
           ]
         },
         {
-          "name": "挖土機 Excavator",
-          "file": "tw-excavator.zip",
-          "priority": "high",
-          "size_m": [
-            2.8,
-            9.43,
-            3.04
-          ]
-        },
-        {
-          "name": "小型鏟裝機 Skid Loader",
-          "file": "tw-skid-loader.zip",
-          "priority": "medium",
-          "size_m": [
-            1.88,
-            3.47,
-            2.07
-          ]
-        },
-        {
           "name": "傾卸卡車 Dump Truck",
           "file": "tw-dump-truck.zip",
           "priority": "medium",
@@ -544,7 +524,7 @@
       ]
     },
     {
-      "name": "臺灣國道 TW Freeway",
+      "name": "臺灣高公局 TW Freeway Bureau",
       "directory": "freeway",
       "vehicles": [
         {
@@ -591,6 +571,26 @@
             2.71,
             14.4,
             3.45
+          ]
+        },
+        {
+          "name": "挖土機 Excavator",
+          "file": "tw-excavator.zip",
+          "priority": "high",
+          "size_m": [
+            2.8,
+            9.43,
+            3.04
+          ]
+        },
+        {
+          "name": "小山貓 Skid Loader",
+          "file": "tw-skid-loader.zip",
+          "priority": "medium",
+          "size_m": [
+            1.88,
+            3.47,
+            2.07
           ]
         }
       ]

@@ -1,5 +1,5 @@
 {
- "catalog_version": 9,
+ "catalog_version": 10,
  "models": {
   "tw-ambulance": {
    "ambient_occlusion": true,
@@ -711,9 +711,9 @@
     "edges": 48,
     "parts": 6
    },
-   "blend": "blender/works/tw-excavator.blend",
+   "blend": "blender/construction/tw-excavator.blend",
    "blender": "5.2.3 LTS",
-   "category": "works",
+   "category": "construction",
    "center_x": 0.0,
    "checks_failed": [],
    "ground": 0.0,
@@ -3300,9 +3300,9 @@
     "edges": 56,
     "parts": 7
    },
-   "blend": "blender/works/tw-skid-loader.blend",
+   "blend": "blender/construction/tw-skid-loader.blend",
    "blender": "5.2.3 LTS",
-   "category": "works",
+   "category": "construction",
    "center_x": 0.0,
    "checks_failed": [],
    "ground": 0.0,
@@ -3919,8 +3919,8 @@
     "evaluated_export": 1062,
     "raw": 290
    },
-   "zip_bytes": 81678,
-   "zip_sha256": "46ea5265d3fdb76ecd68dc858f6e87f59ba24c76eb5a483f2de96d914fc3ed4a"
+   "zip_bytes": 82000,
+   "zip_sha256": "494879c267c18b0fb4fc67812f9a5366e2b6ecf3e68eb2c9ebfa08b4259413ab"
   },
   "tw-tow-truck": {
    "ambient_occlusion": true,
