@@ -1,0 +1,3450 @@
+{
+ "catalog_version": 7,
+ "models": {
+  "tw-ambulance": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 24,
+    "parts": 3
+   },
+   "blend": "blender/transport/tw-ambulance.blend",
+   "blender": "5.2.3 LTS",
+   "category": "transport",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 160,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.16,
+     0.0,
+     -2.95
+    ],
+    [
+     1.16,
+     2.62,
+     2.95
+    ]
+   ],
+   "raw_size_m": [
+    2.32,
+    5.9,
+    2.62
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.16,
+     0.0,
+     -2.95
+    ],
+    [
+     1.16,
+     2.62,
+     2.95
+    ]
+   ],
+   "refined_size_m": [
+    2.32,
+    5.9,
+    2.62
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 60.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1008,
+    "evaluated_export": 1074,
+    "raw": 336
+   },
+   "zip_bytes": 72137,
+   "zip_sha256": "a1b3fb8debf0ff61fbe4956f970c1a29e88a5f21c59a0231cf220c96a08222ec"
+  },
+  "tw-city-bus": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 42,
+    "parts": 4
+   },
+   "blend": "blender/transport/tw-city-bus.blend",
+   "blender": "5.2.3 LTS",
+   "category": "transport",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 116,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.43,
+     0.0,
+     -6.0
+    ],
+    [
+     1.43,
+     3.32,
+     6.0
+    ]
+   ],
+   "raw_size_m": [
+    2.86,
+    12.0,
+    3.32
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.43,
+     0.0,
+     -6.0
+    ],
+    [
+     1.43,
+     3.32,
+     6.0
+    ]
+   ],
+   "refined_size_m": [
+    2.86,
+    12.0,
+    3.32
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 38.9,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1444,
+    "evaluated_export": 1564,
+    "raw": 292
+   },
+   "zip_bytes": 68380,
+   "zip_sha256": "024e76e32b8121bb9cf1852a1310749f210bcd99cb9ef7e4e4f3c7dcb2139fa1"
+  },
+  "tw-coast-guard-boat": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 63,
+    "parts": 7
+   },
+   "blend": "blender/coastguard/tw-coast-guard-boat.blend",
+   "blender": "5.2.3 LTS",
+   "category": "coastguard",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": -1.1,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 158,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 168,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -2.5,
+     -1.1,
+     -10.5
+    ],
+    [
+     2.5,
+     5.62,
+     10.5
+    ]
+   ],
+   "raw_size_m": [
+    5.0,
+    21.0,
+    6.72
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -2.4934,
+     -1.1,
+     -10.4384
+    ],
+    [
+     2.4934,
+     5.62,
+     10.4973
+    ]
+   ],
+   "refined_size_m": [
+    4.987,
+    20.936,
+    6.72
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 23.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 326,
+    "evaluated_export": 500,
+    "raw": 238
+   },
+   "zip_bytes": 68314,
+   "zip_sha256": "05bfe1d42d3b109f3824e73b243fbaed0e4f7837c602b68d8af7e14737834a5b"
+  },
+  "tw-command-tent": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 4,
+    "parts": 1
+   },
+   "blend": "blender/site/tw-command-tent.blend",
+   "blender": "5.2.3 LTS",
+   "category": "site",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 44,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Details": {
+     "base_triangles": 6,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.6,
+     0.0,
+     -3.4
+    ],
+    [
+     1.6,
+     2.85,
+     3.4
+    ]
+   ],
+   "raw_size_m": [
+    3.2,
+    6.8,
+    2.85
+   ],
+   "rebuilt_parts": 0,
+   "refined_bounds": [
+    [
+     -1.6,
+     0.0,
+     -3.4
+    ],
+    [
+     1.6,
+     2.85,
+     3.4
+    ]
+   ],
+   "refined_size_m": [
+    3.2,
+    6.8,
+    2.85
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 50.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 50,
+    "evaluated_export": 58,
+    "raw": 50
+   },
+   "zip_bytes": 47880,
+   "zip_sha256": "730f55ccc56882dbf8bb9dabe0306bdae4c82fccd11affe30c16704066310e0c"
+  },
+  "tw-drone-multirotor": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 8,
+    "parts": 1
+   },
+   "blend": "blender/unmanned/tw-drone-multirotor.blend",
+   "blender": "5.2.3 LTS",
+   "category": "unmanned",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 156,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 184,
+     "modifiers": []
+    },
+    "Details": {
+     "base_triangles": 88,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.59,
+     0.0,
+     -0.59
+    ],
+    [
+     0.59,
+     0.4,
+     0.59
+    ]
+   ],
+   "raw_size_m": [
+    1.18,
+    1.18,
+    0.4
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -0.59,
+     0.0,
+     -0.59
+    ],
+    [
+     0.59,
+     0.4,
+     0.59
+    ]
+   ],
+   "refined_size_m": [
+    1.18,
+    1.18,
+    0.4
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 330.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 428,
+    "evaluated_export": 452,
+    "raw": 428
+   },
+   "zip_bytes": 75787,
+   "zip_sha256": "60d03f05e3e1ee85c0960754f8d01b4f8d1ee474f325d08e9ad3252fae5a2f7f"
+  },
+  "tw-dump-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 6
+   },
+   "blend": "blender/works/tw-dump-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "works",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 156,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 22,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 2088,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.25
+    ],
+    [
+     1.35,
+     2.96,
+     4.25
+    ]
+   ],
+   "raw_size_m": [
+    2.7,
+    8.5,
+    2.96
+   ],
+   "rebuilt_parts": 7,
+   "refined_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.25
+    ],
+    [
+     1.35,
+     2.96,
+     4.25
+    ]
+   ],
+   "refined_size_m": [
+    2.7,
+    8.5,
+    2.96
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 46.8,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 2266,
+    "evaluated_export": 2428,
+    "raw": 436
+   },
+   "zip_bytes": 83232,
+   "zip_sha256": "3dadc105963bae8e8b280802a5cc40a05346ae315d3ad553ff83d3fb5675a55d"
+  },
+  "tw-excavator": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 48,
+    "parts": 6
+   },
+   "blend": "blender/works/tw-excavator.blend",
+   "blender": "5.2.3 LTS",
+   "category": "works",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 72,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 74,
+     "modifiers": []
+    },
+    "Details": {
+     "base_triangles": 24,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.4,
+     0.0,
+     -4.715
+    ],
+    [
+     1.4,
+     3.04,
+     4.715
+    ]
+   ],
+   "raw_size_m": [
+    2.8,
+    9.43,
+    3.04
+   ],
+   "rebuilt_parts": 2,
+   "refined_bounds": [
+    [
+     -1.4,
+     0.0,
+     -4.715
+    ],
+    [
+     1.4,
+     3.04,
+     4.715
+    ]
+   ],
+   "refined_size_m": [
+    2.8,
+    9.43,
+    3.04
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 48.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 170,
+    "evaluated_export": 314,
+    "raw": 140
+   },
+   "zip_bytes": 72135,
+   "zip_sha256": "51c5ec883772c5b4d840f5b4fe04b62f3675e79a0029cbe46afce36e5cf5dc2b"
+  },
+  "tw-fire-aerial-platform": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 104,
+    "parts": 12
+   },
+   "blend": "blender/fire/tw-fire-aerial-platform.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 228,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 46,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 2088,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.37,
+     0.0,
+     -5.9
+    ],
+    [
+     1.37,
+     3.85,
+     5.9
+    ]
+   ],
+   "raw_size_m": [
+    2.74,
+    11.8,
+    3.85
+   ],
+   "rebuilt_parts": 7,
+   "refined_bounds": [
+    [
+     -1.37,
+     0.0,
+     -5.9
+    ],
+    [
+     1.37,
+     3.85,
+     5.9
+    ]
+   ],
+   "refined_size_m": [
+    2.74,
+    11.8,
+    3.85
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 35.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 2362,
+    "evaluated_export": 2668,
+    "raw": 526
+   },
+   "zip_bytes": 117225,
+   "zip_sha256": "dacb7a67fbc42eee078918c3d680717ba52eeaccf73cfbf69de3b78ac0f00645"
+  },
+  "tw-fire-ambulance": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 24,
+    "parts": 3
+   },
+   "blend": "blender/fire/tw-fire-ambulance.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 160,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.11,
+     0.0,
+     -2.65
+    ],
+    [
+     1.11,
+     2.34,
+     2.65
+    ]
+   ],
+   "raw_size_m": [
+    2.22,
+    5.3,
+    2.34
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.11,
+     0.0,
+     -2.65
+    ],
+    [
+     1.11,
+     2.34,
+     2.65
+    ]
+   ],
+   "refined_size_m": [
+    2.22,
+    5.3,
+    2.34
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 66.4,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1008,
+    "evaluated_export": 1074,
+    "raw": 336
+   },
+   "zip_bytes": 74612,
+   "zip_sha256": "b6697256ed9bd155b5ff2c2c1d20bfee0c8d3fa3d2020b53f82cbf554de72de5"
+  },
+  "tw-fire-command": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 30,
+    "parts": 3
+   },
+   "blend": "blender/fire/tw-fire-command.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 122,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Details": {
+     "base_triangles": 13,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.06,
+     0.0,
+     -2.665
+    ],
+    [
+     1.06,
+     2.27,
+     2.665
+    ]
+   ],
+   "raw_size_m": [
+    2.12,
+    5.33,
+    2.27
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.06,
+     0.0,
+     -2.665
+    ],
+    [
+     1.06,
+     2.27,
+     2.665
+    ]
+   ],
+   "refined_size_m": [
+    2.12,
+    5.33,
+    2.27
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 74.3,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 983,
+    "evaluated_export": 1067,
+    "raw": 311
+   },
+   "zip_bytes": 72400,
+   "zip_sha256": "5580c1d6828ff567c999d3ac45d214e4bdf32ba0291a9236edb3aadb98a794b3"
+  },
+  "tw-fire-foam": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 64,
+    "parts": 7
+   },
+   "blend": "blender/fire/tw-fire-foam.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 156,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 194,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.3
+    ],
+    [
+     1.35,
+     3.36,
+     4.3
+    ]
+   ],
+   "raw_size_m": [
+    2.7,
+    8.6,
+    3.36
+   ],
+   "rebuilt_parts": 8,
+   "refined_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.3
+    ],
+    [
+     1.35,
+     3.36,
+     4.3
+    ]
+   ],
+   "refined_size_m": [
+    2.7,
+    8.6,
+    3.36
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 42.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1678,
+    "evaluated_export": 1864,
+    "raw": 420
+   },
+   "zip_bytes": 101638,
+   "zip_sha256": "69c58aaea10eb6e0102d3d5a11a9205e6c6eaf088552f6e6df6b0364f3a8ee3f"
+  },
+  "tw-fire-hazmat": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 64,
+    "parts": 7
+   },
+   "blend": "blender/fire/tw-fire-hazmat.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 180,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 366,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.4
+    ],
+    [
+     1.35,
+     3.75,
+     4.4
+    ]
+   ],
+   "raw_size_m": [
+    2.7,
+    8.8,
+    3.75
+   ],
+   "rebuilt_parts": 11,
+   "refined_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.4
+    ],
+    [
+     1.35,
+     3.75,
+     4.4
+    ]
+   ],
+   "refined_size_m": [
+    2.7,
+    8.8,
+    3.75
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 38.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1874,
+    "evaluated_export": 2060,
+    "raw": 540
+   },
+   "zip_bytes": 97187,
+   "zip_sha256": "90f058889ea2f79611457067f81b019f136df9e5117dcb4a54867e218809a748"
+  },
+  "tw-fire-ladder": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 104,
+    "parts": 12
+   },
+   "blend": "blender/fire/tw-fire-ladder.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 228,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 46,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 2088,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.35,
+     0.0,
+     -5.25
+    ],
+    [
+     1.35,
+     3.32,
+     5.25
+    ]
+   ],
+   "raw_size_m": [
+    2.7,
+    10.5,
+    3.32
+   ],
+   "rebuilt_parts": 7,
+   "refined_bounds": [
+    [
+     -1.35,
+     0.0,
+     -5.25
+    ],
+    [
+     1.35,
+     3.32,
+     5.25
+    ]
+   ],
+   "refined_size_m": [
+    2.7,
+    10.5,
+    3.32
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 43.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 2362,
+    "evaluated_export": 2668,
+    "raw": 526
+   },
+   "zip_bytes": 108921,
+   "zip_sha256": "d3b6b85f4b273b44d64a49cb84a27264d231acb3618c84a1365ce7571237776d"
+  },
+  "tw-fire-lighting": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 96,
+    "parts": 11
+   },
+   "blend": "blender/fire/tw-fire-lighting.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 204,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 34,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.33,
+     0.0,
+     -3.9
+    ],
+    [
+     1.33,
+     3.28,
+     3.9
+    ]
+   ],
+   "raw_size_m": [
+    2.66,
+    7.8,
+    3.28
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.33,
+     0.0,
+     -3.9
+    ],
+    [
+     1.33,
+     3.28,
+     3.9
+    ]
+   ],
+   "refined_size_m": [
+    2.66,
+    7.8,
+    3.28
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 47.7,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1566,
+    "evaluated_export": 1848,
+    "raw": 396
+   },
+   "zip_bytes": 89205,
+   "zip_sha256": "a8f377291a5df6ad348f9f3a57f59d2bcd2c3aa8c9badd6b07cd5272406b407c"
+  },
+  "tw-fire-mini-pumper": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 6
+   },
+   "blend": "blender/fire/tw-fire-mini-pumper.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 156,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 88,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.1,
+     0.0,
+     -2.9
+    ],
+    [
+     1.1,
+     2.6179,
+     2.9
+    ]
+   ],
+   "raw_size_m": [
+    2.2,
+    5.8,
+    2.618
+   ],
+   "rebuilt_parts": 6,
+   "refined_bounds": [
+    [
+     -1.1,
+     0.0,
+     -2.9
+    ],
+    [
+     1.1,
+     2.63,
+     2.9
+    ]
+   ],
+   "refined_size_m": [
+    2.2,
+    5.8,
+    2.63
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 61.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1092,
+    "evaluated_export": 1254,
+    "raw": 372
+   },
+   "zip_bytes": 77888,
+   "zip_sha256": "1d3017c8435186e823086deb70f0e0ff428c2261663bfe7760c2e560a3076d54"
+  },
+  "tw-fire-pumper": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 48,
+    "parts": 5
+   },
+   "blend": "blender/fire/tw-fire-pumper.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 168,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 104,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.33,
+     0.0,
+     -3.8
+    ],
+    [
+     1.33,
+     2.96,
+     3.8
+    ]
+   ],
+   "raw_size_m": [
+    2.66,
+    7.6,
+    2.96
+   ],
+   "rebuilt_parts": 6,
+   "refined_bounds": [
+    [
+     -1.33,
+     0.0,
+     -3.8
+    ],
+    [
+     1.33,
+     2.96,
+     3.8
+    ]
+   ],
+   "refined_size_m": [
+    2.66,
+    7.6,
+    2.96
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 44.8,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1600,
+    "evaluated_export": 1738,
+    "raw": 384
+   },
+   "zip_bytes": 90949,
+   "zip_sha256": "5fd631886f2046369cfc1d397dc1a5608bb873338ee8af0203d2d3277d6f5794"
+  },
+  "tw-fire-rescue": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 80,
+    "parts": 9
+   },
+   "blend": "blender/fire/tw-fire-rescue.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 192,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 46,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.25
+    ],
+    [
+     1.35,
+     3.56,
+     4.25
+    ]
+   ],
+   "raw_size_m": [
+    2.7,
+    8.5,
+    3.56
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.25
+    ],
+    [
+     1.35,
+     3.56,
+     4.25
+    ]
+   ],
+   "refined_size_m": [
+    2.7,
+    8.5,
+    3.56
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 40.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1566,
+    "evaluated_export": 1800,
+    "raw": 390
+   },
+   "zip_bytes": 100593,
+   "zip_sha256": "bd496297bf38e9a1bb52d5965e629d121c8932113a7f53887ca4c90f0754796d"
+  },
+  "tw-fire-tanker": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 72,
+    "parts": 8
+   },
+   "blend": "blender/fire/tw-fire-tanker.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 180,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 82,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 2088,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.35,
+     0.0,
+     -5.0
+    ],
+    [
+     1.35,
+     3.3006,
+     5.0
+    ]
+   ],
+   "raw_size_m": [
+    2.7,
+    10.0,
+    3.301
+   ],
+   "rebuilt_parts": 8,
+   "refined_bounds": [
+    [
+     -1.35,
+     0.0,
+     -5.0
+    ],
+    [
+     1.35,
+     3.3066,
+     5.0
+    ]
+   ],
+   "refined_size_m": [
+    2.7,
+    10.0,
+    3.307
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 38.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 2350,
+    "evaluated_export": 2560,
+    "raw": 486
+   },
+   "zip_bytes": 100352,
+   "zip_sha256": "22980613c61cc646b24f6d7130dc25b372251dbf4ab14b09830e40895c70c0de"
+  },
+  "tw-garbage-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 72,
+    "parts": 8
+   },
+   "blend": "blender/sanitation/tw-garbage-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "sanitation",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 168,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 80,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.25,
+     0.0,
+     -3.5
+    ],
+    [
+     1.25,
+     2.98,
+     3.5
+    ]
+   ],
+   "raw_size_m": [
+    2.5,
+    7.0,
+    2.98
+   ],
+   "rebuilt_parts": 6,
+   "refined_bounds": [
+    [
+     -1.25,
+     0.0,
+     -3.5
+    ],
+    [
+     1.25,
+     2.98,
+     3.5
+    ]
+   ],
+   "refined_size_m": [
+    2.5,
+    7.0,
+    2.98
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 46.8,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1576,
+    "evaluated_export": 1786,
+    "raw": 376
+   },
+   "zip_bytes": 87308,
+   "zip_sha256": "0029a48f0c48d8ebba0773db5a538bf0ba56ceb5c6c45156191adca1da7b8186"
+  },
+  "tw-grab-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 96,
+    "parts": 11
+   },
+   "blend": "blender/sanitation/tw-grab-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "sanitation",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 204,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 92,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.31,
+     0.0,
+     -3.8
+    ],
+    [
+     1.31,
+     2.95,
+     3.8
+    ]
+   ],
+   "raw_size_m": [
+    2.62,
+    7.6,
+    2.95
+   ],
+   "rebuilt_parts": 6,
+   "refined_bounds": [
+    [
+     -1.31,
+     0.0,
+     -3.8
+    ],
+    [
+     1.31,
+     2.95,
+     3.8
+    ]
+   ],
+   "refined_size_m": [
+    2.62,
+    7.6,
+    2.95
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 47.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1624,
+    "evaluated_export": 1906,
+    "raw": 436
+   },
+   "zip_bytes": 84564,
+   "zip_sha256": "0fdbdad453419cf2cdb5cd7a29bf4d11855e319479979029d21ecbda75ccb1f6"
+  },
+  "tw-mobile-cell-site": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 144,
+    "parts": 17
+   },
+   "blend": "blender/command/tw-mobile-cell-site.blend",
+   "blender": "5.2.3 LTS",
+   "category": "command",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 276,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 152,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.33,
+     0.0,
+     -4.3
+    ],
+    [
+     1.33,
+     3.5117,
+     4.3
+    ]
+   ],
+   "raw_size_m": [
+    2.66,
+    8.6,
+    3.512
+   ],
+   "rebuilt_parts": 7,
+   "refined_bounds": [
+    [
+     -1.33,
+     0.0,
+     -4.3
+    ],
+    [
+     1.33,
+     3.52,
+     4.3
+    ]
+   ],
+   "refined_size_m": [
+    2.66,
+    8.6,
+    3.52
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 42.9,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1756,
+    "evaluated_export": 2182,
+    "raw": 556
+   },
+   "zip_bytes": 109258,
+   "zip_sha256": "7e684ed21a082ba2e184eb048d72b4236836b7304a2db311d7de0d4d8fa283ae"
+  },
+  "tw-mobile-command": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 6
+   },
+   "blend": "blender/command/tw-mobile-command.blend",
+   "blender": "5.2.3 LTS",
+   "category": "command",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 152,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 144,
+     "modifiers": []
+    },
+    "Details": {
+     "base_triangles": 26,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.43,
+     0.0,
+     -5.25
+    ],
+    [
+     1.43,
+     3.62,
+     5.25
+    ]
+   ],
+   "raw_size_m": [
+    2.86,
+    10.5,
+    3.62
+   ],
+   "rebuilt_parts": 7,
+   "refined_bounds": [
+    [
+     -1.43,
+     0.0,
+     -5.25
+    ],
+    [
+     1.43,
+     3.62,
+     5.25
+    ]
+   ],
+   "refined_size_m": [
+    2.86,
+    10.5,
+    3.62
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 36.8,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1650,
+    "evaluated_export": 1818,
+    "raw": 450
+   },
+   "zip_bytes": 91610,
+   "zip_sha256": "ee5cd6c48027ac1422edf5174b0c5e39a7e1f9dd538c67dfac0f4e08b5f49307"
+  },
+  "tw-mobile-crane": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 7
+   },
+   "blend": "blender/works/tw-mobile-crane.blend",
+   "blender": "5.2.3 LTS",
+   "category": "works",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 84,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 46,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1520,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.31,
+     0.0,
+     -5.75
+    ],
+    [
+     1.31,
+     3.4,
+     5.6
+    ]
+   ],
+   "raw_size_m": [
+    2.62,
+    11.35,
+    3.4
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.31,
+     0.0,
+     -5.75
+    ],
+    [
+     1.31,
+     3.4,
+     5.6
+    ]
+   ],
+   "refined_size_m": [
+    2.62,
+    11.35,
+    3.4
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 43.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1650,
+    "evaluated_export": 1818,
+    "raw": 294
+   },
+   "zip_bytes": 97259,
+   "zip_sha256": "2f761419971559d3fa484b8630f8341f34bf004d188434ab5e8d4a810e5509c6"
+  },
+  "tw-mobile-pump": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 16,
+    "parts": 2
+   },
+   "blend": "blender/works/tw-mobile-pump.blend",
+   "blender": "5.2.3 LTS",
+   "category": "works",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 72,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 280,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 424,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.912,
+     0.0,
+     -2.1
+    ],
+    [
+     0.912,
+     2.05,
+     2.1
+    ]
+   ],
+   "raw_size_m": [
+    1.824,
+    4.2,
+    2.05
+   ],
+   "rebuilt_parts": 8,
+   "refined_bounds": [
+    [
+     -0.912,
+     0.0,
+     -2.1
+    ],
+    [
+     0.912,
+     2.05,
+     2.1
+    ]
+   ],
+   "refined_size_m": [
+    1.824,
+    4.2,
+    2.05
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 101.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 776,
+    "evaluated_export": 824,
+    "raw": 318
+   },
+   "zip_bytes": 67688,
+   "zip_sha256": "6f51af524cc71d1ca47bdfc247f100db0dfd96a9678b6a28352f7d594e867388"
+  },
+  "tw-police-bus": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 34,
+    "parts": 3
+   },
+   "blend": "blender/police/tw-police-bus.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 116,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.43,
+     0.0,
+     -5.5
+    ],
+    [
+     1.43,
+     3.43,
+     5.5
+    ]
+   ],
+   "raw_size_m": [
+    2.86,
+    11.0,
+    3.43
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.43,
+     0.0,
+     -5.5
+    ],
+    [
+     1.43,
+     3.43,
+     5.5
+    ]
+   ],
+   "refined_size_m": [
+    2.86,
+    11.0,
+    3.43
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 37.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1444,
+    "evaluated_export": 1540,
+    "raw": 292
+   },
+   "zip_bytes": 89126,
+   "zip_sha256": "813ddedd3f01885dfdfd08eb6d6ce41e2a7e5a150364a9651fa86e15cb1890eb"
+  },
+  "tw-police-car": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 28,
+    "parts": 2
+   },
+   "blend": "blender/police/tw-police-car.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 114,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.05,
+     0.0,
+     -2.44
+    ],
+    [
+     1.05,
+     1.45,
+     2.44
+    ]
+   ],
+   "raw_size_m": [
+    2.1,
+    4.88,
+    1.45
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.05,
+     0.0,
+     -2.44
+    ],
+    [
+     1.05,
+     1.45,
+     2.44
+    ]
+   ],
+   "refined_size_m": [
+    2.1,
+    4.88,
+    1.45
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 81.8,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 962,
+    "evaluated_export": 1038,
+    "raw": 290
+   },
+   "zip_bytes": 71092,
+   "zip_sha256": "3934d25c190c3695adbc0e3a029a627f1162edff19c7d952ca335a202d8d4831"
+  },
+  "tw-police-motorcycle": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 64,
+    "parts": 8
+   },
+   "blend": "blender/police/tw-police-motorcycle.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 192,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 568,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.47,
+     0.0,
+     -1.095
+    ],
+    [
+     0.47,
+     1.54,
+     1.095
+    ]
+   ],
+   "raw_size_m": [
+    0.94,
+    2.19,
+    1.54
+   ],
+   "rebuilt_parts": 2,
+   "refined_bounds": [
+    [
+     -0.47,
+     0.0,
+     -1.095
+    ],
+    [
+     0.47,
+     1.54,
+     1.095
+    ]
+   ],
+   "refined_size_m": [
+    0.94,
+    2.19,
+    1.54
+   ],
+   "silhouette_pieces": {
+    "raw": 7,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 190.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 760,
+    "evaluated_export": 952,
+    "raw": 360
+   },
+   "zip_bytes": 85898,
+   "zip_sha256": "7b2004bad915fed12c7efcd02169586039d8add7e5293243cc69e0b59bb55a9d"
+  },
+  "tw-police-scooter": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 30,
+    "parts": 3
+   },
+   "blend": "blender/police/tw-police-scooter.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 184,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 568,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.36,
+     0.0,
+     -0.92
+    ],
+    [
+     0.36,
+     1.46,
+     0.91
+    ]
+   ],
+   "raw_size_m": [
+    0.72,
+    1.83,
+    1.46
+   ],
+   "rebuilt_parts": 2,
+   "refined_bounds": [
+    [
+     -0.36,
+     0.0,
+     -0.92
+    ],
+    [
+     0.36,
+     1.46,
+     0.91
+    ]
+   ],
+   "refined_size_m": [
+    0.72,
+    1.83,
+    1.46
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 199.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 752,
+    "evaluated_export": 840,
+    "raw": 352
+   },
+   "zip_bytes": 80318,
+   "zip_sha256": "edcb5386bc3cb4aa1e2dcd6e1799223d4245fbf68f0f86eacb1fef0998270ab0"
+  },
+  "tw-police-suv": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 26,
+    "parts": 2
+   },
+   "blend": "blender/police/tw-police-suv.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 138,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.07,
+     0.0,
+     -2.305
+    ],
+    [
+     1.07,
+     1.74,
+     2.305
+    ]
+   ],
+   "raw_size_m": [
+    2.14,
+    4.61,
+    1.74
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.07,
+     0.0,
+     -2.305
+    ],
+    [
+     1.07,
+     1.74,
+     2.305
+    ]
+   ],
+   "refined_size_m": [
+    2.14,
+    4.61,
+    1.74
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 75.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 986,
+    "evaluated_export": 1054,
+    "raw": 314
+   },
+   "zip_bytes": 73025,
+   "zip_sha256": "77eb1a1dfe373f3e56d58c7c7f9f69f5df634debd4d1766360015eec04269411"
+  },
+  "tw-police-swat": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 44,
+    "parts": 5
+   },
+   "blend": "blender/police/tw-police-swat.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 126,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 46,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.34,
+     0.0,
+     -3.05
+    ],
+    [
+     1.34,
+     2.75,
+     3.05
+    ]
+   ],
+   "raw_size_m": [
+    2.68,
+    6.1,
+    2.75
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.34,
+     0.0,
+     -3.05
+    ],
+    [
+     1.34,
+     2.75,
+     3.05
+    ]
+   ],
+   "refined_size_m": [
+    2.68,
+    6.1,
+    2.75
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 54.7,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1500,
+    "evaluated_export": 1628,
+    "raw": 330
+   },
+   "zip_bytes": 72082,
+   "zip_sha256": "019c04eb751385a94061ed2b9945023b16564d5d09913d64dffc463c4728d002"
+  },
+  "tw-recycling-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 6
+   },
+   "blend": "blender/sanitation/tw-recycling-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "sanitation",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 228,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 1136,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.21,
+     0.0,
+     -3.25
+    ],
+    [
+     1.21,
+     2.7,
+     3.25
+    ]
+   ],
+   "raw_size_m": [
+    2.42,
+    6.5,
+    2.7
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.21,
+     0.0,
+     -3.25
+    ],
+    [
+     1.21,
+     2.7,
+     3.25
+    ]
+   ],
+   "refined_size_m": [
+    2.42,
+    6.5,
+    2.7
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 44.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1364,
+    "evaluated_export": 1526,
+    "raw": 404
+   },
+   "zip_bytes": 98872,
+   "zip_sha256": "83553375acafb5ff60fba8956a5a77448948510262b89e97dea37d4984deea01"
+  },
+  "tw-rehab-bus": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 32,
+    "parts": 4
+   },
+   "blend": "blender/transport/tw-rehab-bus.blend",
+   "blender": "5.2.3 LTS",
+   "category": "transport",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 136,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.11,
+     0.0,
+     -2.755
+    ],
+    [
+     1.11,
+     2.54,
+     2.755
+    ]
+   ],
+   "raw_size_m": [
+    2.22,
+    5.51,
+    2.54
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.11,
+     0.0,
+     -2.755
+    ],
+    [
+     1.11,
+     2.54,
+     2.755
+    ]
+   ],
+   "refined_size_m": [
+    2.22,
+    5.51,
+    2.54
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 65.9,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 984,
+    "evaluated_export": 1074,
+    "raw": 312
+   },
+   "zip_bytes": 70706,
+   "zip_sha256": "463ae1552936495e41470fb515cd2372f079e644e4478479d03a2e013e488828"
+  },
+  "tw-rescue-boat": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 49,
+    "parts": 5
+   },
+   "blend": "blender/fire/tw-rescue-boat.blend",
+   "blender": "5.2.3 LTS",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": -0.35,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 122,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.97,
+     -0.35,
+     -2.15
+    ],
+    [
+     0.97,
+     0.95,
+     2.3
+    ]
+   ],
+   "raw_size_m": [
+    1.94,
+    4.45,
+    1.3
+   ],
+   "rebuilt_parts": 0,
+   "refined_bounds": [
+    [
+     -0.97,
+     -0.35,
+     -2.1391
+    ],
+    [
+     0.97,
+     0.95,
+     2.3
+    ]
+   ],
+   "refined_size_m": [
+    1.94,
+    4.439,
+    1.3
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 101.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 122,
+    "evaluated_export": 258,
+    "raw": 122
+   },
+   "zip_bytes": 43526,
+   "zip_sha256": "795e1d8e2872150daa05ef79c125bfcd92a7403b01973f5430a452cb28b5db8b"
+  },
+  "tw-road-barrier": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 0,
+    "parts": 0
+   },
+   "blend": "blender/site/tw-road-barrier.blend",
+   "blender": "5.2.3 LTS",
+   "category": "site",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Details": {
+     "base_triangles": 26,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.3,
+     0.0,
+     -3.0
+    ],
+    [
+     0.3,
+     0.81,
+     3.0
+    ]
+   ],
+   "raw_size_m": [
+    0.6,
+    6.0,
+    0.81
+   ],
+   "rebuilt_parts": 0,
+   "refined_bounds": [
+    [
+     -0.3,
+     0.0,
+     -3.0
+    ],
+    [
+     0.3,
+     0.81,
+     3.0
+    ]
+   ],
+   "refined_size_m": [
+    0.6,
+    6.0,
+    0.81
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 115.9,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 26,
+    "evaluated_export": 26,
+    "raw": 26
+   },
+   "zip_bytes": 46840,
+   "zip_sha256": "fb81d261827358e6d5ccd6182efc2b30083ba2878761df232099c409d25116c1"
+  },
+  "tw-skid-loader": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 7
+   },
+   "blend": "blender/works/tw-skid-loader.blend",
+   "blender": "5.2.3 LTS",
+   "category": "works",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 84,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 56,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.94,
+     0.0,
+     -1.735
+    ],
+    [
+     0.94,
+     2.07,
+     1.735
+    ]
+   ],
+   "raw_size_m": [
+    1.88,
+    3.47,
+    2.07
+   ],
+   "rebuilt_parts": 6,
+   "refined_bounds": [
+    [
+     -0.94,
+     0.0,
+     -1.735
+    ],
+    [
+     0.94,
+     2.07,
+     1.735
+    ]
+   ],
+   "refined_size_m": [
+    1.88,
+    3.47,
+    2.07
+   ],
+   "silhouette_pieces": {
+    "raw": 22,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 81.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 988,
+    "evaluated_export": 1156,
+    "raw": 300
+   },
+   "zip_bytes": 92728,
+   "zip_sha256": "37cca18559f6ee6e88cb2ece325dbb3d4f75bd667492ae3f61cb91cc199e7d3d"
+  },
+  "tw-stationary-pump": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 48,
+    "parts": 6
+   },
+   "blend": "blender/site/tw-stationary-pump.blend",
+   "blender": "5.2.3 LTS",
+   "category": "site",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 84,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 272,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.85,
+     0.0,
+     -2.4283
+    ],
+    [
+     0.85,
+     1.75,
+     2.5
+    ]
+   ],
+   "raw_size_m": [
+    1.7,
+    4.928,
+    1.75
+   ],
+   "rebuilt_parts": 6,
+   "refined_bounds": [
+    [
+     -0.85,
+     0.0,
+     -2.44
+    ],
+    [
+     0.85,
+     1.75,
+     2.5
+    ]
+   ],
+   "refined_size_m": [
+    1.7,
+    4.94,
+    1.75
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 77.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 356,
+    "evaluated_export": 500,
+    "raw": 242
+   },
+   "zip_bytes": 71051,
+   "zip_sha256": "09fe92cce195cdcac68e3d72b9457db7d2a00d15e97aa0e1ed86ef18d59e6a97"
+  },
+  "tw-street-sweeper": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 80,
+    "parts": 9
+   },
+   "blend": "blender/sanitation/tw-street-sweeper.blend",
+   "blender": "5.2.3 LTS",
+   "category": "sanitation",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 204,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 264,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.68,
+     0.0,
+     -3.7
+    ],
+    [
+     1.68,
+     3.0,
+     3.7
+    ]
+   ],
+   "raw_size_m": [
+    3.36,
+    7.4,
+    3.0
+   ],
+   "rebuilt_parts": 10,
+   "refined_bounds": [
+    [
+     -1.68,
+     0.0,
+     -3.7
+    ],
+    [
+     1.68,
+     3.0,
+     3.7
+    ]
+   ],
+   "refined_size_m": [
+    3.36,
+    7.4,
+    3.0
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 48.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1796,
+    "evaluated_export": 2030,
+    "raw": 536
+   },
+   "zip_bytes": 89590,
+   "zip_sha256": "0c4226834303a8ae6c0849680c75cfa27e67d4e70c7ad32639f27d70b7b62067"
+  },
+  "tw-taipower-bucket-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 120,
+    "parts": 14
+   },
+   "blend": "blender/utility/tw-taipower-bucket-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "utility",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 240,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 46,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.25,
+     0.0,
+     -3.75
+    ],
+    [
+     1.25,
+     3.25,
+     3.75
+    ]
+   ],
+   "raw_size_m": [
+    2.5,
+    7.5,
+    3.25
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.25,
+     0.0,
+     -3.75
+    ],
+    [
+     1.25,
+     3.25,
+     3.75
+    ]
+   ],
+   "refined_size_m": [
+    2.5,
+    7.5,
+    3.25
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 46.7,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1614,
+    "evaluated_export": 1968,
+    "raw": 444
+   },
+   "zip_bytes": 99169,
+   "zip_sha256": "3de6566ae0ae0bd5e6c71297b7c01d4573bc0ae3b9be460ece1df804b8befba0"
+  },
+  "tw-taipower-crane": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 96,
+    "parts": 11
+   },
+   "blend": "blender/utility/tw-taipower-crane.blend",
+   "blender": "5.2.3 LTS",
+   "category": "utility",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 276,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 166,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 2088,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.31,
+     0.0,
+     -4.25
+    ],
+    [
+     1.31,
+     3.2,
+     4.25
+    ]
+   ],
+   "raw_size_m": [
+    2.62,
+    8.5,
+    3.2
+   ],
+   "rebuilt_parts": 9,
+   "refined_bounds": [
+    [
+     -1.31,
+     0.0,
+     -4.25
+    ],
+    [
+     1.31,
+     3.2,
+     4.25
+    ]
+   ],
+   "refined_size_m": [
+    2.62,
+    8.5,
+    3.2
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 49.4,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 2530,
+    "evaluated_export": 2812,
+    "raw": 624
+   },
+   "zip_bytes": 105429,
+   "zip_sha256": "b192df4746a36ac78189f73ff20d2a5453c960cdd1ed38e58c6ae0e832700302"
+  },
+  "tw-taipower-generator": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 6
+   },
+   "blend": "blender/utility/tw-taipower-generator.blend",
+   "blender": "5.2.3 LTS",
+   "category": "utility",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 156,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 80,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 2088,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.5
+    ],
+    [
+     1.35,
+     3.55,
+     4.5
+    ]
+   ],
+   "raw_size_m": [
+    2.7,
+    9.0,
+    3.55
+   ],
+   "rebuilt_parts": 8,
+   "refined_bounds": [
+    [
+     -1.35,
+     0.0,
+     -4.5
+    ],
+    [
+     1.35,
+     3.55,
+     4.5
+    ]
+   ],
+   "refined_size_m": [
+    2.7,
+    9.0,
+    3.55
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 42.9,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 2324,
+    "evaluated_export": 2486,
+    "raw": 464
+   },
+   "zip_bytes": 97432,
+   "zip_sha256": "d8efab83d0b45a3469d1fa48a39e2d846f83098ce3a8283c725e0207666ba057"
+  },
+  "tw-taipower-service-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 64,
+    "parts": 7
+   },
+   "blend": "blender/utility/tw-taipower-service-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "utility",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 192,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.05,
+     0.0,
+     -2.75
+    ],
+    [
+     1.05,
+     2.3,
+     2.75
+    ]
+   ],
+   "raw_size_m": [
+    2.1,
+    5.5,
+    2.3
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.05,
+     0.0,
+     -2.75
+    ],
+    [
+     1.05,
+     2.3,
+     2.75
+    ]
+   ],
+   "refined_size_m": [
+    2.1,
+    5.5,
+    2.3
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 61.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1040,
+    "evaluated_export": 1226,
+    "raw": 368
+   },
+   "zip_bytes": 85629,
+   "zip_sha256": "0a17fd582ada827001b284cadc09a87f92ed72be4377f8d60dccf522e2ebd6e4"
+  },
+  "tw-tow-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 112,
+    "parts": 13
+   },
+   "blend": "blender/police/tw-tow-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 252,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 36,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.08,
+     0.0,
+     -3.45
+    ],
+    [
+     1.08,
+     2.35,
+     3.45
+    ]
+   ],
+   "raw_size_m": [
+    2.16,
+    6.9,
+    2.35
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.08,
+     0.0,
+     -3.45
+    ],
+    [
+     1.08,
+     2.35,
+     3.45
+    ]
+   ],
+   "refined_size_m": [
+    2.16,
+    6.9,
+    2.35
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 60.4,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1136,
+    "evaluated_export": 1466,
+    "raw": 448
+   },
+   "zip_bytes": 95640,
+   "zip_sha256": "de28da4400bf816334132b823b106975b1fd9452b81076fcc973b6639b21f640"
+  },
+  "tw-water-service-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 64,
+    "parts": 7
+   },
+   "blend": "blender/utility/tw-water-service-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "utility",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 168,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 176,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.05,
+     0.0,
+     -2.75
+    ],
+    [
+     1.05,
+     2.26,
+     2.75
+    ]
+   ],
+   "raw_size_m": [
+    2.1,
+    5.5,
+    2.26
+   ],
+   "rebuilt_parts": 8,
+   "refined_bounds": [
+    [
+     -1.05,
+     0.0,
+     -2.75
+    ],
+    [
+     1.05,
+     2.26,
+     2.75
+    ]
+   ],
+   "refined_size_m": [
+    2.1,
+    5.5,
+    2.26
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 65.6,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1192,
+    "evaluated_export": 1378,
+    "raw": 424
+   },
+   "zip_bytes": 90059,
+   "zip_sha256": "21b5635c62f8c81c33f39d039ea366d85790d79e62560fd89a6547e1c472fb17"
+  },
+  "tw-water-tanker": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 64,
+    "parts": 7
+   },
+   "blend": "blender/utility/tw-water-tanker.blend",
+   "blender": "5.2.3 LTS",
+   "category": "utility",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 156,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 1328,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.31,
+     0.0,
+     -4.0
+    ],
+    [
+     1.31,
+     2.95,
+     4.0
+    ]
+   ],
+   "raw_size_m": [
+    2.62,
+    8.0,
+    2.95
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.31,
+     0.0,
+     -4.0
+    ],
+    [
+     1.31,
+     2.95,
+     4.0
+    ]
+   ],
+   "refined_size_m": [
+    2.62,
+    8.0,
+    2.95
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 45.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1484,
+    "evaluated_export": 1670,
+    "raw": 332
+   },
+   "zip_bytes": 85238,
+   "zip_sha256": "faf05aba8b1a507585f9714f78d269caac15d758bff541cb65a8f962d1e57f44"
+  }
+ }
+}

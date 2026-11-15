@@ -33,11 +33,11 @@ from __future__ import annotations
 
 import io
 import math
-import zipfile
 import zlib
-from xml.sax.saxutils import escape
 
 from PIL import Image, ImageDraw
+
+from meshdata import CANVASES, atlas_uv, dae_bytes, zip_bytes
 
 ATLAS = 512
 CELL = 16
@@ -47,9 +47,7 @@ SW_BAND = SW_ROWS * CELL
 PAD = 4                           # bleed around painted regions (mipmap safety)
 SS = 4                            # supersampling factor for painted regions
 MAX_DENSITY = 64.0                # px per metre ceiling for painted regions
-ZIP_DATE = (2026, 1, 1, 0, 0, 0)
 P = "@"                           # projected material, dominant-normal canvas
-CANVASES = ("top", "side", "front", "rear")
 UNDER = "#202224"                 # colour for downward faces drawn with "@"
 
 
@@ -130,6 +128,25 @@ class Canvas:
         return img.resize((w, h), Image.Resampling.BOX)
 
 
+class _Part:
+    """Context manager grouping the polygons of one primitive call (see Model.parts)."""
+
+    def __init__(self, model: "Model", kind: str, params: dict):
+        self.m, self.kind, self.params = model, kind, params
+
+    def __enter__(self):
+        m = self.m
+        if m._depth == 0:
+            m.parts.append({"kind": self.kind, **self.params})
+            m._cur = len(m.parts) - 1
+        m._depth += 1
+
+    def __exit__(self, *exc):
+        self.m._depth -= 1
+        if self.m._depth == 0:
+            self.m._cur = None
+
+
 class Model:
     def __init__(self, model_id: str, length: float):
         self.id = model_id
@@ -139,7 +156,17 @@ class Model:
         self.vlist: list[tuple] = []
         self.tris: list[tuple[int, int, int]] = []
         self.canvas = {n: Canvas(n, "#3a3d40") for n in CANVASES}
-        self._final = None
+        self._final: dict[int, tuple] = {}
+        # Construction record for the Blender refinement stage: every outermost
+        # primitive call (box, loft, wheel, cylinder, panel, bare poly) is one part, and
+        # every polygon remembers its part and material.
+        self.parts: list[dict] = []
+        self.polys: list[tuple[list[int], int]] = []
+        self._depth = 0
+        self._cur = None
+
+    def _part(self, kind: str, **params) -> _Part:
+        return _Part(self, kind, params)
 
     @property
     def top(self) -> Canvas:
@@ -177,7 +204,11 @@ class Model:
 
         `color` is a swatch colour or a projected material ("@", "@top", ...).
         """
-        self._final = None
+        with self._part("poly"):
+            self._poly(pts, color, outward)
+
+    def _poly(self, pts, color: str, outward):
+        self._final = {}
         p = [(q[0], q[1], self._z(q[2])) for q in pts]
         a, b, c = p[0], p[1], p[2]
         ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]
@@ -225,10 +256,16 @@ class Model:
             else:
                 ua, ub = 0.0, 0.0
             idx.append(self._vert(q, n, mat, ua, ub))
+        self.polys.append((idx, self._cur))
         for k in range(1, len(idx) - 1):
             self.tris.append((idx[0], idx[k], idx[k + 1]))
 
-    def box(self, s0, s1, x0, x1, y0, y1, color, *, top=None, front=None, rear=None,
+    def box(self, s0, s1, x0, x1, y0, y1, color, **kw):
+        """Axis-aligned box; see _box."""
+        with self._part("box", s0=s0, s1=s1, x0=x0, x1=x1, y0=y0, y1=y1):
+            self._box(s0, s1, x0, x1, y0, y1, color, **kw)
+
+    def _box(self, s0, s1, x0, x1, y0, y1, color, *, top=None, front=None, rear=None,
             sides=None, bottom=None, front_inset=0.0, rear_inset=0.0, side_inset=0.0,
             skip=()):
         """Axis-aligned box; the top face may be inset to form a frustum.
@@ -252,7 +289,12 @@ class Model:
             if name not in skip:
                 self.poly(pts, col, out)
 
-    def loft(self, lower, y0, upper, y1, color=P, *, top=None, bottom=None, rear=None,
+    def loft(self, lower, y0, upper, y1, color=P, **kw):
+        """Extrusion between two outlines; see _loft."""
+        with self._part("loft", y0=y0, y1=y1):
+            self._loft(lower, y0, upper, y1, color, **kw)
+
+    def _loft(self, lower, y0, upper, y1, color=P, *, top=None, bottom=None, rear=None,
              front=None, skip=()):
         """Extrude between two convex (x, s) outlines with the same vertex count.
 
@@ -285,6 +327,11 @@ class Model:
             self.poly(quad, col, (mx, 0, ms))
 
     def panel(self, face, a0, a1, b0, b1, at, color, eps=0.012):
+        """Flat decal; see _panel."""
+        with self._part("panel", face=face):
+            self._panel(face, a0, a1, b0, b1, at, color, eps)
+
+    def _panel(self, face, a0, a1, b0, b1, at, color, eps=0.012):
         """Flat decal on an axis-aligned face, offset `eps` outwards.
 
         face: 'top' (a = s, b = x, at = y), 'left'/'right' (a = s, b = y, at = x),
@@ -303,6 +350,13 @@ class Model:
             self.poly([(a0, b0, s), (a1, b0, s), (a1, b1, s), (a0, b1, s)], color, (0, 0, sg))
 
     def wheel(self, s, x, radius, width, color="#1a1a1a", hub="#9a9da0", seg=10,
+              rim="#55585c"):
+        """Wheel; see _wheel.  Recorded with its parameters so it can be rebuilt."""
+        with self._part("wheel", z=self._z(s), x=x, radius=radius, width=width,
+                        color=color.lower(), hub=hub.lower(), rim=rim.lower(), seg=seg):
+            self._wheel(s, x, radius, width, color, hub, seg, rim)
+
+    def _wheel(self, s, x, radius, width, color="#1a1a1a", hub="#9a9da0", seg=10,
               rim="#55585c"):
         """Wheel centred at (x, radius, s); `x` is the outer face position (signed)."""
         sg = 1 if x >= 0 else -1
@@ -338,6 +392,12 @@ class Model:
         self.wheel(s, -half_width, radius, w, **kw)
 
     def cyl_y(self, s, x, y0, y1, radius, color, seg=8, top=None):
+        """Vertical cylinder; see _cyl_y."""
+        with self._part("cyl_y", z=self._z(s), x=x, y0=y0, y1=y1, radius=radius,
+                        color=color.lower(), top=(top or color).lower(), seg=seg):
+            self._cyl_y(s, x, y0, y1, radius, color, seg, top)
+
+    def _cyl_y(self, s, x, y0, y1, radius, color, seg=8, top=None):
         """Vertical cylinder (masts, beacons)."""
         topr, bot = [], []
         for k in range(seg):
@@ -353,6 +413,13 @@ class Model:
         self.poly(topr, top or color, (0, 1, 0))
 
     def cyl_s(self, s0, s1, x, y, radius, color, seg=10, caps=True, cap=None):
+        """Cylinder along the length axis; see _cyl_s."""
+        with self._part("cyl_s", z0=self._z(s0), z1=self._z(s1), x=x, y=y,
+                        radius=radius, color=color.lower(),
+                        cap=(cap or color).lower(), caps=caps, seg=seg):
+            self._cyl_s(s0, s1, x, y, radius, color, seg, caps, cap)
+
+    def _cyl_s(self, s0, s1, x, y, radius, color, seg=10, caps=True, cap=None):
         """Cylinder along the length axis (tanks, hoses, booms)."""
         r0, r1 = [], []
         for k in range(seg):
@@ -388,50 +455,58 @@ class Model:
             "rear": (x0, x1, y0, y1, True),
         }
 
-    def _pack(self, sizes):
+    @staticmethod
+    def _pack(sizes, k=1):
         """Shelf-pack (w, h) items below the swatch band; returns placements or None."""
+        atlas, pad = ATLAS * k, PAD * k
         items = []
         for name, (w, h) in sizes.items():
             rot = w > h
             iw, ih = (h, w) if rot else (w, h)
-            items.append((ih + 2 * PAD, iw + 2 * PAD, name, rot))
+            items.append((ih + 2 * pad, iw + 2 * pad, name, rot))
         items.sort(key=lambda t: (-t[0], t[2]))
         place = {}
-        x = y = 0
+        x = 0
         shelf_h = 0
-        y = SW_BAND
+        y = SW_BAND * k
         for ih, iw, name, rot in items:
-            if x + iw > ATLAS:
+            if x + iw > atlas:
                 y += shelf_h
                 x, shelf_h = 0, 0
-            if x + iw > ATLAS or y + ih > ATLAS:
+            if x + iw > atlas or y + ih > atlas:
                 return None
-            place[name] = (x + PAD, y + PAD, rot)
+            place[name] = (x + pad, y + pad, rot)
             x += iw
             shelf_h = max(shelf_h, ih)
         return place
 
-    def _finalize(self):
-        if self._final is not None:
-            return self._final
+    def _finalize(self, k: int = 1):
+        """Build the atlas at k times the shipped resolution (k > 1: bake source only).
+
+        Returns (png bytes, per-vertex UVs, px per metre, mapping); the mapping holds
+        everything needed to recompute a UV from a position (see atlas_uv).
+        """
+        if k in self._final:
+            return self._final[k]
+        atlas, cell, pad = ATLAS * k, CELL * k, PAD * k
         used = {v[6] for v in self.vlist if v[6] in CANVASES}
         ext = self._extents()
-        density = MAX_DENSITY
+        density = MAX_DENSITY * k
         while True:
             sizes = {}
             for n in sorted(used):
                 u0, u1, v0, v1, _ = ext[n]
-                sizes[n] = (max(4, math.ceil((u1 - u0) * density)),
-                            max(4, math.ceil((v1 - v0) * density)))
-            place = self._pack(sizes)
+                sizes[n] = (max(4 * k, math.ceil((u1 - u0) * density)),
+                            max(4 * k, math.ceil((v1 - v0) * density)))
+            place = self._pack(sizes, k)
             if place is not None:
                 break
             density *= 0.94
-        img = Image.new("RGBA", (ATLAS, ATLAS), (128, 128, 128, 255))
+        img = Image.new("RGBA", (atlas, atlas), (128, 128, 128, 255))
         for color, i in self.colors.items():
             col, row = i % SW_COLS, i // SW_COLS
             img.paste(_hex(color) + (255,),
-                      (col * CELL, row * CELL, (col + 1) * CELL, (row + 1) * CELL))
+                      (col * cell, row * cell, (col + 1) * cell, (row + 1) * cell))
         for n in sorted(used):
             tile = self.canvas[n].render(ext[n], density).convert("RGBA")
             rx, ry, rot = place[n]
@@ -440,135 +515,54 @@ class Model:
             w, h = tile.size
             img.paste(tile, (rx, ry))
             # bleed the border outwards so mipmaps do not pick up neighbours
-            img.paste(tile.crop((0, 0, 1, h)).resize((PAD, h)), (rx - PAD, ry))
-            img.paste(tile.crop((w - 1, 0, w, h)).resize((PAD, h)), (rx + w, ry))
-            strip = img.crop((rx - PAD, ry, rx + w + PAD, ry + 1))
-            img.paste(strip.resize((w + 2 * PAD, PAD)), (rx - PAD, ry - PAD))
-            strip = img.crop((rx - PAD, ry + h - 1, rx + w + PAD, ry + h))
-            img.paste(strip.resize((w + 2 * PAD, PAD)), (rx - PAD, ry + h))
-        uvs = []
-        for v in self.vlist:
-            mat, a, b = v[6], v[7], v[8]
-            if mat in CANVASES:
-                u0, u1, v0, v1, flip = ext[mat]
-                w, h = sizes[mat]
-                px = (a - u0) / (u1 - u0) * w
-                py = ((v1 - b) if flip else (b - v0)) / (v1 - v0) * h
-                px = min(max(px, 0.5), w - 0.5)
-                py = min(max(py, 0.5), h - 0.5)
-                rx, ry, rot = place[mat]
-                ax, ay = (rx + py, ry + px) if rot else (rx + px, ry + py)
-            else:
-                i = self.colors[mat]
-                ax = (i % SW_COLS + 0.5) * CELL
-                ay = (i // SW_COLS + 0.5) * CELL
-            uvs.append((round(ax / ATLAS, 5), round(1.0 - ay / ATLAS, 5)))
+            img.paste(tile.crop((0, 0, 1, h)).resize((pad, h)), (rx - pad, ry))
+            img.paste(tile.crop((w - 1, 0, w, h)).resize((pad, h)), (rx + w, ry))
+            strip = img.crop((rx - pad, ry, rx + w + pad, ry + 1))
+            img.paste(strip.resize((w + 2 * pad, pad)), (rx - pad, ry - pad))
+            strip = img.crop((rx - pad, ry + h - 1, rx + w + pad, ry + h))
+            img.paste(strip.resize((w + 2 * pad, pad)), (rx - pad, ry + h))
+        mapping = {
+            "atlas": atlas, "cell": cell, "cols": SW_COLS, "length": self.length,
+            "canvas": {n: list(ext[n]) + list(sizes[n]) + list(place[n]) for n in sorted(used)},
+            "swatch": dict(self.colors),
+        }
+        uvs = [atlas_uv(mapping, v[6], v[7], v[8]) for v in self.vlist]
         buf = io.BytesIO()
         img.save(buf, "PNG", optimize=True)
-        self._final = (buf.getvalue(), uvs, round(density, 1))
-        return self._final
+        self._final[k] = (buf.getvalue(), uvs, round(density, 1), mapping)
+        return self._final[k]
 
-    def atlas_png(self) -> bytes:
-        return self._finalize()[0]
+    def atlas_png(self, k: int = 1) -> bytes:
+        return self._finalize(k)[0]
+
+    def raw_export(self, k: int = 4) -> dict:
+        """Construction data for tools/blender_refine.py (JSON-serialisable).
+
+        Positions are in the shipped frame (x right, y up, z towards the tail).  Each
+        polygon lists its corner positions, its part and its material ("top", "side",
+        "front", "rear" for the painted canvases, otherwise a swatch colour).
+        `mapping` locates every material in the k-times atlas (the bake source),
+        `mapping_1x` in the shipped 512 px atlas.
+        """
+        polys = []
+        for idx, part in self.polys:
+            polys.append({"part": part, "mat": self.vlist[idx[0]][6],
+                          "pts": [[self.vlist[i][0], self.vlist[i][1], self.vlist[i][2]]
+                                  for i in idx]})
+        lo, hi = self.bounds()
+        return {"id": self.id, "length": self.length, "parts": self.parts, "polys": polys,
+                "triangles": len(self.tris), "bounds": [list(lo), list(hi)],
+                "under": UNDER, "mapping": self._finalize(k)[3],
+                "mapping_1x": self._finalize(1)[3]}
 
     # ---- output ----------------------------------------------------------
     def dae(self) -> bytes:
-        uv_list = self._finalize()[1]
-        tex = f"{self.id}.png"
-        pos = " ".join(f"{v[0]:.4f} {v[1]:.4f} {v[2]:.4f}" for v in self.vlist)
-        nor = " ".join(f"{v[3]:.3f} {v[4]:.3f} {v[5]:.3f}" for v in self.vlist)
-        uvs = " ".join(f"{u:.5f} {t:.5f}" for u, t in uv_list)
-        idx = " ".join(f"{a} {b} {c}" for a, b, c in self.tris)
-        n = len(self.vlist)
-        g = escape(self.id)
-        return f"""<?xml version="1.0" encoding="utf-8"?>
-<COLLADA xmlns="http://www.collada.org/2005/11/COLLADASchema" version="1.4.1">
-  <asset>
-    <contributor><authoring_tool>atak-tw-vehicle-models modelgen</authoring_tool></contributor>
-    <created>2026-01-01T00:00:00Z</created>
-    <modified>2026-01-01T00:00:00Z</modified>
-    <unit name="meter" meter="1"/>
-    <up_axis>Y_UP</up_axis>
-  </asset>
-  <library_images>
-    <image id="tex" name="tex"><init_from>file://{tex}</init_from></image>
-  </library_images>
-  <library_effects>
-    <effect id="fx">
-      <profile_COMMON>
-        <newparam sid="surf"><surface type="2D"><init_from>tex</init_from></surface></newparam>
-        <newparam sid="samp"><sampler2D><source>surf</source></sampler2D></newparam>
-        <technique sid="common">
-          <lambert>
-            <diffuse><texture texture="samp" texcoord="UV0"/></diffuse>
-          </lambert>
-        </technique>
-      </profile_COMMON>
-    </effect>
-  </library_effects>
-  <library_materials>
-    <material id="mat" name="mat"><instance_effect url="#fx"/></material>
-  </library_materials>
-  <library_geometries>
-    <geometry id="{g}-mesh" name="{g}">
-      <mesh>
-        <source id="{g}-pos">
-          <float_array id="{g}-pos-a" count="{n * 3}">{pos}</float_array>
-          <technique_common><accessor source="#{g}-pos-a" count="{n}" stride="3">
-            <param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/>
-          </accessor></technique_common>
-        </source>
-        <source id="{g}-nor">
-          <float_array id="{g}-nor-a" count="{n * 3}">{nor}</float_array>
-          <technique_common><accessor source="#{g}-nor-a" count="{n}" stride="3">
-            <param name="X" type="float"/><param name="Y" type="float"/><param name="Z" type="float"/>
-          </accessor></technique_common>
-        </source>
-        <source id="{g}-uv">
-          <float_array id="{g}-uv-a" count="{n * 2}">{uvs}</float_array>
-          <technique_common><accessor source="#{g}-uv-a" count="{n}" stride="2">
-            <param name="S" type="float"/><param name="T" type="float"/>
-          </accessor></technique_common>
-        </source>
-        <vertices id="{g}-vtx"><input semantic="POSITION" source="#{g}-pos"/></vertices>
-        <triangles material="mat" count="{len(self.tris)}">
-          <input semantic="VERTEX" source="#{g}-vtx" offset="0"/>
-          <input semantic="NORMAL" source="#{g}-nor" offset="0"/>
-          <input semantic="TEXCOORD" source="#{g}-uv" offset="0" set="0"/>
-          <p>{idx}</p>
-        </triangles>
-      </mesh>
-    </geometry>
-  </library_geometries>
-  <library_visual_scenes>
-    <visual_scene id="scene" name="scene">
-      <node id="{g}" name="{g}">
-        <instance_geometry url="#{g}-mesh">
-          <bind_material><technique_common>
-            <instance_material symbol="mat" target="#mat">
-              <bind_vertex_input semantic="UV0" input_semantic="TEXCOORD" input_set="0"/>
-            </instance_material>
-          </technique_common></bind_material>
-        </instance_geometry>
-      </node>
-    </visual_scene>
-  </library_visual_scenes>
-  <scene><instance_visual_scene url="#scene"/></scene>
-</COLLADA>
-""".encode("utf-8")
+        uvs = self._finalize()[1]
+        return dae_bytes(self.id, [v[0:3] for v in self.vlist], [v[3:6] for v in self.vlist],
+                         uvs, self.tris)
 
     def zip_bytes(self) -> bytes:
-        buf = io.BytesIO()
-        with zipfile.ZipFile(buf, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-            # Upper-case .DAE on purpose: ATAK's ASSIMPSceneSpi does a case-sensitive
-            # strstr(uri, ".dae") and applies an extra Google-Earth axis conversion when it
-            # matches, which stands the model on its end.  All built-in models use .DAE.
-            for name, data in ((f"{self.id}.DAE", self.dae()),(f"{self.id}.png", self.atlas_png())):
-                zi = zipfile.ZipInfo(name, ZIP_DATE)
-                zi.compress_type = zipfile.ZIP_DEFLATED
-                zi.external_attr = 0o644 << 16
-                z.writestr(zi, data)
-        return buf.getvalue()
+        return zip_bytes(self.id, self.dae(), self.atlas_png())
 
     def summary(self) -> dict:
         lo, hi = self.bounds()
@@ -588,4 +582,4 @@ class Model:
         }
 
 
-assert zlib  # zipfile needs zlib for deflate
+assert zlib  # zipfile (meshdata) needs zlib for deflate
