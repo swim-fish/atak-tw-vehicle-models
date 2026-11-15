@@ -1,0 +1,341 @@
+{
+  "version": 3,
+  "categories": [
+    {
+      "name": "臺灣消防 TW Fire",
+      "directory": "fire",
+      "vehicles": [
+        {
+          "name": "水箱消防車 Fire Pumper",
+          "file": "tw-fire-pumper.zip",
+          "priority": "high",
+          "size_m": [
+            2.66,
+            7.6,
+            2.96
+          ]
+        },
+        {
+          "name": "水庫消防車 Fire Tanker",
+          "file": "tw-fire-tanker.zip",
+          "priority": "high",
+          "size_m": [
+            2.7,
+            10.0,
+            3.3
+          ]
+        },
+        {
+          "name": "小型水箱消防車 Fire Mini Pumper",
+          "file": "tw-fire-mini-pumper.zip",
+          "priority": "medium",
+          "size_m": [
+            2.2,
+            5.8,
+            2.62
+          ]
+        },
+        {
+          "name": "雲梯消防車 Fire Ladder",
+          "file": "tw-fire-ladder.zip",
+          "priority": "high",
+          "size_m": [
+            2.7,
+            10.5,
+            3.32
+          ]
+        },
+        {
+          "name": "屈折雲梯消防車 Fire Aerial Platform",
+          "file": "tw-fire-aerial-platform.zip",
+          "priority": "medium",
+          "size_m": [
+            2.74,
+            11.8,
+            3.85
+          ]
+        },
+        {
+          "name": "化學消防車 Fire Foam Tender",
+          "file": "tw-fire-foam.zip",
+          "priority": "medium",
+          "size_m": [
+            2.7,
+            8.6,
+            3.36
+          ]
+        },
+        {
+          "name": "救助器材車 Fire Rescue",
+          "file": "tw-fire-rescue.zip",
+          "priority": "high",
+          "size_m": [
+            2.7,
+            8.5,
+            3.56
+          ]
+        },
+        {
+          "name": "消防救護車 Fire Ambulance",
+          "file": "tw-fire-ambulance.zip",
+          "priority": "high",
+          "size_m": [
+            2.22,
+            5.3,
+            2.34
+          ]
+        },
+        {
+          "name": "消防指揮車 Fire Command",
+          "file": "tw-fire-command.zip",
+          "priority": "medium",
+          "size_m": [
+            2.12,
+            5.33,
+            2.27
+          ]
+        },
+        {
+          "name": "救生艇 Rescue Boat",
+          "file": "tw-rescue-boat.zip",
+          "priority": "high",
+          "size_m": [
+            1.94,
+            4.45,
+            1.3
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣警察 TW Police",
+      "directory": "police",
+      "vehicles": [
+        {
+          "name": "巡邏車 Police Car",
+          "file": "tw-police-car.zip",
+          "priority": "high",
+          "size_m": [
+            2.1,
+            4.88,
+            1.45
+          ]
+        },
+        {
+          "name": "巡邏休旅車 Police SUV",
+          "file": "tw-police-suv.zip",
+          "priority": "medium",
+          "size_m": [
+            2.14,
+            4.61,
+            1.74
+          ]
+        },
+        {
+          "name": "警用機車 Police Scooter",
+          "file": "tw-police-scooter.zip",
+          "priority": "high",
+          "size_m": [
+            0.72,
+            1.83,
+            1.46
+          ]
+        },
+        {
+          "name": "警用重型機車 Police Motorcycle",
+          "file": "tw-police-motorcycle.zip",
+          "priority": "medium",
+          "size_m": [
+            0.94,
+            2.19,
+            1.54
+          ]
+        },
+        {
+          "name": "特勤防護車 Police SWAT",
+          "file": "tw-police-swat.zip",
+          "priority": "medium",
+          "size_m": [
+            2.68,
+            6.1,
+            2.75
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣環保 TW Sanitation",
+      "directory": "sanitation",
+      "vehicles": [
+        {
+          "name": "垃圾車 Garbage Truck",
+          "file": "tw-garbage-truck.zip",
+          "priority": "high",
+          "size_m": [
+            2.5,
+            7.0,
+            2.98
+          ]
+        },
+        {
+          "name": "資源回收車 Recycling Truck",
+          "file": "tw-recycling-truck.zip",
+          "priority": "medium",
+          "size_m": [
+            2.42,
+            6.5,
+            2.7
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣公用事業 TW Utility",
+      "directory": "utility",
+      "vehicles": [
+        {
+          "name": "臺電高空作業車 Taipower Bucket Truck",
+          "file": "tw-taipower-bucket-truck.zip",
+          "priority": "high",
+          "size_m": [
+            2.5,
+            7.5,
+            3.25
+          ]
+        },
+        {
+          "name": "臺電工程搶修車 Taipower Service Truck",
+          "file": "tw-taipower-service-truck.zip",
+          "priority": "high",
+          "size_m": [
+            2.1,
+            5.5,
+            2.3
+          ]
+        },
+        {
+          "name": "臺電吊桿車 Taipower Crane Truck",
+          "file": "tw-taipower-crane.zip",
+          "priority": "medium",
+          "size_m": [
+            2.62,
+            8.5,
+            3.2
+          ]
+        },
+        {
+          "name": "臺電發電機車 Taipower Generator",
+          "file": "tw-taipower-generator.zip",
+          "priority": "medium",
+          "size_m": [
+            2.7,
+            9.0,
+            3.55
+          ]
+        },
+        {
+          "name": "自來水搶修車 Water Service Truck",
+          "file": "tw-water-service-truck.zip",
+          "priority": "medium",
+          "size_m": [
+            2.1,
+            5.5,
+            2.26
+          ]
+        },
+        {
+          "name": "自來水送水車 Water Tanker",
+          "file": "tw-water-tanker.zip",
+          "priority": "medium",
+          "size_m": [
+            2.62,
+            8.0,
+            2.95
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣工程防汛 TW Public Works",
+      "directory": "works",
+      "vehicles": [
+        {
+          "name": "移動式抽水機 Mobile Pump",
+          "file": "tw-mobile-pump.zip",
+          "priority": "high",
+          "size_m": [
+            1.82,
+            4.2,
+            2.05
+          ]
+        },
+        {
+          "name": "挖土機 Excavator",
+          "file": "tw-excavator.zip",
+          "priority": "high",
+          "size_m": [
+            2.8,
+            9.43,
+            3.04
+          ]
+        },
+        {
+          "name": "小型鏟裝機 Skid Loader",
+          "file": "tw-skid-loader.zip",
+          "priority": "medium",
+          "size_m": [
+            1.88,
+            3.47,
+            2.07
+          ]
+        },
+        {
+          "name": "傾卸卡車 Dump Truck",
+          "file": "tw-dump-truck.zip",
+          "priority": "medium",
+          "size_m": [
+            2.7,
+            8.5,
+            2.96
+          ]
+        },
+        {
+          "name": "吊車 Mobile Crane",
+          "file": "tw-mobile-crane.zip",
+          "priority": "medium",
+          "size_m": [
+            2.62,
+            11.35,
+            3.4
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣交通醫療 TW Transport",
+      "directory": "transport",
+      "vehicles": [
+        {
+          "name": "市區公車 City Bus",
+          "file": "tw-city-bus.zip",
+          "priority": "medium",
+          "size_m": [
+            2.86,
+            12.0,
+            3.32
+          ]
+        },
+        {
+          "name": "救護車 Ambulance",
+          "file": "tw-ambulance.zip",
+          "priority": "medium",
+          "size_m": [
+            2.32,
+            5.9,
+            2.62
+          ]
+        }
+      ]
+    }
+  ]
+}

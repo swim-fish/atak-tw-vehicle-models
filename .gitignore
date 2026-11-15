@@ -1,0 +1,15 @@
+.gradle/
+build/
+app/build/
+local.properties
+*.iml
+.idea/
+app/proguard-gradle-repackage.txt
+__pycache__/
+.takdev/
+build.log
+
+# Emulator screenshots that show the test device's callsign and self position
+docs/preview/atak_map_emulator.png
+docs/preview/atak_palette_fire.png
+docs/preview/atak_grid_rows*.png

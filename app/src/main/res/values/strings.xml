@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TW Vehicle Models</string>
+    <string name="app_desc">Adds Taiwan public-service vehicle models to the ATAK Vehicle Models palette</string>
+</resources>

@@ -1,0 +1,4 @@
+# Copy to local.properties (gitignored) and adjust the paths.
+sdk.dir=<ANDROID_SDK>
+takdev.plugin=<ATAK_CIV_SDK>/atak-gradle-takdev.jar
+sdk.path=<ATAK_CIV_SDK>
