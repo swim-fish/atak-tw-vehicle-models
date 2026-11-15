@@ -1,0 +1,12 @@
+.venv/
+.venv.backup-*/
+.uv-cache/
+*.log
+verification.json
+__pycache__/
+local.json
+runtime.json
+runtime-*.tmp
+instance.lock
+.installer-backups/
+upstream/

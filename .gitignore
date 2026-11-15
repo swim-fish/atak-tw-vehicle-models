@@ -13,3 +13,8 @@ build.log
 docs/preview/atak_map_emulator.png
 docs/preview/atak_palette_fire.png
 docs/preview/atak_grid_rows*.png
+.codex/.installer-backups/
+.installer-backups/
+
+# Blender rolling backups
+*.blend[0-9]*
