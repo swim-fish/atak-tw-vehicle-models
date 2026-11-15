@@ -10,6 +10,9 @@ events to files and send them from the device shell:
 
 Without --out-dir the events are sent as UDP datagrams to --host (same network only).
 
+Run with --delete first to remove the items of an earlier run (the grid positions
+shift whenever the catalog grows).
+
 The models are laid out in a grid (6 per row), all heading north.  A second block
 places one model four times with headings 0 / 90 / 180 / 270 degrees.
 """
@@ -46,6 +49,24 @@ def event(uid, callsign, category, name, lat, lon, course):
     ).encode("utf-8")
 
 
+def delete_event(uid):
+    """CoT that asks ATAK to delete the item with this uid."""
+    now = dt.datetime.now(dt.timezone.utc)
+    fmt = "%Y-%m-%dT%H:%M:%S.000Z"
+    t, stale = now.strftime(fmt), (now + dt.timedelta(minutes=5)).strftime(fmt)
+    return (
+        f'<?xml version="1.0" encoding="UTF-8"?>'
+        f'<event version="2.0" uid={quoteattr("delete-" + uid)} type="t-x-d-d" how="m-g" '
+        f'time="{t}" start="{t}" stale="{stale}">'
+        f'<point lat="0" lon="0" hae="9999999.0" ce="9999999.0" le="9999999.0"/>'
+        f'<detail><link uid={quoteattr(uid)} relation="none" type="none"/><__forcedelete/></detail>'
+        f'</event>'
+    ).encode("utf-8")
+
+
+# uid prefixes used by this script now and by earlier manual test runs
+TEST_UID_PREFIXES = ("twtest-", "twudp-")
+
 OUT_DIR = None
 _SEQ = [0]
 
@@ -66,6 +87,8 @@ def main():
     ap.add_argument("--host", default="127.0.0.1")
     ap.add_argument("--port", type=int, default=4242)
     ap.add_argument("--out-dir", type=Path, help="write the events to files instead of sending")
+    ap.add_argument("--delete", action="store_true",
+                    help="emit delete events for the test items instead of placing them")
     args = ap.parse_args()
     global OUT_DIR
     if args.out_dir:
@@ -77,6 +100,14 @@ def main():
     m_lon = 111320.0 * math.cos(math.radians(args.lat))
     items = [(c["name"], v["name"], v["file"][:-4])
              for c in catalog["categories"] for v in c["vehicles"]]
+
+    if args.delete:
+        uids = [f"{p}{fid}" for p in TEST_UID_PREFIXES for _, _, fid in items]
+        uids += [f"{p}heading-{c}" for p in TEST_UID_PREFIXES for c in (0, 90, 180, 270)]
+        for uid in uids:
+            send(args.host, args.port, delete_event(uid))
+        print(f"{len(uids)} delete events " + (f"written to {OUT_DIR}" if OUT_DIR else "sent"))
+        return
 
     n = 0
     for i, (category, name, fid) in enumerate(items):

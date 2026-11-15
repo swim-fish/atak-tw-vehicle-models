@@ -13,7 +13,8 @@ Automated checks
   3. every model is placed by CoT (UDP 4242) and loads without error
   4. no "Failed to find model info" for a current or alias name
   5. after an ATAK restart the plugin reloads and the items import again
-  6. (--icons) the palette icon cache holds one plausible 200x200 icon per model
+  6. (--icons) the palette icon cache holds one 200x200 icon per model with the
+     model's top-down proportions
 
 Checks 2 and 5 need a person to accept ATAK's "Load plugin" dialog the first time, and
 check 6 needs the Vehicle Models palette to have been opened on every category.  What
@@ -40,8 +41,12 @@ PLUGIN_PKG = "com.atakmap.android.twvehicles.plugin"
 TAG = "TwVehicleModelsPlugin"
 DEVICE_COT_DIR = "/data/local/tmp/cot"
 ICON_CACHE = "/sdcard/atak/tools/vehicle_models/.iconcache"
-# Icons that show almost nothing (wrong axes, failed render) compress to a few hundred bytes
-MIN_ICON_BYTES = 1500
+# An icon must cover at least this share of its 200x200 canvas, and its outline must have
+# the model's top-down proportions (width / length).  A model loaded with the wrong axes
+# shows another face, whose proportions differ.
+MIN_ICON_COVERAGE = 0.02
+ICON_ASPECT_TOLERANCE = 0.15
+ICON_ASPECT_SLACK_PX = 8        # outline stroke and padding; matters for thin models
 
 results: list[tuple[str, str, str]] = []
 
@@ -90,6 +95,18 @@ def png_size(data: bytes):
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         return None
     return struct.unpack(">II", data[16:24])
+
+
+def icon_stats(data: bytes):
+    """(share of non-transparent pixels, bounding-box width, bounding-box height)."""
+    from PIL import Image
+    alpha = Image.open(io.BytesIO(data)).convert("RGBA").getchannel("A")
+    mask = alpha.point(lambda a: 255 if a > 40 else 0)
+    box = mask.getbbox()
+    if not box:
+        return 0.0, 0, 0
+    cover = mask.histogram()[255] / (mask.width * mask.height)
+    return cover, box[2] - box[0], box[3] - box[1]
 
 
 def check_log(adb: Adb, catalog, label: str) -> None:
@@ -175,7 +192,20 @@ def main() -> int:
         record("PASS", "plugin registers the catalog",
                f"{reg[0]} models, {reg[1]} aliases, catalog v{reg[2]}")
 
-    # 3. place every model by CoT
+    # 3. remove the items of earlier runs, then place every model by CoT
+    del_dir = ROOT / "build" / "cot-delete"
+    if del_dir.exists():
+        for f in del_dir.glob("*.xml"):
+            f.unlink()
+    subprocess.run([sys.executable, str(ROOT / "tools" / "send_test_cot.py"), "--delete",
+                    "--out-dir", str(del_dir)], capture_output=True)
+    adb.shell(f"rm -rf {DEVICE_COT_DIR}-delete")
+    adb.run("push", str(del_dir), f"{DEVICE_COT_DIR}-delete", timeout=300)
+    adb.shell(f'for f in {DEVICE_COT_DIR}-delete/*.xml; do timeout 2 nc -u -w1 127.0.0.1 4242 '
+              f'< "$f"; done', timeout=900)
+    record("INFO", "delete events sent for earlier test items",
+           f"{len(list(del_dir.glob('*.xml')))} events; check on the map that no duplicates remain")
+
     cot_dir = ROOT / "build" / "cot"
     if cot_dir.exists():
         for f in cot_dir.glob("*.xml"):
@@ -233,8 +263,21 @@ def main() -> int:
                     bad.append(f"{key}: missing")
                 elif png_size(png) != (200, 200):
                     bad.append(f"{key}: size {png_size(png)}")
-                elif len(png) < MIN_ICON_BYTES:
-                    bad.append(f"{key}: only {len(png)} bytes")
+                else:
+                    cover, w_px, h_px = icon_stats(png)
+                    want = v["size_m"][0] / v["size_m"][1]      # width / length
+                    # compare the shorter side in pixels so a thin model is not failed
+                    # for the few pixels its outline stroke adds
+                    if want <= 1:
+                        got_px, want_px = w_px, h_px * want
+                    else:
+                        got_px, want_px = h_px, w_px / want
+                    if cover < MIN_ICON_COVERAGE:
+                        bad.append(f"{key}: covers only {cover:.1%} of the canvas")
+                    elif abs(got_px - want_px) > max(ICON_ASPECT_SLACK_PX,
+                                                     ICON_ASPECT_TOLERANCE * want_px):
+                        bad.append(f"{key}: outline is {w_px}x{h_px} px, model is "
+                                   f"{want:.2f} wide/long (wrong view?)")
         record("FAIL" if bad else "PASS", f"palette icons ({n_models})", "; ".join(bad))
 
     return report()
