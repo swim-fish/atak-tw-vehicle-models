@@ -85,6 +85,12 @@ RULES = {
 OVERRIDES: dict[str, dict] = {
     "tw-rescue-boat": {"ground_plane": False},
     "tw-coast-guard-boat": {"ground_plane": False},
+    # The roof number sits on a large deck / roof face whose centre lies under roof
+    # equipment, so the face counts as enclosed and its texture would be shrunk to a
+    # blur.  Keep full density for those faces.
+    "tw-police-swat": {"hidden_island_scale": 1.0},
+    "tw-fire-ladder": {"hidden_island_scale": 1.0},
+    "tw-fire-lighting": {"hidden_island_scale": 1.0},
 }
 
 RENDER_VIEWS = {                    # name: (width, height) in px

@@ -5,7 +5,9 @@ drawings (plan, side, front, rear; see modelgen) that carry the detail.  The pla
 drawing matters most because ATAK's palette icon is an orthographic top view.
 
 Dimensions are metres.  tools/SOURCES.md records what each model is based on and
-what is still a guess.  No logos, emblems or text are drawn.
+what is still a guess.  No logos, emblems or text are drawn, with one exception: the
+police and fire models carry the emergency number "110" / "119" on the roof (see
+roof_number), drawn with the project's own block digits rather than a font.
 """
 from __future__ import annotations
 
@@ -175,6 +177,71 @@ def glass_panel(c, pts, base=GLASS):
     cp = _clip(band, u0, v0, u1, v1)
     if len(cp) >= 3:
         c.poly(cp, mix(base, GLASS_HI, 0.55))
+
+
+# ---- roof numbers ------------------------------------------------------------
+# Block digits for the roof numbers "110" (police) and "119" (fire), built from
+# rectangles and one slanted flag in glyph units: height 1.0 (towards the tail), stroke
+# DIGIT_STROKE.  No font file is used.  Only the digits 0, 1 and 9 are needed.
+DIGIT_STROKE = 0.19
+DIGIT_GAP = 0.14
+DIGIT_WIDTH = {"0": 0.6, "1": 0.5, "9": 0.6}
+
+
+def _digit_shapes(ch, w, t):
+    """(kind, geometry) list for one digit in a w x 1 box; v grows towards the tail."""
+    if ch == "0":
+        return [("rect", (0, 0, w, t)), ("rect", (0, 1 - t, w, 1)),
+                ("rect", (0, 0, t, 1)), ("rect", (w - t, 0, w, 1))]
+    if ch == "1":
+        a, b = (w - t) / 2, (w + t) / 2
+        return [("rect", (a, 0, b, 1)), ("rect", (0, 1 - t, w, 1)),
+                ("poly", ((a, 0), (a + 0.01, t * 1.25), (0, t * 2.05), (0, t * 0.8)))]
+    if ch == "9":
+        mid = 0.46
+        return [("rect", (0, 0, w, t)), ("rect", (0, mid, w, mid + t)),
+                ("rect", (0, 1 - t, w, 1)), ("rect", (0, 0, t, mid + t)),
+                ("rect", (w - t, 0, w, 1))]
+    raise ValueError(f"no block glyph for {ch!r}")
+
+
+def number_width(text, aspect=1.0):
+    """Width of `text` in digit heights (aspect < 1 narrows the glyphs)."""
+    return sum(DIGIT_WIDTH[ch] * aspect for ch in text) + DIGIT_GAP * aspect * (len(text) - 1)
+
+
+def roof_number(m: Model, text, cu, cv, h, color, *, panel=None, pad=0.1, aspect=1.0):
+    """Paint `text` on the plan drawing, centred at (cu, cv), digits h metres tall.
+
+    The digits read upright in the palette icon (nose up): u (right) runs along the
+    text, the tops of the digits face the nose.  `panel` paints a plain backing
+    rectangle `pad` metres larger than the digits.
+    """
+    t = m.top
+    tw = number_width(text, aspect) * h
+    u, v0 = cu - tw / 2, cv - h / 2
+    if panel:
+        t.rect(u - pad, v0 - pad, u + tw + pad, v0 + h + pad, panel)
+    for ch in text:
+        w = DIGIT_WIDTH[ch] * aspect
+        for kind, g in _digit_shapes(ch, w, DIGIT_STROKE):
+            if kind == "rect":
+                t.rect(u + g[0] * h, v0 + g[1] * h, u + g[2] * h, v0 + g[3] * h, color)
+            else:
+                t.poly([(u + a * h, v0 + b * h) for a, b in g], color)
+        u += (w + DIGIT_GAP * aspect) * h
+    return tw
+
+
+POLICE_NO, FIRE_NO = "110", "119"
+
+
+def cab_number(m: Model, cab, text, color, *, s_end=None, max_h=1.0):
+    """Roof number on a truck_cab roof, behind its light bar; returns the digit height."""
+    v0, v1 = cab["f"] + 0.38, (s_end or cab["s1"]) - 0.08
+    h = min(max_h, v1 - v0, (2 * cab["hw3"] - 0.24) / number_width(text))
+    roof_number(m, text, 0.0, (v0 + v1) / 2, h, color)
+    return h
 
 
 # ---- geometry helpers --------------------------------------------------------
@@ -359,6 +426,7 @@ def fire_pumper(i):
     _fire_rear(m, hw, by0, by1, shutter_top=2.6)
     rear_bumper(m, L, hw, 0.55, 0.8)
     wheels(m, hw, 0.5, [(1.3, False), (5.3, True)])
+    cab_number(m, cab, FIRE_NO, WHITE)
     return m
 
 
@@ -367,8 +435,8 @@ def fire_tanker(i):
     L, hw = 10.0, 1.24
     m = Model(i, L)
     chassis(m, 0.4, L - 0.3, hw)
-    truck_cab(m, length=2.25, hw=hw, floor=1.0, belt=1.95, roof=3.0, color=RED,
-              lights=FIRE_BAR)
+    cab = truck_cab(m, length=2.25, hw=hw, floor=1.0, belt=1.95, roof=3.0, color=RED,
+                    lights=FIRE_BAR)
     # forward locker module, then the tank
     box_body(m, 2.5, 3.6, hw, 0.75, 2.8, RED)
     t0, t1, ty0, ty1 = 3.65, L - 0.15, 0.95, 3.02
@@ -405,6 +473,7 @@ def fire_tanker(i):
     _fire_ladder_access(m, L, hw, 1.5, ty1)
     rear_bumper(m, L, hw, 0.55, 0.78)
     wheels(m, hw, 0.52, [(1.4, False), (6.6, True), (7.95, True)])
+    cab_number(m, cab, FIRE_NO, WHITE)
     return m
 
 
@@ -413,8 +482,8 @@ def fire_mini_pumper(i):
     L, hw = 5.8, 0.99
     m = Model(i, L)
     chassis(m, 0.3, L - 0.2, hw, 0.35, 0.6)
-    truck_cab(m, length=1.75, hw=hw, floor=0.62, belt=1.42, roof=2.2, color=RED,
-              lights=FIRE_BAR[:4], slope=0.2, chamfer=0.12)
+    cab = truck_cab(m, length=1.75, hw=hw, floor=0.62, belt=1.42, roof=2.2, color=RED,
+                    lights=FIRE_BAR[:4], slope=0.2, chamfer=0.12)
     b0, by0, by1 = 1.95, 0.55, 2.45
     box_body(m, b0, L, hw, by0, by1, RED)
     m.front.rect(-hw, 2.31, hw, by1, RED)
@@ -436,6 +505,7 @@ def fire_mini_pumper(i):
     _fire_rear(m, hw, by0, by1, shutter_top=2.32)
     rear_bumper(m, L, hw, 0.38, 0.58)
     wheels(m, hw, 0.37, [(1.05, False), (4.25, True)], width=0.21)
+    cab_number(m, cab, FIRE_NO, WHITE)
     return m
 
 
@@ -486,6 +556,9 @@ def fire_ladder(i):
     _fire_rear(m, hw, by0, by1)
     rear_bumper(m, L, hw, 0.55, 0.78)
     wheels(m, hw, 0.52, [(1.4, False), (5.9, True), (7.25, True)])
+    # The ladder covers the cab roof: the number goes on a red panel on the free rear
+    # deck behind the turntable (over the painted rear outrigger band).
+    roof_number(m, FIRE_NO, 0.0, 9.45, 1.0, WHITE, panel=RED)
     return m
 
 
@@ -541,6 +614,8 @@ def fire_aerial_platform(i):
     _fire_rear(m, hw, by0, by1)
     rear_bumper(m, L, hw, 0.55, 0.78)
     wheels(m, hw, 0.52, [(1.4, False), (6.5, True), (7.85, True)])
+    # Booms and basket cover the cab: number on a red panel on the rear deck.
+    roof_number(m, FIRE_NO, 0.0, 11.2, 0.9, WHITE, panel=RED, pad=0.08)
     return m
 
 
@@ -549,8 +624,8 @@ def fire_foam(i):
     L, hw = 8.6, 1.24
     m = Model(i, L)
     chassis(m, 0.4, L - 0.3, hw)
-    truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED, crew=True,
-              lights=FIRE_BAR)
+    cab = truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED,
+                    crew=True, lights=FIRE_BAR)
     b0, by0, by1 = 2.55, 0.8, 2.9
     box_body(m, b0, L, hw, by0, by1, RED)
     t, sd = m.top, m.side
@@ -577,6 +652,7 @@ def fire_foam(i):
     _fire_rear(m, hw, by0, by1, shutter_top=2.75)
     rear_bumper(m, L, hw, 0.55, 0.8)
     wheels(m, hw, 0.52, [(1.35, False), (5.6, True)])
+    cab_number(m, cab, FIRE_NO, WHITE, s_end=1.74)     # monitor nozzle from s = 1.75
     return m
 
 
@@ -585,8 +661,8 @@ def fire_rescue(i):
     L, hw = 8.5, 1.24
     m = Model(i, L)
     chassis(m, 0.4, L - 0.3, hw)
-    truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED, crew=True,
-              lights=FIRE_BAR)
+    cab = truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED,
+                    crew=True, lights=FIRE_BAR)
     b0, by0, by1 = 2.5, 0.75, 3.2
     box_body(m, b0, L, hw, by0, by1, RED)
     t, sd, fr = m.top, m.side, m.front
@@ -620,6 +696,7 @@ def fire_rescue(i):
     _fire_rear(m, hw, by0, by1, shutter_top=3.05)
     rear_bumper(m, L, hw, 0.55, 0.8)
     wheels(m, hw, 0.52, [(1.35, False), (5.55, True)])
+    cab_number(m, cab, FIRE_NO, WHITE)
     return m
 
 
@@ -726,7 +803,11 @@ def fire_ambulance(i):
         # hospital ambulance in the top-down palette icon (design choice).
         battenburg(m.top, -0.8, 1.9, 0.8, L - 0.38, 7, CHEV_RED, LIME, aspect=1.0)
 
-    return _ambulance(i, L, hw, 2.2, livery, roof_livery)
+    m = _ambulance(i, L, hw, 2.2, livery, roof_livery)
+    # Red number on a white panel between the light bar and the air conditioner
+    # (covers the painted roof hatch).
+    roof_number(m, FIRE_NO, 0.0, 2.66, 0.75, CHEV_RED, panel=WHITE)
+    return m
 
 
 def fire_command(i):
@@ -786,6 +867,8 @@ def fire_command(i):
     light_bar(m, ws1 + 0.15, roof, hr - 0.1, FIRE_BAR, depth=0.26, h=0.1)
     mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.13, h=0.2)
     wheels(m, hw, 0.39, [(0.95, False), (4.05, False)], width=0.26)
+    # The light bar fills the short cab roof: number on the bonnet.
+    roof_number(m, FIRE_NO, 0.0, 0.74, 0.72, WHITE)
     return m
 
 
@@ -832,6 +915,8 @@ def rescue_boat(i):
         sd.rect(s, 0.3, s + 0.3, 0.38, WHITE)
     sd.rect(4.05, 0.2, 4.45, 0.95, BLACK)
     r.rect(-0.19, 0.2, 0.19, 0.95, BLACK)
+    # White number on the floor between the bench and the fuel tank.
+    roof_number(m, FIRE_NO, 0.0, 2.82, 0.58, WHITE, panel="#5a5f63", pad=0.03)
     return m
 
 
@@ -913,6 +998,7 @@ def police_car(i):
     light_bar(m, ws1 + 0.2, roof, hr - 0.02, POLICE_BAR, depth=0.3, h=0.09)
     mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.13, h=0.13)
     wheels(m, hw, 0.33, [(0.98, False), (3.8, False)], width=0.23)
+    roof_number(m, POLICE_NO, 0.0, 3.08, 0.52, BLUE)    # roof behind the light bar
     return m
 
 
@@ -936,6 +1022,7 @@ def police_suv(i):
     light_bar(m, ws1 + 0.2, roof, hr - 0.08, POLICE_BAR, depth=0.3, h=0.1)
     mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.13, h=0.15)
     wheels(m, hw, 0.36, [(0.95, False), (3.65, False)], width=0.24)
+    roof_number(m, POLICE_NO, 0.0, 3.3, 0.58, BLUE)     # between the roof rails
     return m
 
 
@@ -1023,6 +1110,10 @@ def police_scooter(i):
     r.rect(-0.07, 1.38, 0.0, 1.46, FIRE_LIGHT)
     r.rect(0.0, 1.38, 0.07, 1.46, LIGHT_BLUE)
     lamp(r, -0.1, 0.6, 0.1, 0.7, TAIL)
+    # Number on the top-box lid ahead of the light pole (replaces the lid's stripe in
+    # the plan drawing only).
+    t.rect(-0.2, 1.49, 0.2, 1.75, WHITE)
+    roof_number(m, POLICE_NO, 0.0, 1.618, 0.22, BLUE, aspect=0.85)
     return m
 
 
@@ -1075,6 +1166,8 @@ def police_motorcycle(i):
     m.front.rect(-0.34, 0.6, -0.28, 0.9, FIRE_LIGHT)
     m.front.rect(0.28, 0.6, 0.34, 0.9, LIGHT_BLUE)
     lamp(m.rear, -0.12, 0.85, 0.12, 0.93, TAIL)
+    # No top case: white number on the black seat, ahead of the light pole.
+    roof_number(m, POLICE_NO, 0.0, 1.34, 0.225, WHITE, aspect=0.8)
     return m
 
 
@@ -1139,6 +1232,8 @@ def police_swat(i):
         lamp(r, a, 1.0, b, 1.35, TAIL)
     mirrors(m, 1.75, hw, 1.4, out=0.14, h=0.3)
     wheels(m, hw, 0.5, [(1.15, False), (4.75, True)], width=0.3)
+    # Roof panel between the light bar and the turret ring.
+    roof_number(m, POLICE_NO, 0.0, 3.12, 0.66, WHITE)
     return m
 
 
@@ -1952,8 +2047,8 @@ def fire_hazmat(i):
     L, hw = 8.8, 1.24
     m = Model(i, L)
     chassis(m, 0.4, L - 0.3, hw)
-    truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED, crew=True,
-              lights=FIRE_BAR)
+    cab = truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED,
+                    crew=True, lights=FIRE_BAR)
     b0, by0, by1 = 2.5, 0.75, 3.15
     box_body(m, b0, L, hw, by0, by1, RED)
     t, sd, fr, r = m.top, m.side, m.front, m.rear
@@ -1994,6 +2089,7 @@ def fire_hazmat(i):
     _fire_rear(m, hw, by0, by1, shutter_top=3.0)
     rear_bumper(m, L, hw, 0.55, 0.8)
     wheels(m, hw, 0.52, [(1.35, False), (5.75, True)])
+    cab_number(m, cab, FIRE_NO, WHITE)
     return m
 
 
@@ -2047,6 +2143,9 @@ def fire_lighting(i):
     _fire_rear(m, hw, by0, by1, shutter_top=2.65)
     rear_bumper(m, L, hw, 0.55, 0.8)
     wheels(m, hw, 0.52, [(1.35, False), (5.45, True)])
+    # Lamp head and mast cover the cab: number on a dark panel over the generator
+    # grille, left of the exhaust stack.
+    roof_number(m, FIRE_NO, -0.1, 6.8, 0.9, WHITE, panel="#2b2d30", pad=0.06)
     return m
 
 
@@ -2112,47 +2211,100 @@ def police_bus(i):
         lamp(r, a, 0.6, b, 1.6, TAIL)
     mirrors(m, 0.0, hw, 2.0, out=0.18, h=0.35, arm_y=2.6)
     wheels(m, hw, 0.5, [(2.5, False), (8.2, True)], width=0.3)
+    # Blue panel interrupting the white centre stripe, ahead of the air conditioner
+    # (covers the front painted roof hatch).
+    roof_number(m, POLICE_NO, 0.0, 2.45, 1.15, WHITE, panel=BLUE)
     return m
 
 
-def tow_truck(i):
-    """Light-truck wrecker (boom and rear wheel-lift), the usual Taiwan illegal-parking tow type, ~6.9 x 1.95 x 2.6."""
+def police_tow_truck(i):
+    """Police tow truck: light cab-over truck (Isuzu Elf class) with an integrated
+    hydraulic wheel-lift folded up at the tail, ~5.3 x 1.86 x 2.3."""
+    L, hw = 5.3, 0.93
+    m = Model(i, L)
+    chassis(m, 0.3, L - 0.5, hw, 0.38, 0.7)
+    cab = truck_cab(m, length=1.75, hw=hw, floor=0.62, belt=1.42, roof=2.15, color=WHITE,
+                    lights=POLICE_BAR, slope=0.2, chamfer=0.12)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    b0, b1 = 1.95, L - 0.5
+    # short deck: grey tread plate, white side lockers, dark headboard behind the cab
+    m.box(b0, b1, -hw, hw, 0.7, 1.0, P, front=DARK)
+    t.rect(-hw, b0, hw, b1, "#55595d")
+    tread(t, -0.5, b0 + 1.25, 0.5, b1 - 0.05, base="#7d8287")
+    sd.rect(b0, 0.7, b1, 1.0, WHITE)
+    sd.rect(b0, 0.78, b1, 0.88, BLUE)
+    for sg in (-1, 1):
+        a, b = sorted((sg * hw, sg * (hw - 0.38)))
+        m.box(b0 + 0.1, b0 + 1.15, a, b, 1.0, 1.45, P, front=WHITE, rear=WHITE)
+        t.rect(a, b0 + 0.1, b, b0 + 1.15, WHITE, outline=GREY, width=0.025)
+        t.rect(a, b0 + 0.55, b, b0 + 0.7, BLUE)
+    sd.rect(b0 + 0.1, 1.0, b0 + 1.15, 1.45, WHITE, outline=GREY, width=0.02)
+    sd.rect(b0 + 0.1, 1.17, b0 + 1.15, 1.27, BLUE)
+    m.box(b0, b0 + 0.1, -hw + 0.05, hw - 0.05, 1.0, 1.95, DARK)
+    # wheel-lift folded up behind the deck: upright frame, cross bar on top with the
+    # yellow wheel forks folded in, hydraulic ram along the deck
+    m.box(b1, L - 0.12, -0.42, 0.42, 0.35, 1.55, P, front=DARK, rear=DARK)
+    t.rect(-0.42, b1, 0.42, L - 0.12, DARK, outline=GREY, width=0.02)
+    m.box(b1 + 0.05, L, -0.88, 0.88, 1.55, 1.72, P)
+    t.rect(-0.88, b1 + 0.05, 0.88, L, "#2b2d30")
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.45, sg * 0.88))
+        t.rect(a, b1 + 0.08, b, L - 0.03, YELLOW, outline=DARK, width=0.02)
+    m.cyl_s(b1 - 0.9, b1 + 0.05, 0.0, 1.12, 0.06, CHROME, seg=6)
+    sd.rect(b1, 0.35, L - 0.12, 1.55, DARK)
+    sd.rect(b1 + 0.05, 1.55, L, 1.72, YELLOW)
+    r.rect(-0.42, 0.35, 0.42, 1.55, DARK)
+    r.rect(-0.88, 1.55, 0.88, 1.72, YELLOW)
+    r.rect(-hw, 0.7, hw, 1.0, WHITE)
+    chevrons(r, -hw + 0.03, 0.72, -0.45, 0.98, CHEV_RED, WHITE, pitch=0.1)
+    chevrons(r, 0.45, 0.72, hw - 0.03, 0.98, CHEV_RED, WHITE, pitch=0.1)
+    tail_lights(m, hw, 1.0, h=0.14, w=0.13)
+    stripe(m, 0.12, 1.85, 0.86, 1.0, BLUE)
+    wheels(m, hw, 0.35, [(1.0, False), (3.55, True)], width=0.2)
+    cab_number(m, cab, POLICE_NO, BLUE)
+    return m
+
+
+def civilian_tow_truck(i):
+    """Private light-truck wrecker (boom and rear wheel-lift), yellow, ~6.9 x 1.95 x 2.6."""
     L, hw = 6.9, 0.97
     m = Model(i, L)
     chassis(m, 0.3, 6.3, hw, 0.38, 0.72)
-    truck_cab(m, length=1.85, hw=hw, floor=0.62, belt=1.45, roof=2.2, color=WHITE,
+    truck_cab(m, length=1.85, hw=hw, floor=0.62, belt=1.45, roof=2.2, color=YELLOW,
               lights=[AMBER, "#ffd060", AMBER, AMBER, "#ffd060", AMBER], slope=0.2,
               chamfer=0.12)
     t, sd, fr, r = m.top, m.side, m.front, m.rear
     b0, b1 = 2.05, 6.0
     m.box(b0, b1, -hw, hw, 0.72, 1.05, P, front=DARK)
-    t.rect(-hw, b0, hw, b1, "#55595d")
+    t.rect(-hw, b0, hw, b1, "#3d4044")
     tread(t, -0.55, b0 + 2.0, 0.55, b1 - 0.08, base="#7d8287")
-    sd.rect(b0, 0.72, b1, 1.05, WHITE)
+    sd.rect(b0, 0.72, b1, 1.05, YELLOW)
     # tool boxes either side and a headboard behind the cab
     for sg in (-1, 1):
         a, b = sorted((sg * hw, sg * (hw - 0.42)))
-        m.box(b0 + 0.1, b0 + 1.9, a, b, 1.05, 1.6, P, front=WHITE, rear=WHITE)
-        t.rect(a, b0 + 0.1, b, b0 + 1.9, WHITE, outline=GREY, width=0.025)
-        t.line([(a + 0.05, b0 + 1.0), (b - 0.05, b0 + 1.0)], GREY, 0.02)
+        m.box(b0 + 0.1, b0 + 1.9, a, b, 1.05, 1.6, P, front=YELLOW, rear=YELLOW)
+        t.rect(a, b0 + 0.1, b, b0 + 1.9, YELLOW, outline=DARK, width=0.025)
+        t.line([(a + 0.05, b0 + 1.0), (b - 0.05, b0 + 1.0)], DARK, 0.02)
     m.box(b0, b0 + 0.1, -hw + 0.05, hw - 0.05, 1.05, 2.15, DARK)
     for s0, s1 in ((b0 + 0.1, b0 + 1.0), (b0 + 1.0, b0 + 1.9)):
-        sd.rect(s0, 1.05, s1, 1.6, WHITE, outline=GREY, width=0.02)
-    # boom: tower behind the toolboxes, boom running back past the deck, hook block
-    m.box(b0 + 1.95, b0 + 2.4, -0.38, 0.38, 1.05, 2.05, P, front=YELLOW, rear=YELLOW)
-    t.rect(-0.38, b0 + 1.95, 0.38, b0 + 2.4, shade(YELLOW, -0.12), outline=DARK, width=0.02)
+        sd.rect(s0, 1.05, s1, 1.6, YELLOW, outline=DARK, width=0.02)
+    # boom: dark tower behind the toolboxes, black / yellow hazard-striped boom running
+    # back past the dark deck, hook block
+    m.box(b0 + 1.95, b0 + 2.4, -0.38, 0.38, 1.05, 2.05, P, front=DARK, rear=DARK)
+    t.rect(-0.38, b0 + 1.95, 0.38, b0 + 2.4, "#3d4044", outline=BLACK, width=0.02)
     m.box(b0 + 2.0, L - 0.55, -0.15, 0.15, 2.05, 2.35, P, front=YELLOW, rear=YELLOW)
-    t.rect(-0.15, b0 + 2.0, 0.15, L - 0.55, YELLOW, outline=shade(YELLOW, -0.45), width=0.02)
+    diag_stripes(t, -0.15, b0 + 2.0, 0.15, L - 0.55, BLACK, YELLOW, pitch=0.18)
     t.rect(-0.1, L - 0.75, 0.1, L - 0.55, DARK)
     m.box(L - 0.72, L - 0.58, -0.06, 0.06, 1.35, 2.05, DARK)                # cable and hook
-    sd.rect(b0 + 1.95, 1.05, b0 + 2.4, 2.05, YELLOW)
-    sd.rect(b0 + 2.0, 2.05, L - 0.55, 2.35, YELLOW)
+    sd.rect(b0 + 1.95, 1.05, b0 + 2.4, 2.05, "#3d4044")
+    diag_stripes(sd, b0 + 2.0, 2.05, L - 0.55, 2.35, BLACK, YELLOW, pitch=0.18)
     sd.rect(L - 0.72, 1.35, L - 0.58, 2.05, DARK)
     m.cyl_s(b0 + 2.3, b0 + 3.5, 0.0, 1.9, 0.07, CHROME, seg=6)             # lift ram
-    # wheel-lift: beam from under the deck, cross bar and yellow forks at the tail
+    # wheel-lift: beam from under the deck, red / white striped cross bar and yellow
+    # forks at the tail
     m.box(b1 - 0.3, L - 0.32, -0.14, 0.14, 0.3, 0.46, DARK)
     m.box(L - 0.32, L, -0.95, 0.95, 0.2, 0.4, P)
-    t.rect(-0.95, L - 0.32, 0.95, L, DARK)
+    diag_stripes(t, -0.95, L - 0.32, 0.95, L, CHEV_RED, WHITE, pitch=0.14)
     for sg in (-1, 1):
         a, b = sorted((sg * 0.5, sg * 0.95))
         m.box(L - 0.62, L - 0.32, a, b, 0.2, 0.36, P)
@@ -2164,8 +2316,8 @@ def tow_truck(i):
     chevrons(r, -hw + 0.03, 0.74, hw - 0.03, 1.03, CHEV_RED, WHITE, pitch=0.1)
     r.rect(-0.38, 1.05, 0.38, 2.35, YELLOW)
     tail_lights(m, hw, 1.06, h=0.16, w=0.14)
-    sd.rect(0.12, 0.88, 1.95, 1.02, BLUE)
-    sd.rect(b0, 0.8, b1, 0.92, BLUE)
+    sd.rect(0.12, 0.88, 1.95, 1.02, DARK)
+    sd.rect(b0, 0.8, b1, 0.92, DARK)
     wheels(m, hw, 0.37, [(1.05, False), (4.55, True)], width=0.21)
     return m
 
@@ -2831,6 +2983,448 @@ def road_barrier(i):
     return m
 
 
+# ---- third batch: civilian and freeway (catalog v9) -------------------------------
+TAXI_YELLOW = "#f7c600"
+
+
+def taxi(i):
+    """Taiwan taxi: yellow mid-size saloon (Corolla Altis class) with a plain roof light
+    box (no text), ~4.63 x 1.78 x 1.47 (1.62 with the light box)."""
+    L, hw = 4.63, 0.89
+    m = Model(i, L)
+    floor, belt, roof = 0.3, 0.84, 1.45
+    ws0, ws1, rw0, rw1 = 1.38, 2.12, 3.22, 3.88
+    hb, hr = _car(m, L, hw, floor=floor, belt=belt, roof=roof, ws0=ws0, ws1=ws1, rw0=rw0,
+                  rw1=rw1)
+    _car_art(m, L, hw, floor=floor, belt=belt, roof=roof, ws0=ws0, ws1=ws1, rw0=rw0, rw1=rw1,
+             body=TAXI_YELLOW, nose_col=TAXI_YELLOW, tail_col=TAXI_YELLOW, hb=hb, hr=hr)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    # roof light box across the roof, plain white with a dark rim (no lettering)
+    s0, s1, half = 2.55, 2.8, 0.32
+    m.box(s0, s1, -half, half, roof, roof + 0.17, P, front_inset=0.03, rear_inset=0.03)
+    t.rect(-half, s0, half, s1, "#3a3d40")
+    t.rect(-half + 0.03, s0 + 0.03, half - 0.03, s1 - 0.03, WHITE)
+    for c in (fr, r):
+        c.rect(-half, roof, half, roof + 0.17, "#3a3d40")
+        c.rect(-half + 0.03, roof + 0.03, half - 0.03, roof + 0.14, WHITE)
+    sd.rect(s0, roof, s1, roof + 0.17, WHITE)
+    mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.12, h=0.13)
+    wheels(m, hw, 0.32, [(0.95, False), (3.65, False)], width=0.22)
+    return m
+
+
+def arrow_board(m: Model, x0, s0, x1, s1, y0, y1, base="#1c1d1f", lit=AMBER):
+    """Arrow board lying face up: a flat-coloured slab with the lamp dots and a plain
+    arrow pointing to -x (left in the palette icon) as decals.  Flat colours keep the
+    arrow off the plan drawing, which the bed under the board also samples."""
+    m.box(s0, s1, x0, x1, y0, y1, base)
+    w, h = x1 - x0, s1 - s0
+    cs = (s0 + s1) / 2
+    d = min(w, h) * 0.035
+    for k in range(7):
+        u = x0 + w * (0.1 + 0.8 * k / 6)
+        for v in (s0 + h * 0.1, s1 - h * 0.1):
+            m.panel("top", v - d, v + d, u - d, u + d, y1, shade(lit, -0.25))
+    m.panel("top", cs - h * 0.13, cs + h * 0.13, x0 + w * 0.42, x0 + w * 0.86, y1, lit)
+    y = y1 + 0.012
+    m.poly([(x0 + w * 0.12, y, cs), (x0 + w * 0.44, y, cs - h * 0.34),
+            (x0 + w * 0.44, y, cs + h * 0.34)], lit, (0, 1, 0))
+
+
+def freeway_patrol(i):
+    """Freeway patrol pickup: yellow double-cab pickup (Hilux / Ranger class), amber light
+    bar, arrow board folded flat on a rack over the bed, ~5.33 x 1.86 x 2.0 (guess)."""
+    L, hw = 5.33, 0.93
+    m = Model(i, L)
+    floor, belt, roof = 0.42, 1.12, 1.82
+    cab_end = 3.0
+    lower = [(-hw + 0.3, 0.0), (hw - 0.3, 0.0), (hw - 0.05, 0.2), (hw, 0.55), (hw, L - 0.08),
+             (-hw, L - 0.08), (-hw, 0.55), (-hw + 0.05, 0.2)]
+    upper = [(-hw + 0.38, 0.12), (hw - 0.38, 0.12), (hw - 0.08, 0.3), (hw - 0.02, 0.6),
+             (hw - 0.02, L - 0.08), (-hw + 0.02, L - 0.08), (-hw + 0.02, 0.6), (-hw + 0.08, 0.3)]
+    m.loft(lower, floor, upper, belt, P)
+    ws0, ws1 = 1.35, 2.05
+    hb, hr = hw - 0.06, hw - 0.17
+    m.loft([(-hb, ws0), (hb, ws0), (hb, cab_end), (-hb, cab_end)], belt,
+           [(-hr, ws1), (hr, ws1), (hr, cab_end - 0.08), (-hr, cab_end - 0.08)], roof, P,
+           skip=("bottom",))
+    m.box(L - 0.12, L, -hw + 0.05, hw - 0.05, 0.4, 0.62, BUMPER)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    for c in (t, sd, fr, r):
+        c.fill(YELLOW)
+    t.rect(-hw + 0.2, 0.1, hw - 0.2, ws0 - 0.05, None, outline=shade(YELLOW, -0.2), width=0.02)
+    glass_panel(t, [(-hb + 0.06, ws0 + 0.02), (hb - 0.06, ws0 + 0.02), (hr - 0.05, ws1),
+                    (-hr + 0.05, ws1)])
+    glass_panel(t, [(-hr + 0.05, cab_end - 0.08), (hr - 0.05, cab_end - 0.08),
+                    (hr - 0.05, cab_end - 0.02), (-hr + 0.05, cab_end - 0.02)])
+    t.rect(-hr + 0.05, ws1 + 0.4, hr - 0.05, cab_end - 0.12, None,
+           outline=shade(YELLOW, -0.18), width=0.02)
+    # bed: rim and dark liner; arrow board folded flat on a rack over the bed
+    t.rect(-hw, cab_end + 0.04, hw, L - 0.08, shade(YELLOW, -0.12))
+    t.rect(-hw + 0.09, cab_end + 0.1, hw - 0.09, L - 0.16, "#2d2f31")
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.62, sg * 0.7))
+        m.box(cab_end + 0.4, cab_end + 0.5, a, b, belt, belt + 0.42, DARK)   # rack posts
+        m.box(L - 0.45, L - 0.35, a, b, belt, belt + 0.42, DARK)
+    arrow_board(m, -0.84, cab_end + 0.15, 0.84, L - 0.2, belt + 0.42, belt + 0.5)
+    # front / rear / sides
+    fr.rect(-hw, 0, hw, floor + 0.12, BUMPER)
+    louvres(fr, -hw * 0.6, floor + 0.2, hw * 0.6, belt - 0.12, "#25282b", pitch=0.06)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.08), sg * (hw - 0.4)))
+        lamp(fr, a, belt - 0.24, b, belt - 0.08, LAMP)
+    glass_panel(fr, [(-hb + 0.06, belt + 0.05), (hb - 0.06, belt + 0.05), (hr - 0.06, roof - 0.06),
+                     (-hr + 0.06, roof - 0.06)])
+    r.rect(-hw, 0.35, hw, 0.62, BUMPER)
+    diag_stripes(r, -hw + 0.05, 0.66, hw - 0.05, 1.08, BLACK, YELLOW, pitch=0.12)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.04), sg * (hw - 0.16)))
+        lamp(r, a, 0.75, b, 1.08, TAIL)
+    sd.rect(0, 0, L, floor + 0.05, BUMPER)
+    glass_panel(sd, [(ws0 + 0.12, belt + 0.05), (2.1, belt + 0.05), (2.1, roof - 0.08),
+                     (ws1 + 0.02, roof - 0.08)])
+    glass_panel(sd, [(2.18, belt + 0.05), (cab_end - 0.12, belt + 0.05),
+                     (cab_end - 0.14, roof - 0.08), (2.18, roof - 0.08)])
+    for s in (ws0 + 0.05, 2.14, cab_end - 0.05):
+        sd.line([(s, floor + 0.1), (s, belt)], shade(YELLOW, -0.35), 0.015)
+    sd.rect(0.1, 0.62, L - 0.1, 0.72, ORANGE)
+    light_bar(m, ws1 + 0.15, roof, hr - 0.1, [AMBER, "#ffd060", AMBER, AMBER, "#ffd060", AMBER],
+              depth=0.26, h=0.1)
+    mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.13, h=0.2)
+    wheels(m, hw, 0.39, [(0.95, False), (4.05, False)], width=0.26)
+    return m
+
+
+def freeway_tma(i):
+    """Truck-mounted attenuator (緩撞車): yellow light truck (Canter / Elf class), raised
+    arrow board on the bed, crash cushion deployed behind, ~8.3 x 2.0 x 2.6 (guess)."""
+    L, Lt, hw = 8.3, 6.15, 0.99
+    m = Model(i, L)
+    chassis(m, 0.3, Lt - 0.2, hw, 0.38, 0.72)
+    truck_cab(m, length=1.9, hw=hw, floor=0.65, belt=1.48, roof=2.22, color=YELLOW,
+              lights=[AMBER, "#ffd060", AMBER, AMBER, "#ffd060", AMBER], slope=0.2,
+              chamfer=0.12)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    b0 = 2.1
+    m.box(b0, Lt, -hw, hw, 0.72, 1.05, P, front=DARK)
+    t.rect(-hw, b0, hw, Lt, YELLOW)
+    t.rect(-hw + 0.08, b0 + 0.06, hw - 0.08, Lt - 0.06, "#3d4044")
+    sd.rect(b0, 0.72, Lt, 1.05, YELLOW)
+    # arrow board on two posts, shown lowered flat (its working face up)
+    for x in (-0.55, 0.55):
+        m.box(3.55, 3.75, x - 0.08, x + 0.08, 1.05, 2.2, DARK)
+    arrow_board(m, -0.97, b0 + 0.35, 0.97, Lt - 0.35, 2.2, 2.32)
+    # crash cushion deployed behind the truck on a short frame
+    m.box(Lt - 0.05, Lt + 0.2, -0.5, 0.5, 0.42, 0.9, DARK)
+    c0 = Lt + 0.2
+    m.box(c0, L, -0.97, 0.97, 0.32, 0.98, P)
+    chevrons(t, -0.97, c0, 0.97, L, c1=BLACK, c2=YELLOW, pitch=0.22)
+    t.rect(-0.97, c0, 0.97, L, None, outline=BLACK, width=0.04)
+    diag_stripes(sd, c0, 0.32, L, 0.98, BLACK, YELLOW, pitch=0.18)
+    chevrons(r, -0.97, 0.32, 0.97, 0.98, c1=BLACK, c2=YELLOW, pitch=0.16)
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.97, sg * 0.75))
+        lamp(r, a, 0.85, b, 0.96, TAIL)
+    stripe(m, 0.12, 2.0, 0.9, 1.04, ORANGE)
+    stripe(m, b0, Lt, 0.82, 0.94, ORANGE)
+    wheels(m, hw, 0.38, [(1.1, False), (4.6, True)], width=0.22)
+    return m
+
+
+# ---- third batch: construction and freight (catalog v9) ---------------------------
+FRAME_YELLOW = "#f0c400"      # gravel-truck box frame (regulated yellow, approximated)
+
+
+def _tractor(m: Model, *, hw, color, cab_len=2.3, s_end=6.7, lights=None):
+    """Three-axle (6x4) tractor unit: cab-over cab, fuel tanks, fifth-wheel deck."""
+    chassis(m, 0.4, s_end, hw)
+    cab = truck_cab(m, length=cab_len, hw=hw, floor=1.0, belt=1.9, roof=2.95, color=color,
+                    lights=lights)
+    m.box(cab["s1"] + 0.1, s_end, -hw + 0.3, hw - 0.3, 0.8, 1.02, DARK)    # deck
+    for sg in (-1, 1):
+        m.cyl_s(cab["s1"] + 0.2, cab["s1"] + 1.2, sg * (hw - 0.33), 0.68, 0.27, ALU, seg=8)
+    m.top.rect(-hw + 0.3, cab["s1"] + 0.1, hw - 0.3, s_end, "#2b2d30")
+    m.side.circle(cab["s1"] + 0.7, 0.68, 0.27, ALU)
+    wheels(m, hw, 0.52, [(1.35, False), (s_end - 2.0, True), (s_end - 0.65, True)])
+    return cab
+
+
+def _drum(m: Model, rings, color=P, seg=12, cap_front=None, cap_rear=None):
+    """Mixer drum: rings [(s, y_centre, radius), ...] joined by quads, capped."""
+    with m._part("drum"):
+        rr = []
+        for s, yc, r in rings:
+            rr.append([(r * math.cos(2 * math.pi * k / seg), yc + r * math.sin(2 * math.pi * k / seg),
+                        s) for k in range(seg)])
+        for i in range(len(rr) - 1):
+            for k in range(seg):
+                k2 = (k + 1) % seg
+                a = 2 * math.pi * (k + 0.5) / seg
+                m._poly([rr[i][k], rr[i][k2], rr[i + 1][k2], rr[i + 1][k]], color,
+                        (math.cos(a), math.sin(a), 0))
+        m._poly(rr[0], cap_front or color, (0, 0, -1))
+        m._poly(rr[-1], cap_rear or color, (0, 0, 1))
+
+
+def concrete_mixer(i):
+    """Ready-mix concrete truck, 3-axle (6x4), ~6 m3 inclined drum with spiral blades,
+    rear hopper and chute, generic white / orange livery, ~8.4 x 2.49 x 3.6."""
+    L, hw = 8.4, 1.245
+    m = Model(i, L)
+    chassis(m, 0.4, L - 0.4, hw)
+    truck_cab(m, length=2.15, hw=hw, floor=1.0, belt=1.88, roof=2.85, color=WHITE)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    m.box(2.45, 7.7, -0.62, 0.62, 0.8, 1.2, DARK)                             # subframe
+    m.box(2.5, 2.9, -0.8, 0.8, 1.2, 2.3, DARK)                                # front pedestal
+    m.box(7.25, 7.75, -0.75, 0.75, 1.2, 2.55, DARK)                           # rear pedestal
+    m.cyl_y(2.75, 0.0, 2.3, 2.9, 0.28, ALU, seg=8)                            # water tank
+    rings = [(3.0, 2.0, 0.72), (3.6, 2.1, 1.06), (5.0, 2.33, 1.18), (6.4, 2.55, 1.0),
+             (7.55, 2.74, 0.56)]
+    _drum(m, rings, cap_front=DARK)
+    DRUM, BAND = "#e3e6e9", ORANGE
+    outline = [(-rad, s) for s, _, rad in rings] + [(rad, s) for s, _, rad in reversed(rings)]
+    t.poly(outline, shade(DRUM, -0.15))
+    t.poly([(x * 0.86, s) for x, s in outline], DRUM)
+    for k in range(-4, 16):
+        s = 3.0 + k * 0.42
+        band = [(-1.2, s), (1.2, s + 0.75), (1.2, s + 0.95), (-1.2, s + 0.2)]
+        cp = _clip(band, -1.2, 3.0, 1.2, 7.42)
+        if len(cp) >= 3 and k % 2 == 0:
+            t.poly(cp, BAND)
+    t.line([(0, 3.2), (0, 7.3)], shade(DRUM, 0.5), 0.06)
+    side_out = [(s, yc + rad) for s, yc, rad in rings] + [(s, yc - rad) for s, yc, rad in reversed(rings)]
+    sd.poly(side_out, DRUM)
+    for k in range(-6, 16):
+        s = 2.4 + k * 0.42
+        if k % 2 == 0:
+            cp = _clip([(s, 0.8), (s + 0.2, 0.8), (s + 1.0, 3.6), (s + 0.8, 3.6)], 3.0, 0.8, 7.5, 3.6)
+            if len(cp) >= 3:
+                sd.poly(cp, BAND)
+    # hopper and chute at the rear
+    m.box(7.45, 8.0, -0.42, 0.42, 2.85, 3.3, P, front_inset=0.08, rear_inset=0.08,
+          side_inset=0.08)
+    t.rect(-0.42, 7.45, 0.42, 8.0, "#55595d")
+    t.rect(-0.3, 7.55, 0.3, 7.9, "#2b2d30")
+    sd.rect(7.45, 2.85, 8.0, 3.3, "#55595d")
+    m.box(7.85, L, -0.17, 0.17, 2.2, 2.38, P)
+    t.rect(-0.17, 7.85, 0.17, L, ALU, outline=GREY, width=0.02)
+    sd.rect(7.85, 2.2, L, 2.38, ALU)
+    r.rect(-0.75, 1.2, 0.75, 2.55, DARK)
+    r.circle(0, 2.74, 0.56, DRUM)
+    r.circle(0, 2.74, 0.3, "#2b2d30")
+    r.rect(-0.42, 2.85, 0.42, 3.3, "#55595d")
+    r.rect(-0.17, 2.2, 0.17, 2.38, ALU)
+    tail_lights(m, hw, 0.95, h=0.2)
+    rear_bumper(m, L - 0.35, hw, 0.55, 0.78)
+    stripe(m, 0.12, 2.25, 1.05, 1.18, ORANGE)
+    wheels(m, hw, 0.52, [(1.3, False), (5.5, True), (6.85, True)])
+    return m
+
+
+def gravel_truck(i):
+    """Gravel hauler (砂石車): 6x4 tractor with a two-axle high-sided tipping semi-trailer,
+    regulated yellow box frame, tarp bows over a gravel load, ~14.4 x 2.5 x 3.6."""
+    L, hw = 14.4, 1.245
+    m = Model(i, L)
+    cab = _tractor(m, hw=hw, color="#3b6e3f", lights=[AMBER, AMBER])
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    t0, t1, y0, y1 = 3.2, L - 0.25, 1.4, 3.45
+    m.box(5.0, L - 0.1, -hw + 0.3, hw - 0.3, 1.05, y0, DARK)                  # trailer frame
+    m.box(t0, t1, -hw, hw, y0, y1, P, front=FRAME_YELLOW)
+    # plan: yellow frame, gravel load, tarp bows, rolled tarp on the left rim
+    t.rect(-hw, t0, hw, t1, FRAME_YELLOW)
+    t.rect(-hw + 0.17, t0 + 0.17, hw - 0.17, t1 - 0.17, "#8a8174")
+    for k, s in enumerate(frange(t0 + 0.2, t1 - 0.15, 0.17)):
+        for j, x in enumerate(frange(-hw + 0.2 + (k % 2) * 0.09, hw - 0.15, 0.18)):
+            c = ("#a39a8c", "#6f675c", "#958c7e")[(j + k) % 3]
+            t.circle(x, s, 0.055, c)
+    for s in frange(t0 + 0.75, t1 - 0.3, 1.05):
+        t.rect(-hw + 0.05, s - 0.04, hw - 0.05, s + 0.04, "#2a2a2a")
+    t.rect(-hw + 0.17, t0 + 0.17, -hw + 0.32, t1 - 0.17, "#2f4f3a")      # rolled tarp
+    # sides: yellow frame with ribs, rear tail gate
+    sd.rect(t0, y0, t1, y1, FRAME_YELLOW)
+    for s in frange(t0 + 0.6, t1 - 0.2, 0.9):
+        sd.rect(s - 0.05, y0 + 0.05, s + 0.05, y1 - 0.05, shade(FRAME_YELLOW, -0.25))
+    sd.rect(t0, y1 - 0.12, t1, y1, shade(FRAME_YELLOW, -0.15))
+    sd.rect(t0, y0, t1, y0 + 0.15, shade(FRAME_YELLOW, -0.3))
+    m.box(6.2, 6.4, -hw + 0.35, -hw + 0.45, 0.3, 1.05, DARK)                  # landing legs
+    m.box(6.2, 6.4, hw - 0.45, hw - 0.35, 0.3, 1.05, DARK)
+    r.rect(-hw, y0, hw, y1, FRAME_YELLOW)
+    r.rect(-hw + 0.12, y0 + 0.12, hw - 0.12, y1 - 0.12, shade(FRAME_YELLOW, -0.12))
+    chevrons(r, -hw + 0.02, 0.8, hw - 0.02, 1.25, CHEV_RED, WHITE, pitch=0.12)
+    tail_lights(m, hw, 1.25, h=0.14)
+    rear_bumper(m, L, hw, 0.8, 1.05)
+    m.box(L - 0.6, L - 0.45, -hw + 0.1, hw - 0.1, 0.8, 1.25, P)              # light frame
+    wheels(m, hw, 0.52, [(L - 2.6, True), (L - 1.3, True)])
+    assert cab
+    return m
+
+
+def tractor_trailer(i):
+    """Tractor unit with a skeletal semi-trailer carrying a 40 ft container (12.19 x 2.44
+    x 2.59), plain colour, ~16.3 x 2.5 x 4.0."""
+    L, hw = 16.3, 1.245
+    m = Model(i, L)
+    _tractor(m, hw=hw, color=WHITE)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    BOX = "#2f7a8c"
+    c0, c1, ch = 3.7, 3.7 + 12.19, 1.4
+    m.box(4.6, L - 0.1, -hw + 0.3, hw - 0.3, 1.1, ch, DARK)                   # skeletal chassis
+    m.box(c0, c1, -1.22, 1.22, ch, ch + 2.59, P, front=shade(BOX, -0.1))
+    t.rect(-1.22, c0, 1.22, c1, BOX)
+    t.rect(-1.16, c0 + 0.06, 1.16, c1 - 0.06, shade(BOX, 0.06))
+    for s in frange(c0 + 0.3, c1 - 0.1, 0.3):
+        t.line([(-1.14, s), (1.14, s)], shade(BOX, -0.12), 0.05)
+    for x in (-1.22, 1.06):
+        for s in (c0, c1 - 0.16):
+            t.rect(x, s, x + 0.16, s + 0.16, "#2a2a2a")
+    sd.rect(c0, ch, c1, ch + 2.59, BOX)
+    for s in frange(c0 + 0.15, c1 - 0.05, 0.28):
+        sd.line([(s, ch + 0.1), (s, ch + 2.49)], shade(BOX, -0.15), 0.04)
+    sd.rect(c0, ch, c1, ch + 0.1, shade(BOX, -0.3))
+    sd.rect(c0, ch + 2.49, c1, ch + 2.59, shade(BOX, -0.3))
+    r.rect(-1.22, ch, 1.22, ch + 2.59, BOX)
+    r.line([(0, ch + 0.1), (0, ch + 2.5)], shade(BOX, -0.4), 0.025)
+    for x in (-0.85, -0.35, 0.35, 0.85):
+        r.line([(x, ch + 0.1), (x, ch + 2.5)], ALU, 0.04)
+    r.rect(-1.22, ch, 1.22, ch + 0.1, shade(BOX, -0.3))
+    m.box(6.0, 6.2, -hw + 0.35, -hw + 0.45, 0.3, 1.1, DARK)                   # landing legs
+    m.box(6.0, 6.2, hw - 0.45, hw - 0.35, 0.3, 1.1, DARK)
+    tail_lights(m, hw, 0.95, h=0.14)
+    rear_bumper(m, L, hw, 0.6, 0.85)
+    wheels(m, hw, 0.5, [(L - 3.2, True), (L - 1.95, True), (L - 0.7, True)])
+    return m
+
+
+def box_truck(i):
+    """Medium delivery truck (3.5-7 t class, Elf / Canter / Hino 300): cab-over cab, dry
+    aluminium box body with roof ribs and a roll-up rear door, ~6.9 x 2.3 x 3.2."""
+    L, hw, bhw = 6.9, 0.995, 1.15
+    m = Model(i, L)
+    chassis(m, 0.3, L - 0.3, hw, 0.38, 0.75)
+    truck_cab(m, length=1.85, hw=hw, floor=0.7, belt=1.5, roof=2.25, color=WHITE, slope=0.2,
+              chamfer=0.12)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    BOX = "#cfd4d8"
+    b0, y0, y1 = 2.05, 0.85, 3.2
+    m.box(b0, L - 0.1, -bhw, bhw, y0, y1, P, front=shade(BOX, -0.1))
+    t.rect(-bhw, b0, bhw, L - 0.1, shade(BOX, -0.22))
+    t.rect(-bhw + 0.06, b0 + 0.05, bhw - 0.06, L - 0.15, BOX)
+    for s in frange(b0 + 0.35, L - 0.2, 0.35):
+        t.rect(-bhw + 0.06, s - 0.025, bhw - 0.06, s + 0.025, shade(BOX, -0.14))
+    t.rect(-bhw + 0.06, b0 + 0.05, bhw - 0.06, b0 + 0.3, "#a9aeb3")              # front cap
+    sd.rect(b0, y0, L - 0.1, y1, BOX)
+    for s in frange(b0 + 0.6, L - 0.2, 0.6):
+        sd.line([(s, y0 + 0.08), (s, y1 - 0.08)], shade(BOX, -0.15), 0.035)
+    sd.rect(b0, y0, L - 0.1, y0 + 0.1, shade(BOX, -0.35))
+    sd.rect(b0, y1 - 0.08, L - 0.1, y1, shade(BOX, -0.25))
+    r.rect(-bhw, y0, bhw, y1, BOX)
+    shutter(r, -bhw + 0.1, y0 + 0.1, bhw - 0.1, y1 - 0.12, base="#bfc4c9")
+    tail_lights(m, hw, 0.62, h=0.16)
+    rear_bumper(m, L, hw, 0.4, 0.62)
+    wheels(m, hw, 0.4, [(1.1, False), (4.7, True)], width=0.22)
+    return m
+
+
+def forklift(i):
+    """Counterbalance forklift (2.5-3 t class), forks forward, overhead guard,
+    ~1.2 x 3.7 x 2.15."""
+    L, hw = 3.7, 0.6
+    m = Model(i, L)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    for c in (t, sd, fr, r):
+        c.fill(YELLOW)
+    FORK = "#9aa0a6"
+    # forks attached to the carriage, carriage on the mast
+    for x in (-0.33, 0.21):
+        m.box(0.0, 1.1, x, x + 0.12, 0.04, 0.1, P)
+        t.rect(x, 0.0, x + 0.12, 1.1, FORK, outline="#5f656b", width=0.015)
+        m.box(1.04, 1.1, x, x + 0.12, 0.04, 0.95, FORK)
+    m.box(1.06, 1.14, -0.5, 0.5, 0.15, 1.0, P)                                  # carriage
+    t.rect(-0.5, 1.06, 0.5, 1.14, "#2a2a2a")
+    for x in (-0.42, 0.3):
+        m.box(1.14, 1.26, x, x + 0.12, 0.08, 2.15, P)                           # mast rails
+        t.rect(x, 1.14, x + 0.12, 1.26, BLACK)
+    m.box(1.18, 1.24, -0.3, 0.3, 1.9, 2.0, BLACK)                               # mast cross
+    # body, counterweight
+    m.box(1.26, 3.0, -0.55, 0.55, 0.22, 1.05, P, front=DARK)
+    m.box(2.95, L, -0.58, 0.58, 0.25, 1.2, P, rear_inset=0.08, side_inset=0.04)
+    m.box(1.5, 2.3, -0.3, 0.3, 1.05, 1.45, P)                                   # seat
+    # overhead guard: four posts and a slatted canopy
+    for s0 in (1.42, 2.62):
+        for x in (-0.55, 0.47):
+            m.box(s0, s0 + 0.08, x, x + 0.08, 1.05, 2.05, BLACK)
+    m.box(1.4, 2.72, -0.57, 0.57, 2.05, 2.12, P)
+    t.rect(-0.55, 1.26, 0.55, 3.0, YELLOW)
+    t.rect(-0.58, 2.95, 0.58, L, shade(YELLOW, -0.08))
+    t.rect(-0.5, L - 0.25, 0.5, L - 0.05, "#2a2a2a")
+    t.rect(-0.57, 1.4, 0.57, 2.72, BLACK)
+    for s in frange(1.52, 2.62, 0.16):
+        t.rect(-0.47, s, 0.47, s + 0.09, shade(YELLOW, -0.18))
+    sd.rect(1.26, 0.22, L, 1.2, YELLOW)
+    sd.rect(2.95, 0.25, L, 1.2, shade(YELLOW, -0.1))
+    sd.rect(1.5, 1.05, 2.3, 1.45, "#2a2a2a")
+    sd.rect(1.4, 2.05, 2.72, 2.12, BLACK)
+    sd.rect(1.14, 0.08, 1.26, 2.15, BLACK)
+    sd.rect(0.0, 0.04, 1.1, 0.1, FORK)
+    fr.rect(-0.55, 0.22, 0.55, 1.05, YELLOW)
+    fr.rect(-0.5, 0.15, 0.5, 1.0, "#2a2a2a")
+    r.rect(-0.58, 0.25, 0.58, 1.2, shade(YELLOW, -0.08))
+    for sg in (-1, 1):
+        a, b = sorted((sg * 0.5, sg * 0.36))
+        lamp(r, a, 0.95, b, 1.08, TAIL)
+    m.axle(1.6, hw, 0.32, width=0.24, color="#151515")
+    m.axle(3.05, hw - 0.04, 0.25, width=0.2, color="#151515")
+    return m
+
+
+def fuel_tanker(i):
+    """Road fuel tanker: 6x4 tractor and a three-axle semi-trailer with a white
+    elliptical-section tank, green band, top walkway and manholes, blank hazard
+    placards, ~13.6 x 2.5 x 3.45."""
+    L, hw = 13.6, 1.245
+    m = Model(i, L)
+    GRN = "#1f6b45"
+    _tractor(m, hw=hw, color=GRN)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    t0, t1 = 3.15, L - 0.3
+    m.box(5.0, L - 0.1, -hw + 0.3, hw - 0.3, 1.05, 1.3, DARK)                 # trailer frame
+    lo = [(-0.95, t0 + 0.1), (0.95, t0 + 0.1), (0.95, t1 - 0.1), (-0.95, t1 - 0.1)]
+    mid = [(-hw, t0), (hw, t0), (hw, t1), (-hw, t1)]
+    up = [(-0.85, t0 + 0.12), (0.85, t0 + 0.12), (0.85, t1 - 0.12), (-0.85, t1 - 0.12)]
+    m.loft(lo, 1.3, mid, 1.65, P, skip=("top",), front=WHITE, rear=WHITE)
+    m.loft(mid, 1.65, mid, 2.85, P, skip=("top", "bottom"), front=WHITE, rear=WHITE)
+    m.loft(mid, 2.85, up, 3.3, P, skip=("bottom",), front=WHITE)
+    # plan: shaded shoulders, walkway, manholes, rails
+    t.rect(-hw, t0, hw, t1, shade(WHITE, -0.12))
+    t.rect(-0.85, t0 + 0.12, 0.85, t1 - 0.12, WHITE)
+    tread(t, -0.32, t0 + 0.3, 0.32, t1 - 0.3)
+    for s in frange(t0 + 1.3, t1 - 0.5, (t1 - t0 - 1.8) / 3):
+        hatch(t, 0, s, 0.26, ALU, ring=GRN)
+    for x in (-0.5, 0.5):
+        t.line([(x, t0 + 0.35), (x, t1 - 0.35)], GRN, 0.05)
+    # sides: tank, green band, blank placards
+    sd.rect(t0, 1.3, t1, 3.3, WHITE)
+    sd.rect(t0, 2.05, t1, 2.4, GRN)
+    sd.rect(t0, 2.95, t1, 3.12, GRN)           # on the shoulders: seen from above too
+    sd.rect(t0, 1.3, t1, 1.45, shade(WHITE, -0.25))
+    sd.rect(t1 - 1.0, 1.6, t1 - 0.55, 1.9, ORANGE, outline="#151515", width=0.02)
+    sd.poly([(t1 - 1.6, 1.75), (t1 - 1.35, 2.0), (t1 - 1.1, 1.75), (t1 - 1.35, 1.5)], "#d0021b")
+    sd.rect(t0 + 0.6, 1.5, t1 - 2.0, 1.95, None, outline=shade(WHITE, -0.25), width=0.02)
+    r.rect(-hw, 1.3, hw, 3.3, WHITE)
+    r.rect(-hw, 2.05, hw, 2.4, GRN)
+    r.rect(-0.85, 2.85, 0.85, 3.3, shade(WHITE, -0.1))
+    r.rect(-0.3, 1.55, 0.3, 1.9, ORANGE, outline="#151515", width=0.02)
+    r.poly([(-0.85, 1.72), (-0.65, 1.92), (-0.45, 1.72), (-0.65, 1.52)], "#d0021b")
+    chevrons(r, -hw + 0.02, 0.75, hw - 0.02, 1.25, CHEV_RED, CHEV_YEL, pitch=0.12)
+    m.box(6.0, 6.2, -hw + 0.35, -hw + 0.45, 0.3, 1.05, DARK)
+    m.box(6.0, 6.2, hw - 0.45, hw - 0.35, 0.3, 1.05, DARK)
+    tail_lights(m, hw, 1.05, h=0.14)
+    rear_bumper(m, L, hw, 0.6, 0.85)
+    wheels(m, hw, 0.5, [(L - 3.1, True), (L - 1.85, True), (L - 0.6, True)])
+    return m
+
+
 # ---- catalog ---------------------------------------------------------------
 # category key -> (zh, en, directory)
 CATEGORY_NAMES = {
@@ -2844,6 +3438,10 @@ CATEGORY_NAMES = {
     "unmanned": ("臺灣無人載具", "TW Unmanned", "unmanned"),
     "command": ("臺灣通訊指揮", "TW Command", "command"),
     "site": ("臺灣現場設施", "TW Site", "site"),
+    "civilian": ("臺灣民用車輛", "TW Civilian", "civilian"),
+    "freeway": ("臺灣國道", "TW Freeway", "freeway"),
+    "construction": ("臺灣營建", "TW Construction", "construction"),
+    "freight": ("臺灣貨運", "TW Freight", "freight"),
 }
 
 # (category, priority, zh, en, file id, builder)
@@ -2882,7 +3480,7 @@ VEHICLES = [
     ("fire", "second", "化災處理車", "Fire Hazmat Unit", "tw-fire-hazmat", fire_hazmat),
     ("fire", "second", "照明車", "Fire Lighting Unit", "tw-fire-lighting", fire_lighting),
     ("police", "second", "大型警備車", "Police Bus", "tw-police-bus", police_bus),
-    ("police", "second", "拖吊車", "Tow Truck", "tw-tow-truck", tow_truck),
+    ("police", "second", "拖吊車", "Tow Truck", "tw-tow-truck", police_tow_truck),
     ("env", "second", "掃街車", "Street Sweeper", "tw-street-sweeper", street_sweeper),
     ("env", "second", "抓斗車", "Grab Truck", "tw-grab-truck", grab_truck),
     ("transport", "second", "復康巴士", "Rehab Bus", "tw-rehab-bus", rehab_bus),
@@ -2893,6 +3491,20 @@ VEHICLES = [
     ("site", "second", "指揮帳", "Command Tent", "tw-command-tent", command_tent),
     ("site", "second", "固定式抽水機", "Stationary Pump", "tw-stationary-pump", stationary_pump),
     ("site", "second", "路障", "Road Barrier", "tw-road-barrier", road_barrier),
+    # third batch (catalog v9)
+    ("civilian", "second", "民用拖吊車", "Civilian Tow Truck", "tw-civilian-tow-truck",
+     civilian_tow_truck),
+    ("civilian", "second", "計程車", "Taxi", "tw-taxi", taxi),
+    ("freeway", "second", "國道巡查車", "Freeway Patrol Truck", "tw-freeway-patrol",
+     freeway_patrol),
+    ("freeway", "second", "國道緩撞車", "Freeway Crash Cushion Truck", "tw-freeway-tma",
+     freeway_tma),
+    ("construction", "second", "水泥車", "Concrete Mixer", "tw-concrete-mixer", concrete_mixer),
+    ("construction", "second", "砂石車", "Gravel Truck", "tw-gravel-truck", gravel_truck),
+    ("freight", "second", "聯結車", "Tractor Trailer", "tw-tractor-trailer", tractor_trailer),
+    ("freight", "second", "貨車", "Box Truck", "tw-box-truck", box_truck),
+    ("freight", "second", "堆高機", "Forklift", "tw-forklift", forklift),
+    ("freight", "second", "油罐車", "Fuel Tanker", "tw-fuel-tanker", fuel_tanker),
 ]
 
 # Former (category, name) pairs that must keep resolving to a model.  CoT and ATAK's

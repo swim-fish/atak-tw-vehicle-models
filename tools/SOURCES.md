@@ -2,7 +2,9 @@
 
 This file records what each generated model in `tools/vehicles.py` is based on. All
 models are procedural low-poly geometry with textures painted by code (flat shapes
-only). No photos, logos, emblems, agency names or text of any kind are used.
+only). No photos, logos, emblems, agency names or text are used, with one exception
+since catalog v9: the roof numbers "110" / "119" on police and fire models (see
+"Roof numbers" below).
 
 Research date: 2026-11-15 (web search; Taichung City is the reference city).
 
@@ -29,8 +31,9 @@ General notes
   trucks with reflective markings): https://news.pts.org.tw/article/697819 ,
   https://n.yam.com/Article/20251028574674 ,
   https://www.taichung.gov.tw/8868/8872/9962/2402205 [C].
-- Not found anywhere: roof ID numbers or white cab roofs on Taichung fire appliances, so
-  none are drawn.
+- Not found anywhere: roof ID numbers or white cab roofs on Taichung fire appliances.
+  The "119" drawn since catalog v9 is an identification aid, not a documented marking
+  (see "Roof numbers").
 
 ## Fire (臺灣消防)
 
@@ -129,7 +132,7 @@ generator is described at https://www.kingautos.net/308594 [C].
 | Model | Body W x L x H (m) | Based on | Still a guess |
 |---|---|---|---|
 | tw-police-bus | 2.5 x 11.0 x 3.43 | Police blue/white livery (see Police notes) [C]; Changhua police bought a medium bus in 2025 (https://cars.tvbs.com.tw/tech/336151) [C, no details]; Wikimedia category "Police buses in Taiwan" exists (https://download.osmand.net/wiki/Category:Police_buses_in_Taiwan) [C, images not checked] | 11 m coach size, blue front/rear caps on the roof, blue skirt, window grilles, roof light bar: all [G] |
-| tw-tow-truck | 1.94 x 6.9 x 2.35 | Taichung tows about 21,800 illegally parked vehicles a year; towing is contracted by the Transportation Bureau with police on board (Taichung council report https://www.rdec.taichung.gov.tw/media/1311464/ ; Taichung traffic yearbook https://www.traffic.taichung.gov.tw/df_ufiles/f/113年臺中市政府交通局統計年報.pdf) [C] | **Type chosen: light-truck wrecker with a boom and rear wheel-lift** (the usual city illegal-parking tow truck) rather than a flatbed [G, not confirmed by a fetched source]; white body with blue stripe and amber bar [G] |
+| tw-tow-truck | 1.86 x 5.3 x 2.26 (catalog v9; was 1.94 x 6.9 x 2.35) | Taichung tows about 21,800 illegally parked vehicles a year; towing is contracted by the Transportation Bureau with police on board (Taichung council report https://www.rdec.taichung.gov.tw/media/1311464/ ; Taichung traffic yearbook https://www.traffic.taichung.gov.tw/df_ufiles/f/113年臺中市政府交通局統計年報.pdf) [C]. Rebuilt smaller in v9 at the owner's request: Taipei City Police bought car tow trucks for the traffic police brigade on an ISUZU chassis (5,193 cc, i.e. the Elf / N-series light truck) with a US-made integrated hydraulic wheel-lift that folds up hydraulically to shorten the vehicle (Taipei City Government 106 subsidy document, https://www-ws.gov.taipei/001/Upload/467/relfile/18985/24544/e2d3750c-2242-467b-b554-04f5acf6f1a1.pdf, read as a search summary) [C for chassis class and lift type] | Overall length 5.3 m and Elf standard-cab width 1.86 m [G from the chassis class]; short deck with side lockers, wheel-lift shown folded up; police white / blue livery and red/blue roof bar like the other police models [G]; "110" on the cab roof (see Roof numbers) |
 
 ### Sanitation (臺灣環保), additions
 
@@ -194,8 +197,71 @@ any of these vehicles. Overall dimensions are unchanged.
 | tw-police-swat | Still dark navy, but with a slate-blue roof panel with a pale edge, pale roof rails, a pale armour ledge along both sides, a pale rim on the bonnet and turret ring, so it separates from the dark panel |
 | tw-command-tent | Blue / white canopy-fabric panels from ridge to eave (matching blue / white side valance), the two slopes in different tones so the ridge reads, darker ridge cap, striped entrance canopy |
 
+## Roof numbers 110 / 119 (catalog v9)
+
+At the owner's request the police models carry "110" and the fire models "119" (the
+national police and fire / ambulance emergency numbers) on the top surface, as an
+identification aid in the top-down palette icon and the 2D map. The digits are the
+project's own block glyphs built from rectangles and one slanted flag in
+`tools/vehicles.py` (`roof_number`); no font file is used. They are painted on the plan
+drawing only (no geometry). **They are not claimed to match any agency's actual roof
+markings [G]**; no source for roof numbers on Taiwanese police or fire vehicles was
+found. Placement is chosen per model for the largest free top surface: cab or car roof
+in most cases; the rear deck on the ladder and aerial platform (booms cover the cab), a
+dark panel over the generator grille on the lighting unit, the bonnet of the fire
+command pickup, a white panel on the fire-ambulance roof, the boat floor, the scooter
+top-box lid, the motorcycle seat, and a blue panel across the police-bus centre stripe.
+No other text is drawn, and models outside the police and fire categories carry none.
+
+## Third batch (catalog v9)
+
+Research date: 2026-11-15 (web search). Unless stated otherwise every detail is [G].
+No text, company names or logos are drawn; hazard symbols are blank shapes.
+
+### Civilian (臺灣民用車輛)
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-civilian-tow-truck | 1.94 x 6.9 x 2.35 | The former `tw-tow-truck` geometry unchanged (light-truck wrecker with boom and wheel-lift); private tow trucks in Taiwan are usually yellow (owner); Freeway Bureau contract recovery trucks have yellow bodies (TVBS report, https://cars.tvbs.com.tw/life/16487 , search summary) [C for yellow being used] | Yellow cab, body and lockers, dark deck, dark boom tower, black / yellow hazard-striped boom, red / white striped wheel-lift bar, amber light bar [G] |
+| tw-taxi | 1.78 x 4.63 x 1.47 (1.62 with the roof box) | Taiwan taxis are yellow saloons (general knowledge); Toyota Corolla Altis class, about 4.63 x 1.78 x 1.46 [S, class figure, no make modelled] | Plain white roof light box with a dark rim and no lettering; exact yellow shade [G] |
+
+### Freeway (臺灣國道)
+
+The Freeway Bureau's patrol and work-zone protection vehicles were not documented by a
+fetched source. Reports confirm that crash-cushion (緩撞) trucks guard freeway work zones
+and incidents, are often contracted, and are also hired by the police since 2019 (TVBS
+https://cars.tvbs.com.tw/life/193223 , https://cars.tvbs.com.tw/hot-topic/16487) [C for
+use, not for vehicle type or colour].
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-freeway-patrol | 1.86 x 5.33 x 1.92 | Double-cab pickup (Hilux / Ranger class) [G]; amber light bar, arrow board folded flat on a rack over the bed so the arrow reads from above [G] | Vehicle type and yellow body (owner's description: yellow or orange/yellow) [G]; arrow drawn as a plain shape |
+| tw-freeway-tma | 1.98 x 8.3 x 2.33 | Light cab-over truck (Canter / Elf class, 6.15 m) with an arrow board on posts and a truck-mounted attenuator deployed behind (+2.15 m) [G] | Board shown lowered flat so the arrow reads from above; black / yellow chevrons on the cushion top and rear; yellow cab [G] |
+
+### Construction (臺灣營建)
+
+Regulation for gravel / earth tippers (rigid N3 and semi-trailers): the cargo box outer
+frame must be painted the regulated yellow (paint-industry colour card No. 1-19), a load
+meter is required, and the tail gate may not exceed the side height by more than 20 cm
+(Taipei law attachment, https://www.laws.taipei.gov.tw/lawatt/Law/A040110050009300-20240105-14000-017.pdf ,
+search summary) [C].
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-concrete-mixer | 2.49 x 8.4 x 3.55 | 3-axle (6x4) ready-mix truck with an inclined ~6 m3 drum, rear hopper and chute [G, general practice] | Generic livery: white cab, light-grey drum with orange spiral bands (no company colours) [G] |
+| tw-gravel-truck | 2.49 x 14.4 x 3.45 | Built as the **semi-trailer type**: 6x4 tractor with a two-axle high-sided tipping semi-trailer; the regulation above covers both rigid tippers and semi-trailers [C], the rigid tipper already exists as `tw-dump-truck` | Which type is more common was not established [G]; green tractor, gravel load, tarp bows, rolled tarp [G]; yellow box frame approximates the regulated colour |
+
+### Freight (臺灣貨運)
+
+| Model | Body W x L x H (m) | Based on | Still a guess |
+|---|---|---|---|
+| tw-tractor-trailer | 2.49 x 16.3 x 3.99 | 6x4 tractor with a skeletal chassis carrying a 40 ft ISO container (12.19 x 2.44 x 2.59) [S, ISO 668 dimensions] | Teal container, white tractor, corrugation lines and corner castings drawn plain; no shipping-line marks [G] |
+| tw-box-truck | 2.3 x 6.9 x 3.2 | 3.5-7 t cab-over (Elf / Canter / Hino 300 class) with an aluminium dry box, roof ribs and roll-up rear door [G] | Box width 2.3 m and height 3.2 m [G] |
+| tw-forklift | 1.2 x 3.7 x 2.15 | 2.5-3 t counterbalance forklift (about 2.6 m to the fork face, 1.07 m forks, 1.15-1.2 m wide, guard height about 2.1 m) [G, typical class figures] | Yellow body, black mast and guard; forks grey for contrast on the dark panel [G] |
+| tw-fuel-tanker | 2.49 x 13.6 x 3.3 | Built as the **semi-trailer type**: 6x4 tractor and a three-axle tank semi-trailer with an elliptical-section tank (rigid 3-axle tankers are also common for city deliveries; not established which dominates) [G] | White tank with green band, green tractor, top walkway and four manholes; orange plate and red diamond placards drawn blank [G] |
+
 ## What is not modelled
 
 - Logos, emblems (fire bureau, police, Taipower, Taiwan Water, red cross), agency names,
-  phone numbers and any lettering.
+  telephone numbers other than the roof numbers 110 / 119, and any other lettering.
 - Exact manufacturer body shapes; every chassis is generic.

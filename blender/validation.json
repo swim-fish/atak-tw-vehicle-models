@@ -1,5 +1,5 @@
 {
- "catalog_version": 8,
+ "catalog_version": 9,
  "models": {
   "tw-ambulance": {
    "ambient_occlusion": true,
@@ -77,6 +77,82 @@
    "zip_bytes": 72640,
    "zip_sha256": "6903a5aed9ca871cfddcb507ed21345b4f86c34088e7ea1a2f18903257178069"
   },
+  "tw-box-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 56,
+    "parts": 6
+   },
+   "blend": "blender/freight/tw-box-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "freight",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 132,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 1136,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.15,
+     0.0,
+     -3.45
+    ],
+    [
+     1.15,
+     3.2,
+     3.45
+    ]
+   ],
+   "raw_size_m": [
+    2.3,
+    6.9,
+    3.2
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.15,
+     0.0,
+     -3.45
+    ],
+    [
+     1.15,
+     3.2,
+     3.45
+    ]
+   ],
+   "refined_size_m": [
+    2.3,
+    6.9,
+    3.2
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 52.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1268,
+    "evaluated_export": 1430,
+    "raw": 308
+   },
+   "zip_bytes": 68313,
+   "zip_sha256": "c392f6fe41e4cbc3e709344e0b57e404e2b529bbfdc429a9e10017770b2b7e9c"
+  },
   "tw-city-bus": {
    "ambient_occlusion": true,
    "bevelled": {
@@ -152,6 +228,86 @@
    },
    "zip_bytes": 67318,
    "zip_sha256": "6b98f5980671a1d14775eaf8002fdeb13e00b94613c91e540ac2ead64faf55d2"
+  },
+  "tw-civilian-tow-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 112,
+    "parts": 13
+   },
+   "blend": "blender/civilian/tw-civilian-tow-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "civilian",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 252,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 36,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.08,
+     0.0,
+     -3.45
+    ],
+    [
+     1.08,
+     2.35,
+     3.45
+    ]
+   ],
+   "raw_size_m": [
+    2.16,
+    6.9,
+    2.35
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.08,
+     0.0,
+     -3.45
+    ],
+    [
+     1.08,
+     2.35,
+     3.45
+    ]
+   ],
+   "refined_size_m": [
+    2.16,
+    6.9,
+    2.35
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 60.4,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1136,
+    "evaluated_export": 1466,
+    "raw": 448
+   },
+   "zip_bytes": 98017,
+   "zip_sha256": "6569417ac44cb3bad5c92471356ac86b2f89d787fd1cada875a0c38eb5672282"
   },
   "tw-coast-guard-boat": {
    "ambient_occlusion": true,
@@ -304,6 +460,90 @@
    },
    "zip_bytes": 47238,
    "zip_sha256": "854d1d6a81e31c144da9429bf6a1265e59b6a4ee9a892adc2069a5f9df8895a6"
+  },
+  "tw-concrete-mixer": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 80,
+    "parts": 9
+   },
+   "blend": "blender/construction/tw-concrete-mixer.blend",
+   "blender": "5.2.3 LTS",
+   "category": "construction",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 180,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 46,
+     "modifiers": []
+    },
+    "Details": {
+     "base_triangles": 116,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 2088,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.355,
+     0.0,
+     -4.2
+    ],
+    [
+     1.355,
+     3.55,
+     4.2
+    ]
+   ],
+   "raw_size_m": [
+    2.71,
+    8.4,
+    3.55
+   ],
+   "rebuilt_parts": 7,
+   "refined_bounds": [
+    [
+     -1.355,
+     0.0,
+     -4.2
+    ],
+    [
+     1.355,
+     3.55,
+     4.2
+    ]
+   ],
+   "refined_size_m": [
+    2.71,
+    8.4,
+    3.55
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 49.3,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 2430,
+    "evaluated_export": 2664,
+    "raw": 582
+   },
+   "zip_bytes": 101668,
+   "zip_sha256": "4c7e16797a33b0fcf57f89d97a38b780000b5cc858bd53bc93892e1d9f4fe6b0"
   },
   "tw-drone-multirotor": {
    "ambient_occlusion": true,
@@ -622,8 +862,8 @@
     "evaluated_export": 2668,
     "raw": 526
    },
-   "zip_bytes": 117225,
-   "zip_sha256": "dacb7a67fbc42eee078918c3d680717ba52eeaccf73cfbf69de3b78ac0f00645"
+   "zip_bytes": 117697,
+   "zip_sha256": "dc45a95c4ae6b2e3397708b8b551cd6cc8d5a42e4c1165956b6474c00b375c57"
   },
   "tw-fire-ambulance": {
    "ambient_occlusion": true,
@@ -698,8 +938,8 @@
     "evaluated_export": 1074,
     "raw": 336
    },
-   "zip_bytes": 74381,
-   "zip_sha256": "f64bb81f3a0cfdbf4143a0c6ee8b2530a12892bf6576699d1171a84d04006148"
+   "zip_bytes": 74131,
+   "zip_sha256": "5f9bae68e71a13c258414644d0527cc30249be774b00fef80066253ced5f29cb"
   },
   "tw-fire-command": {
    "ambient_occlusion": true,
@@ -778,8 +1018,8 @@
     "evaluated_export": 1067,
     "raw": 311
    },
-   "zip_bytes": 72400,
-   "zip_sha256": "5580c1d6828ff567c999d3ac45d214e4bdf32ba0291a9236edb3aadb98a794b3"
+   "zip_bytes": 72157,
+   "zip_sha256": "a4289ed68df7a735470a54499c5b3069476ba0976e44d93960c6170a59244ff8"
   },
   "tw-fire-foam": {
    "ambient_occlusion": true,
@@ -858,8 +1098,8 @@
     "evaluated_export": 1864,
     "raw": 420
    },
-   "zip_bytes": 101638,
-   "zip_sha256": "69c58aaea10eb6e0102d3d5a11a9205e6c6eaf088552f6e6df6b0364f3a8ee3f"
+   "zip_bytes": 101136,
+   "zip_sha256": "b9328a81e82538c2ea445bacc50b3ec8f5964fe65d34e20b523c4c0d82b39042"
   },
   "tw-fire-hazmat": {
    "ambient_occlusion": true,
@@ -938,8 +1178,8 @@
     "evaluated_export": 2060,
     "raw": 540
    },
-   "zip_bytes": 97187,
-   "zip_sha256": "90f058889ea2f79611457067f81b019f136df9e5117dcb4a54867e218809a748"
+   "zip_bytes": 97767,
+   "zip_sha256": "0a619325b822a5b2526f332d3fff81ecde92d3f9b54a485ca3c3d9ccb30a0795"
   },
   "tw-fire-ladder": {
    "ambient_occlusion": true,
@@ -1011,15 +1251,15 @@
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 43.0,
+   "texel_density_px_m": 32.8,
    "texture_px": 512,
    "triangles": {
     "blender_base": 2362,
     "evaluated_export": 2668,
     "raw": 526
    },
-   "zip_bytes": 108921,
-   "zip_sha256": "d3b6b85f4b273b44d64a49cb84a27264d231acb3618c84a1365ce7571237776d"
+   "zip_bytes": 115847,
+   "zip_sha256": "8b750be087a7b90a14f3879ed095d90f53c624ff0ec84c5f1076206a290cddb5"
   },
   "tw-fire-lighting": {
    "ambient_occlusion": true,
@@ -1091,15 +1331,15 @@
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 47.7,
+   "texel_density_px_m": 37.4,
    "texture_px": 512,
    "triangles": {
     "blender_base": 1566,
     "evaluated_export": 1848,
     "raw": 396
    },
-   "zip_bytes": 89205,
-   "zip_sha256": "a8f377291a5df6ad348f9f3a57f59d2bcd2c3aa8c9badd6b07cd5272406b407c"
+   "zip_bytes": 93527,
+   "zip_sha256": "084aa776a29e7087bcc9cc7cc5156e7ebde251de2546f7bb15bbf4ea65ec5e09"
   },
   "tw-fire-mini-pumper": {
    "ambient_occlusion": true,
@@ -1178,8 +1418,8 @@
     "evaluated_export": 1254,
     "raw": 372
    },
-   "zip_bytes": 77888,
-   "zip_sha256": "1d3017c8435186e823086deb70f0e0ff428c2261663bfe7760c2e560a3076d54"
+   "zip_bytes": 78029,
+   "zip_sha256": "b80976bdfbcaecd2c523f8e34fba1b60acded9da345f20464a1634edb14d7a72"
   },
   "tw-fire-pumper": {
    "ambient_occlusion": true,
@@ -1258,8 +1498,8 @@
     "evaluated_export": 1738,
     "raw": 384
    },
-   "zip_bytes": 90949,
-   "zip_sha256": "5fd631886f2046369cfc1d397dc1a5608bb873338ee8af0203d2d3277d6f5794"
+   "zip_bytes": 91003,
+   "zip_sha256": "c6d534223c558393643202e85901a1d950a9365e5efe24d61e640140fde254ad"
   },
   "tw-fire-rescue": {
    "ambient_occlusion": true,
@@ -1338,8 +1578,8 @@
     "evaluated_export": 1800,
     "raw": 390
    },
-   "zip_bytes": 100593,
-   "zip_sha256": "bd496297bf38e9a1bb52d5965e629d121c8932113a7f53887ca4c90f0754796d"
+   "zip_bytes": 101276,
+   "zip_sha256": "acf5fae7b8a2de9fa1b15cc9eab7213a810f2504e06e95803a46ba7814ca6684"
   },
   "tw-fire-tanker": {
    "ambient_occlusion": true,
@@ -1418,8 +1658,324 @@
     "evaluated_export": 2560,
     "raw": 486
    },
-   "zip_bytes": 100352,
-   "zip_sha256": "22980613c61cc646b24f6d7130dc25b372251dbf4ab14b09830e40895c70c0de"
+   "zip_bytes": 100645,
+   "zip_sha256": "ae9de7b67204f1476424e7b6cb8c74cab5da497b77ccfdb106a621a0a8075385"
+  },
+  "tw-forklift": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 24,
+    "parts": 3
+   },
+   "blend": "blender/freight/tw-forklift.blend",
+   "blender": "5.2.3 LTS",
+   "category": "freight",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 192,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -0.612,
+     0.0,
+     -1.85
+    ],
+    [
+     0.612,
+     2.15,
+     1.85
+    ]
+   ],
+   "raw_size_m": [
+    1.224,
+    3.7,
+    2.15
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -0.612,
+     0.0,
+     -1.85
+    ],
+    [
+     0.612,
+     2.15,
+     1.85
+    ]
+   ],
+   "refined_size_m": [
+    1.224,
+    3.7,
+    2.15
+   ],
+   "silhouette_pieces": {
+    "raw": 2,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 93.0,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1040,
+    "evaluated_export": 1112,
+    "raw": 368
+   },
+   "zip_bytes": 82832,
+   "zip_sha256": "3ff1b0a2c5a7238ee27cb724dd5cb5ad24cdd0ceffbda00586dcbca0f8ddc5e2"
+  },
+  "tw-freeway-patrol": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 22,
+    "parts": 2
+   },
+   "blend": "blender/freeway/tw-freeway-patrol.blend",
+   "blender": "5.2.3 LTS",
+   "category": "freeway",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 170,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Details": {
+     "base_triangles": 31,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.06,
+     0.0,
+     -2.665
+    ],
+    [
+     1.06,
+     1.92,
+     2.665
+    ]
+   ],
+   "raw_size_m": [
+    2.12,
+    5.33,
+    1.92
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.06,
+     0.0,
+     -2.665
+    ],
+    [
+     1.06,
+     1.92,
+     2.665
+    ]
+   ],
+   "refined_size_m": [
+    2.12,
+    5.33,
+    1.92
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 74.9,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1049,
+    "evaluated_export": 1109,
+    "raw": 377
+   },
+   "zip_bytes": 80662,
+   "zip_sha256": "0585644f8648e8812671d90b4d6f9bed55f26c25b9b356b109dd75316f7c2f94"
+  },
+  "tw-freeway-tma": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 80,
+    "parts": 9
+   },
+   "blend": "blender/freeway/tw-freeway-tma.blend",
+   "blender": "5.2.3 LTS",
+   "category": "freeway",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 192,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Details": {
+     "base_triangles": 31,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.1,
+     0.0,
+     -4.15
+    ],
+    [
+     1.1,
+     2.332,
+     4.15
+    ]
+   ],
+   "raw_size_m": [
+    2.2,
+    8.3,
+    2.332
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.1,
+     0.0,
+     -4.15
+    ],
+    [
+     1.1,
+     2.332,
+     4.15
+    ]
+   ],
+   "refined_size_m": [
+    2.2,
+    8.3,
+    2.332
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 60.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1071,
+    "evaluated_export": 1305,
+    "raw": 399
+   },
+   "zip_bytes": 80231,
+   "zip_sha256": "74992cb3d9bae9f152fe6c4f1ba87d833913ca60f8ce19619908f2573240b297"
+  },
+  "tw-fuel-tanker": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 80,
+    "parts": 10
+   },
+   "blend": "blender/freight/tw-fuel-tanker.blend",
+   "blender": "5.2.3 LTS",
+   "category": "freight",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 196,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 120,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 4368,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.355,
+     0.0,
+     -6.8
+    ],
+    [
+     1.355,
+     3.3,
+     6.8
+    ]
+   ],
+   "raw_size_m": [
+    2.71,
+    13.6,
+    3.3
+   ],
+   "rebuilt_parts": 14,
+   "refined_bounds": [
+    [
+     -1.355,
+     0.0,
+     -6.8
+    ],
+    [
+     1.355,
+     3.3,
+     6.8
+    ]
+   ],
+   "refined_size_m": [
+    2.71,
+    13.6,
+    3.3
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 38.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 4684,
+    "evaluated_export": 4910,
+    "raw": 780
+   },
+   "zip_bytes": 120916,
+   "zip_sha256": "ffddb1579fb633a7d7e10f1223169cf1aa8921549bb6be473a7673f6e8565891"
   },
   "tw-garbage-truck": {
    "ambient_occlusion": true,
@@ -1580,6 +2136,86 @@
    },
    "zip_bytes": 84564,
    "zip_sha256": "0fdbdad453419cf2cdb5cd7a29bf4d11855e319479979029d21ecbda75ccb1f6"
+  },
+  "tw-gravel-truck": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 72,
+    "parts": 8
+   },
+   "blend": "blender/construction/tw-gravel-truck.blend",
+   "blender": "5.2.3 LTS",
+   "category": "construction",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 204,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 120,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 3608,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.355,
+     0.0,
+     -7.2
+    ],
+    [
+     1.355,
+     3.45,
+     7.2
+    ]
+   ],
+   "raw_size_m": [
+    2.71,
+    14.4,
+    3.45
+   ],
+   "rebuilt_parts": 12,
+   "refined_bounds": [
+    [
+     -1.355,
+     0.0,
+     -7.2
+    ],
+    [
+     1.355,
+     3.45,
+     7.2
+    ]
+   ],
+   "refined_size_m": [
+    2.71,
+    14.4,
+    3.45
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 34.2,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 3932,
+    "evaluated_export": 4142,
+    "raw": 700
+   },
+   "zip_bytes": 107846,
+   "zip_sha256": "1547cd8e5efb0cccfaad0924ad2c1e1db66d664be996062e1874dd31751d510c"
   },
   "tw-mobile-cell-site": {
    "ambient_occlusion": true,
@@ -1978,8 +2614,8 @@
     "evaluated_export": 1540,
     "raw": 292
    },
-   "zip_bytes": 89030,
-   "zip_sha256": "360b91d556178e55bcdef63aade0a0c5d24d97005257a81e0f5c149019908fcd"
+   "zip_bytes": 89603,
+   "zip_sha256": "c36ae4ffbc4f019512525584711cd0a47efdc867a95a0a2bbb3f748e02fd6cdd"
   },
   "tw-police-car": {
    "ambient_occlusion": true,
@@ -2054,8 +2690,8 @@
     "evaluated_export": 1038,
     "raw": 290
    },
-   "zip_bytes": 71092,
-   "zip_sha256": "3934d25c190c3695adbc0e3a029a627f1162edff19c7d952ca335a202d8d4831"
+   "zip_bytes": 71262,
+   "zip_sha256": "e3fa30b206ee068771dcee261dc6ee276bae09dd58a03348c125e77375774040"
   },
   "tw-police-motorcycle": {
    "ambient_occlusion": true,
@@ -2130,8 +2766,8 @@
     "evaluated_export": 952,
     "raw": 360
    },
-   "zip_bytes": 85898,
-   "zip_sha256": "7b2004bad915fed12c7efcd02169586039d8add7e5293243cc69e0b59bb55a9d"
+   "zip_bytes": 87646,
+   "zip_sha256": "b52032bad32943a32cd29855ebc8b75f19874954c3f905d04891670ccd717469"
   },
   "tw-police-scooter": {
    "ambient_occlusion": true,
@@ -2206,8 +2842,8 @@
     "evaluated_export": 840,
     "raw": 352
    },
-   "zip_bytes": 80318,
-   "zip_sha256": "edcb5386bc3cb4aa1e2dcd6e1799223d4245fbf68f0f86eacb1fef0998270ab0"
+   "zip_bytes": 81051,
+   "zip_sha256": "2d51ce9c0e496a22e4f9e4e2b6f652c78cc7045b702da6105ca864388e4d90ef"
   },
   "tw-police-suv": {
    "ambient_occlusion": true,
@@ -2282,8 +2918,8 @@
     "evaluated_export": 1054,
     "raw": 314
    },
-   "zip_bytes": 73025,
-   "zip_sha256": "77eb1a1dfe373f3e56d58c7c7f9f69f5df634debd4d1766360015eec04269411"
+   "zip_bytes": 73944,
+   "zip_sha256": "81440a240f90f3a55b4df8ddd164319a15d12ab94054c10ecaad3e967aaeea0e"
   },
   "tw-police-swat": {
    "ambient_occlusion": true,
@@ -2355,15 +2991,15 @@
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 54.7,
+   "texel_density_px_m": 45.3,
    "texture_px": 512,
    "triangles": {
     "blender_base": 1500,
     "evaluated_export": 1628,
     "raw": 330
    },
-   "zip_bytes": 73267,
-   "zip_sha256": "ab6554f27ab7469a5f62a92671ed4523bea5b3c6315c5decb84ead2cf847a7fb"
+   "zip_bytes": 77972,
+   "zip_sha256": "7fe45396084202374286a8d22a03557fe0c9d0ef1140212b8e03154a9fbb1c5a"
   },
   "tw-recycling-truck": {
    "ambient_occlusion": true,
@@ -2586,8 +3222,8 @@
     "evaluated_export": 258,
     "raw": 122
    },
-   "zip_bytes": 43526,
-   "zip_sha256": "795e1d8e2872150daa05ef79c125bfcd92a7403b01973f5430a452cb28b5db8b"
+   "zip_bytes": 44309,
+   "zip_sha256": "16a981435af2c15237c5c5e1998ec05a9be936472eaa7e70bb4f2435ae0b6ec3"
   },
   "tw-road-barrier": {
    "ambient_occlusion": true,
@@ -3210,11 +3846,87 @@
    "zip_bytes": 85629,
    "zip_sha256": "0a17fd582ada827001b284cadc09a87f92ed72be4377f8d60dccf522e2ebd6e4"
   },
+  "tw-taxi": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 36,
+    "parts": 3
+   },
+   "blend": "blender/civilian/tw-taxi.blend",
+   "blender": "5.2.3 LTS",
+   "category": "civilian",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 114,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.01,
+     0.0,
+     -2.315
+    ],
+    [
+     1.01,
+     1.62,
+     2.315
+    ]
+   ],
+   "raw_size_m": [
+    2.02,
+    4.63,
+    1.62
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.01,
+     0.0,
+     -2.315
+    ],
+    [
+     1.01,
+     1.62,
+     2.315
+    ]
+   ],
+   "refined_size_m": [
+    2.02,
+    4.63,
+    1.62
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 84.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 962,
+    "evaluated_export": 1062,
+    "raw": 290
+   },
+   "zip_bytes": 81678,
+   "zip_sha256": "46ea5265d3fdb76ecd68dc858f6e87f59ba24c76eb5a483f2de96d914fc3ed4a"
+  },
   "tw-tow-truck": {
    "ambient_occlusion": true,
    "bevelled": {
-    "edges": 112,
-    "parts": 13
+    "edges": 80,
+    "parts": 9
    },
    "blend": "blender/police/tw-tow-truck.blend",
    "blender": "5.2.3 LTS",
@@ -3225,14 +3937,14 @@
    "notes": [],
    "objects": {
     "Body": {
-     "base_triangles": 252,
+     "base_triangles": 192,
      "modifiers": [
       "BEVEL",
       "WEIGHTED_NORMAL"
      ]
     },
     "Cylinders": {
-     "base_triangles": 36,
+     "base_triangles": 28,
      "modifiers": []
     },
     "Wheels": {
@@ -3242,53 +3954,133 @@
    },
    "raw_bounds": [
     [
-     -1.08,
+     -1.04,
      0.0,
-     -3.45
+     -2.65
     ],
     [
-     1.08,
-     2.35,
-     3.45
+     1.04,
+     2.26,
+     2.65
     ]
    ],
    "raw_size_m": [
-    2.16,
-    6.9,
-    2.35
+    2.08,
+    5.3,
+    2.26
    ],
    "rebuilt_parts": 5,
    "refined_bounds": [
     [
-     -1.08,
+     -1.04,
      0.0,
-     -3.45
+     -2.65
     ],
     [
-     1.08,
-     2.35,
-     3.45
+     1.04,
+     2.26,
+     2.65
     ]
    ],
    "refined_size_m": [
-    2.16,
-    6.9,
-    2.35
+    2.08,
+    5.3,
+    2.26
    ],
    "silhouette_pieces": {
     "raw": 1,
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 60.4,
+   "texel_density_px_m": 69.7,
    "texture_px": 512,
    "triangles": {
-    "blender_base": 1136,
-    "evaluated_export": 1466,
-    "raw": 448
+    "blender_base": 1068,
+    "evaluated_export": 1302,
+    "raw": 388
    },
-   "zip_bytes": 95640,
-   "zip_sha256": "de28da4400bf816334132b823b106975b1fd9452b81076fcc973b6639b21f640"
+   "zip_bytes": 85024,
+   "zip_sha256": "306a2950561c3c395606359b93e4599d7cb99df94105ef1259e7b60167947756"
+  },
+  "tw-tractor-trailer": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 64,
+    "parts": 7
+   },
+   "blend": "blender/freight/tw-tractor-trailer.blend",
+   "blender": "5.2.3 LTS",
+   "category": "freight",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 180,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 120,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 4368,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.355,
+     0.0,
+     -8.15
+    ],
+    [
+     1.355,
+     3.99,
+     8.15
+    ]
+   ],
+   "raw_size_m": [
+    2.71,
+    16.3,
+    3.99
+   ],
+   "rebuilt_parts": 14,
+   "refined_bounds": [
+    [
+     -1.355,
+     0.0,
+     -8.15
+    ],
+    [
+     1.355,
+     3.99,
+     8.15
+    ]
+   ],
+   "refined_size_m": [
+    2.71,
+    16.3,
+    3.99
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 31.9,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 4668,
+    "evaluated_export": 4854,
+    "raw": 764
+   },
+   "zip_bytes": 114939,
+   "zip_sha256": "b1a75030ffc7938dd167dc5270528a25de3b66b602b75d1512e7462dbe0cc6ef"
   },
   "tw-water-service-truck": {
    "ambient_occlusion": true,

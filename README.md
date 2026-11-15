@@ -68,7 +68,7 @@ python tools/refine_compare.py             # docs/preview/refine_before_after*.p
 3. `tools/build_models.py` writes the `.DAE` from Blender's evaluated mesh (corner
    normals, baked UVs) with the project's own writer, packs the ZIP, checks it and
    writes `catalog.json` and `blender/validation.json`. The last line must read
-   `44 models, 0 failing`.
+   `54 models, 0 failing`.
 
 The refinement rules (`RULES`, per-model `OVERRIDES`) live in `tools/blender_refine.py`.
 The `.blend` files are outputs: every build regenerates them, so an edit made only in a

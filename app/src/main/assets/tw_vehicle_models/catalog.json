@@ -1,5 +1,5 @@
 {
-  "version": 8,
+  "version": 9,
   "categories": [
     {
       "name": "臺灣消防 TW Fire",
@@ -212,9 +212,9 @@
           "file": "tw-tow-truck.zip",
           "priority": "second",
           "size_m": [
-            2.16,
-            6.9,
-            2.35
+            2.08,
+            5.3,
+            2.26
           ]
         }
       ]
@@ -513,6 +513,130 @@
             0.6,
             6.0,
             0.81
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣民用車輛 TW Civilian",
+      "directory": "civilian",
+      "vehicles": [
+        {
+          "name": "民用拖吊車 Civilian Tow Truck",
+          "file": "tw-civilian-tow-truck.zip",
+          "priority": "second",
+          "size_m": [
+            2.16,
+            6.9,
+            2.35
+          ]
+        },
+        {
+          "name": "計程車 Taxi",
+          "file": "tw-taxi.zip",
+          "priority": "second",
+          "size_m": [
+            2.02,
+            4.63,
+            1.62
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣國道 TW Freeway",
+      "directory": "freeway",
+      "vehicles": [
+        {
+          "name": "國道巡查車 Freeway Patrol Truck",
+          "file": "tw-freeway-patrol.zip",
+          "priority": "second",
+          "size_m": [
+            2.12,
+            5.33,
+            1.92
+          ]
+        },
+        {
+          "name": "國道緩撞車 Freeway Crash Cushion Truck",
+          "file": "tw-freeway-tma.zip",
+          "priority": "second",
+          "size_m": [
+            2.2,
+            8.3,
+            2.33
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣營建 TW Construction",
+      "directory": "construction",
+      "vehicles": [
+        {
+          "name": "水泥車 Concrete Mixer",
+          "file": "tw-concrete-mixer.zip",
+          "priority": "second",
+          "size_m": [
+            2.71,
+            8.4,
+            3.55
+          ]
+        },
+        {
+          "name": "砂石車 Gravel Truck",
+          "file": "tw-gravel-truck.zip",
+          "priority": "second",
+          "size_m": [
+            2.71,
+            14.4,
+            3.45
+          ]
+        }
+      ]
+    },
+    {
+      "name": "臺灣貨運 TW Freight",
+      "directory": "freight",
+      "vehicles": [
+        {
+          "name": "聯結車 Tractor Trailer",
+          "file": "tw-tractor-trailer.zip",
+          "priority": "second",
+          "size_m": [
+            2.71,
+            16.3,
+            3.99
+          ]
+        },
+        {
+          "name": "貨車 Box Truck",
+          "file": "tw-box-truck.zip",
+          "priority": "second",
+          "size_m": [
+            2.3,
+            6.9,
+            3.2
+          ]
+        },
+        {
+          "name": "堆高機 Forklift",
+          "file": "tw-forklift.zip",
+          "priority": "second",
+          "size_m": [
+            1.22,
+            3.7,
+            2.15
+          ]
+        },
+        {
+          "name": "油罐車 Fuel Tanker",
+          "file": "tw-fuel-tanker.zip",
+          "priority": "second",
+          "size_m": [
+            2.71,
+            13.6,
+            3.3
           ]
         }
       ]
