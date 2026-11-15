@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "categories": [
     {
       "name": "臺灣消防 TW Fire",
@@ -13,6 +13,16 @@
             2.66,
             7.6,
             2.96
+          ],
+          "aliases": [
+            {
+              "category": "臺灣消防 TW Fire",
+              "name": "水箱消防車"
+            },
+            {
+              "category": "臺灣消防 TW Fire",
+              "name": "TW Fire Pumper"
+            }
           ]
         },
         {
@@ -119,6 +129,12 @@
             2.1,
             4.88,
             1.45
+          ],
+          "aliases": [
+            {
+              "category": "TW Police",
+              "name": "巡邏車 Police Car"
+            }
           ]
         },
         {

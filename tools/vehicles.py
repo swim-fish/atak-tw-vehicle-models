@@ -1899,3 +1899,17 @@ VEHICLES = [
     ("transport", "medium", "市區公車", "City Bus", "tw-city-bus", city_bus),
     ("transport", "medium", "救護車", "Ambulance", "tw-ambulance", ambulance),
 ]
+
+# Former (category, name) pairs that must keep resolving to a model.  CoT and ATAK's
+# own item storage identify a vehicle model only by its category and name, so a rename
+# would orphan every existing item.  Listing the old pair here keeps those items working
+# and they are saved under the current name from then on.  Never remove an entry once a
+# catalog containing it has been distributed.
+#
+# file id -> [(old category, old name), ...]
+ALIASES = {
+    # Names used by pre-release test builds (catalog v1)
+    "tw-fire-pumper": [("臺灣消防 TW Fire", "水箱消防車"),
+                       ("臺灣消防 TW Fire", "TW Fire Pumper")],
+    "tw-police-car": [("TW Police", "巡邏車 Police Car")],
+}

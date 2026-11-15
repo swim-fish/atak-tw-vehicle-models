@@ -12,14 +12,14 @@ import zipfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from vehicles import CATEGORY_NAMES, VEHICLES  # noqa: E402
+from vehicles import ALIASES, CATEGORY_NAMES, VEHICLES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "app" / "src" / "main" / "assets" / "tw_vehicle_models"
 
 # Bump whenever an archive or a name changes: the plugin re-extracts the archives and
 # clears the cached palette icons when this differs from the installed version.
-CATALOG_VERSION = 3
+CATALOG_VERSION = 4
 
 # "zh_en": "水箱消防車 Fire Pumper"; "en": "TW Fire Pumper"
 NAME_STYLE = "zh_en"
@@ -91,7 +91,9 @@ def main() -> int:
               f"{'; '.join(problems)}")
         by_cat.setdefault(cat, []).append(
             {"name": name, "file": f"{model_id}.zip", "priority": priority,
-             "size_m": [s["width"], s["length"], s["height"]]})
+             "size_m": [s["width"], s["length"], s["height"]],
+             **({"aliases": [{"category": c, "name": n} for c, n in ALIASES[model_id]]}
+                if model_id in ALIASES else {})})
         if preview_dir:
             previews.append((model_id, render(path, preview_dir / f"{model_id}.png")))
 
@@ -108,6 +110,19 @@ def main() -> int:
         newline="\n")
     if preview_dir:
         contact_sheets(previews, preview_dir)
+    # An alias must not collide with a current name or with another alias
+    current = {(c["name"], v["name"]) for c in catalog["categories"] for v in c["vehicles"]}
+    seen = set()
+    known_ids = {v[4] for v in VEHICLES}
+    for model_id, pairs in ALIASES.items():
+        if model_id not in known_ids:
+            print(f"FAIL alias for unknown model {model_id}")
+            failures += 1
+        for pair in pairs:
+            if pair in current or pair in seen:
+                print(f"FAIL alias {pair} collides with another name")
+                failures += 1
+            seen.add(pair)
     print(f"{len(VEHICLES)} models, {failures} failing")
     return 1 if failures else 0
 

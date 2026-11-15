@@ -17,10 +17,13 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.lang.reflect.Field;
+import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import gov.tak.api.plugin.IPlugin;
@@ -44,6 +47,10 @@ public class TwVehicleModelsPlugin implements IPlugin {
     private final Context pluginContext;
     private final List<VehicleModelInfo> registered = new ArrayList<>();
 
+    // Former "category/name" keys added to ATAK's lookup map, and that map
+    private final List<String> aliasKeys = new ArrayList<>();
+    private Map<String, VehicleModelInfo> lookup;
+
     public TwVehicleModelsPlugin(IServiceController serviceController) {
         PluginContextProvider provider = serviceController
                 .getService(PluginContextProvider.class);
@@ -66,6 +73,14 @@ public class TwVehicleModelsPlugin implements IPlugin {
     @Override
     public void onStop() {
         VehicleModelCache cache = VehicleModelCache.getInstance();
+        if (lookup != null) {
+            synchronized (lookup) {
+                for (String key : aliasKeys)
+                    lookup.remove(key);
+            }
+        }
+        aliasKeys.clear();
+        lookup = null;
         for (VehicleModelInfo info : registered)
             cache.removeVehicle(info);
         registered.clear();
@@ -135,6 +150,8 @@ public class TwVehicleModelsPlugin implements IPlugin {
                         file, offset);
                 cache.addVehicle(info);
                 registered.add(info);
+                if (vehicle.has("aliases"))
+                    addAliases(cache, info, vehicle.getJSONArray("aliases"));
             }
         }
 
@@ -149,8 +166,63 @@ public class TwVehicleModelsPlugin implements IPlugin {
             writeText(versionFile, version);
         }
 
-        Log.d(TAG, "Registered " + registered.size() + " vehicle models (catalog v"
-                + version + ")");
+        Log.d(TAG, "Registered " + registered.size() + " vehicle models and "
+                + aliasKeys.size() + " aliases (catalog v" + version + ")");
+    }
+
+    /**
+     * Make former category/name pairs resolve to {@code info}.
+     *
+     * <p>CoT and ATAK's item storage identify a vehicle model only by category and name.
+     * {@link VehicleModelCache#addVehicle} would also list an alias in the palette, so the
+     * alias is put straight into the cache's lookup map instead. An item imported through
+     * an alias is created with the current model info and is saved under the current name.
+     */
+    private void addAliases(VehicleModelCache cache, VehicleModelInfo info,
+            JSONArray aliases) throws Exception {
+        if (lookup == null)
+            lookup = findLookupMap(cache, info);
+        if (lookup == null) {
+            Log.w(TAG, "Vehicle model lookup map not found; aliases of "
+                    + info.getUID() + " are not available");
+            return;
+        }
+        for (int i = 0; i < aliases.length(); i++) {
+            JSONObject alias = aliases.getJSONObject(i);
+            String key = alias.getString("category") + "/" + alias.getString("name");
+            synchronized (lookup) {
+                if (lookup.containsKey(key)) {
+                    Log.w(TAG, "Alias collides with a registered model: " + key);
+                    continue;
+                }
+                lookup.put(key, info);
+            }
+            aliasKeys.add(key);
+        }
+    }
+
+    /**
+     * Find the cache's "category/name" lookup map. The field is private and its name is
+     * not stable across obfuscated builds, so it is identified by content: the map that
+     * holds {@code probe} under its UID.
+     */
+    @SuppressWarnings("unchecked")
+    private static Map<String, VehicleModelInfo> findLookupMap(VehicleModelCache cache,
+            VehicleModelInfo probe) {
+        for (Field field : VehicleModelCache.class.getDeclaredFields()) {
+            if (Modifier.isStatic(field.getModifiers())
+                    || !Map.class.isAssignableFrom(field.getType()))
+                continue;
+            try {
+                field.setAccessible(true);
+                Map<?, ?> map = (Map<?, ?>) field.get(cache);
+                if (map != null && map.get(probe.getUID()) == probe)
+                    return (Map<String, VehicleModelInfo>) map;
+            } catch (Exception e) {
+                Log.w(TAG, "Cannot inspect " + field.getName(), e);
+            }
+        }
+        return null;
     }
 
     private static boolean copyAsset(AssetManager assets, String asset, File dst) {
