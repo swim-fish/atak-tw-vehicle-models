@@ -20,7 +20,9 @@ import java.io.OutputStream;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +38,10 @@ import gov.tak.api.plugin.IServiceController;
  * models from regular files, so every archive is extracted to
  * {@code atak/tools/tw_vehicle_models/} first. ATAK deletes a model file it fails to load, so a
  * missing archive is restored on the next start.
+ *
+ * <p>Updates are incremental: an archive is extracted again, and its cached palette icon
+ * deleted, only when its SHA-256 differs from the catalog's. Archives and icons the catalog
+ * no longer lists are removed.
  */
 public class TwVehicleModelsPlugin implements IPlugin {
 
@@ -99,9 +105,8 @@ public class TwVehicleModelsPlugin implements IPlugin {
             return;
         }
 
-        // A different catalog version means the archives may have changed
         File versionFile = new File(root, VERSION_FILE);
-        boolean updating = !version.equals(readText(versionFile));
+        int updated = 0, removed = 0;
 
         VehicleModelCache cache = VehicleModelCache.getInstance();
         Set<String> categoryNames = new LinkedHashSet<>();
@@ -118,20 +123,36 @@ public class TwVehicleModelsPlugin implements IPlugin {
                 continue;
             }
 
+            File iconDir = new File(VehicleModelCache.ICON_DIR, FileSystemUtils
+                    .sanitizeWithSpacesAndSlashes(categoryName));
+            Set<String> archives = new HashSet<>();
+            Set<String> icons = new HashSet<>();
             JSONArray vehicles = category.getJSONArray("vehicles");
             for (int j = 0; j < vehicles.length(); j++) {
                 JSONObject vehicle = vehicles.getJSONObject(j);
                 String name = vehicle.getString("name");
                 String fileName = vehicle.getString("file");
                 File file = new File(dir, fileName);
+                String iconName = fileName.substring(0,
+                        Math.max(0, fileName.lastIndexOf('.'))) + ".png";
+                archives.add(fileName);
+                icons.add(iconName);
 
-                if (updating || !IOProviderFactory.exists(file)
-                        || IOProviderFactory.length(file) == 0) {
+                // An archive that differs from the catalog's is replaced, and the palette
+                // icon rendered from it is dropped so that ATAK renders a new one
+                String sha = vehicle.optString("sha256", "");
+                if (!IOProviderFactory.exists(file)
+                        || IOProviderFactory.length(file) == 0
+                        || (!sha.isEmpty() && !sha.equalsIgnoreCase(sha256(file)))) {
                     String asset = ASSET_DIR + "/" + dirName + "/" + fileName;
                     if (!copyAsset(assets, asset, file)) {
                         Log.e(TAG, "Skipping " + name + ": cannot extract " + asset);
                         continue;
                     }
+                    File icon = new File(iconDir, iconName);
+                    if (IOProviderFactory.exists(icon))
+                        FileSystemUtils.delete(icon);
+                    updated++;
                 }
 
                 PointD offset = null;
@@ -153,21 +174,63 @@ public class TwVehicleModelsPlugin implements IPlugin {
                 if (vehicle.has("aliases"))
                     addAliases(cache, info, vehicle.getJSONArray("aliases"));
             }
+            // Models that left this category (moved, renamed file or removed)
+            removed += removeUnlisted(dir, archives, ".zip");
+            removed += removeUnlisted(iconDir, icons, ".png");
         }
 
-        if (updating) {
-            // Cached palette icons were rendered from the previous archives
-            for (String categoryName : categoryNames) {
-                File iconDir = new File(VehicleModelCache.ICON_DIR, FileSystemUtils
-                        .sanitizeWithSpacesAndSlashes(categoryName));
-                if (IOProviderFactory.exists(iconDir))
-                    FileSystemUtils.delete(iconDir);
+        // Icon folders of category names this catalog no longer uses
+        JSONArray retired = catalog.optJSONArray("retired_categories");
+        for (int i = 0; retired != null && i < retired.length(); i++) {
+            String categoryName = retired.getString(i);
+            if (categoryNames.contains(categoryName))
+                continue;
+            File iconDir = new File(VehicleModelCache.ICON_DIR, FileSystemUtils
+                    .sanitizeWithSpacesAndSlashes(categoryName));
+            if (IOProviderFactory.exists(iconDir)) {
+                FileSystemUtils.delete(iconDir);
+                removed++;
             }
-            writeText(versionFile, version);
         }
 
+        if (!version.equals(readText(versionFile)))
+            writeText(versionFile, version);
+
+        Log.d(TAG, "Updated " + updated + " archives, removed " + removed
+                + " stale files");
         Log.d(TAG, "Registered " + registered.size() + " vehicle models and "
                 + aliasKeys.size() + " aliases (catalog v" + version + ")");
+    }
+
+    /** Delete the files in {@code dir} with this extension that are not in {@code keep}. */
+    private static int removeUnlisted(File dir, Set<String> keep, String extension) {
+        String[] names = IOProviderFactory.list(dir);
+        int n = 0;
+        if (names == null)
+            return n;
+        for (String name : names) {
+            if (name.endsWith(extension) && !keep.contains(name)) {
+                FileSystemUtils.delete(new File(dir, name));
+                n++;
+            }
+        }
+        return n;
+    }
+
+    private static String sha256(File f) {
+        try (InputStream is = IOProviderFactory.getInputStream(f)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = is.read(buf)) > 0)
+                md.update(buf, 0, n);
+            StringBuilder sb = new StringBuilder();
+            for (byte b : md.digest())
+                sb.append(String.format("%02x", b));
+            return sb.toString();
+        } catch (Exception e) {
+            return "";
+        }
     }
 
     /**

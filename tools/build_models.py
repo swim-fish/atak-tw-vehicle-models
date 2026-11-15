@@ -49,7 +49,11 @@ REFINE_SCRIPT = Path(__file__).resolve().parent / "blender_refine.py"
 
 # Bump whenever an archive or a name changes: the plugin re-extracts the archives and
 # clears the cached palette icons when this differs from the installed version.
-CATALOG_VERSION = 10
+CATALOG_VERSION = 11
+
+# Category names of earlier catalogs that no model uses any more.  The plugin deletes
+# their cached palette icons; alias categories are added automatically.
+RETIRED_CATEGORIES = ["臺灣國道 TW Freeway"]
 
 # "zh_en": "水箱消防車 Fire Pumper"; "en": "TW Fire Pumper"
 NAME_STYLE = "zh_en"
@@ -111,6 +115,27 @@ def blender_version(exe: Path) -> tuple[int, int, int]:
     if not m:
         raise SystemExit(f"cannot read the Blender version from {exe}")
     return int(m.group(1)), int(m.group(2)), int(m.group(3))
+
+
+def refine_stamp(model_id, version, renders) -> str:
+    """Hash of everything the Blender stage of one model depends on."""
+    h = hashlib.sha256()
+    h.update(REFINE_SCRIPT.read_bytes())
+    h.update(repr((tuple(version), bool(renders))).encode())
+    for suffix in (".json", "_source.png", "_atlas.png"):
+        h.update((WORK / "in" / f"{model_id}{suffix}").read_bytes())
+    return h.hexdigest()
+
+
+def refine_cached(model_id, blend_path, renders, stamp) -> bool:
+    """True when the outputs of an earlier Blender run with the same inputs are all there."""
+    out = WORK / "refined"
+    stamp_file = out / f"{model_id}.stamp"
+    wanted = [out / f"{model_id}.json", out / f"{model_id}.png", Path(blend_path)]
+    if renders:
+        wanted += [WORK / "renders" / f"{model_id}_{v}.png" for v in ("top", "side", "tq")]
+    return (stamp_file.is_file() and stamp_file.read_text(encoding="ascii").strip() == stamp
+            and all(f.is_file() for f in wanted))
 
 
 def run_refine(exe, model_id, blend_path, renders, threads):
@@ -273,6 +298,8 @@ def main() -> int:
     ap.add_argument("--no-renders", action="store_true", help="skip the Blender renders")
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 4) // 2))
     ap.add_argument("--only", help="comma-separated model ids (development; no catalog)")
+    ap.add_argument("--force", action="store_true",
+                    help="run the Blender stage for every model, ignoring earlier results")
     args = ap.parse_args()
 
     exe = None
@@ -335,10 +362,20 @@ def main() -> int:
         threads = max(1, (os.cpu_count() or 4) // jobs)
         print(f"refining {len(vehicles)} models in Blender ({jobs} jobs x {threads} threads)")
 
+        renders = not args.no_renders
+        reused = []
+
         def task(v):
             directory = CATEGORY_NAMES[v[0]][2]
-            ok, log = run_refine(exe, v[4], args.blend_dir / directory / f"{v[4]}.blend",
-                                 not args.no_renders, threads)
+            blend = args.blend_dir / directory / f"{v[4]}.blend"
+            stamp = refine_stamp(v[4], ver, renders)
+            # A model whose inputs did not change keeps its earlier Blender result
+            if not args.force and refine_cached(v[4], blend, renders, stamp):
+                reused.append(v[4])
+                return v[4], True, None
+            ok, log = run_refine(exe, v[4], blend, renders, threads)
+            if ok:
+                (WORK / "refined" / f"{v[4]}.stamp").write_text(stamp, encoding="ascii")
             return v[4], ok, log
 
         with ThreadPoolExecutor(jobs) as pool:
@@ -346,6 +383,8 @@ def main() -> int:
                 refined_ok[model_id] = ok
                 if not ok:
                     print(f"FAIL Blender stage for {model_id}, see {log}")
+        print(f"Blender stage: {len(vehicles) - len(reused)} run, {len(reused)} reused "
+              "(inputs unchanged; --force reruns them)")
 
     # 3. archives, checks, catalog
     if args.out.exists() and not only:
@@ -429,6 +468,7 @@ def main() -> int:
         by_cat.setdefault(cat, []).append(
             {"name": name, "file": f"{model_id}.zip", "priority": priority,
              "size_m": size_m,
+             "sha256": hashlib.sha256(data).hexdigest(),
              **({"aliases": [{"category": c, "name": n} for c, n in ALIASES[model_id]]}
                 if model_id in ALIASES else {})})
         if preview_dir:
@@ -447,6 +487,12 @@ def main() -> int:
                 "directory": directory,
                 "vehicles": by_cat[cat],
             })
+    current_cats = {c["name"] for c in catalog["categories"]}
+    retired = [c for c in dict.fromkeys(
+        RETIRED_CATEGORIES + [c for pairs in ALIASES.values() for c, _ in pairs])
+        if c not in current_cats]
+    if retired:
+        catalog["retired_categories"] = retired
     (args.out / "catalog.json").write_text(
         json.dumps(catalog, ensure_ascii=False, indent=2) + "\n", encoding="utf-8",
         newline="\n")

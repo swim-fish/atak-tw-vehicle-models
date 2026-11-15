@@ -15,6 +15,9 @@ shift whenever the catalog grows).
 
 The models are laid out in a grid (6 per row), all heading north.  A second block
 places one model four times with headings 0 / 90 / 180 / 270 degrees.
+
+--only ID,... places just those models, in a row two rows north of the grid, and leaves
+everything else on the map alone (incremental acceptance runs).
 """
 from __future__ import annotations
 
@@ -89,6 +92,8 @@ def main():
     ap.add_argument("--out-dir", type=Path, help="write the events to files instead of sending")
     ap.add_argument("--delete", action="store_true",
                     help="emit delete events for the test items instead of placing them")
+    ap.add_argument("--only", help="comma-separated model ids: place only these, in a row "
+                    "north of the grid")
     args = ap.parse_args()
     global OUT_DIR
     if args.out_dir:
@@ -107,6 +112,19 @@ def main():
         for uid in uids:
             send(args.host, args.port, delete_event(uid))
         print(f"{len(uids)} delete events " + (f"written to {OUT_DIR}" if OUT_DIR else "sent"))
+        return
+
+    if args.only:
+        only = args.only.split(",")
+        unknown = sorted(set(only) - {fid for _, _, fid in items})
+        if unknown:
+            raise SystemExit(f"unknown ids in --only: {unknown}")
+        for col, (category, name, fid) in enumerate(i for i in items if i[2] in only):
+            lat = args.lat + (2 + col // 12) * DY_M / m_lat
+            lon = args.lon + (col % 12) * DX_M / m_lon
+            send(args.host, args.port, event(f"twtest-{fid}", name, category, name, lat, lon, 0))
+            print(f"sent incremental c{col} {category} / {name}")
+        print(f"{len(only)} events " + (f"written to {OUT_DIR}" if OUT_DIR else "sent"))
         return
 
     n = 0

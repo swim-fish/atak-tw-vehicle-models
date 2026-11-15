@@ -1039,6 +1039,39 @@ def police_suv(i):
     return m
 
 
+def highway_police_car(i):
+    """National Highway Police patrol saloon (紅斑馬, BMW 520i class): white body with
+    red diagonal stripes on bonnet, boot and lower sides, red roof edges and red "110",
+    ~5.06 x 1.90 x 1.52.  No blue body panels, unlike the city patrol car."""
+    L, hw = 5.06, 0.95
+    m = Model(i, L)
+    floor, belt, roof = 0.3, 0.9, 1.42
+    ws0, ws1, rw0, rw1 = 1.55, 2.38, 3.6, 4.25
+    hb, hr = _car(m, L, hw, floor=floor, belt=belt, roof=roof, ws0=ws0, ws1=ws1, rw0=rw0,
+                  rw1=rw1)
+    _car_art(m, L, hw, floor=floor, belt=belt, roof=roof, ws0=ws0, ws1=ws1, rw0=rw0, rw1=rw1,
+             body=WHITE, nose_col=WHITE, tail_col=WHITE, hb=hb, hr=hr)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    # plan: red/white diagonal bands over bonnet and boot, red roof edges
+    diag_stripes(t, -hw + 0.1, 0.12, hw - 0.1, ws0 - 0.08, RED, WHITE, pitch=0.24)
+    diag_stripes(t, -hw + 0.1, rw1 + 0.08, hw - 0.1, L - 0.1, RED, WHITE, pitch=0.24)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hr - 0.02), sg * (hr - 0.17)))
+        t.rect(a, ws1, b, rw0, RED)
+        a, b = sorted((sg * hw, sg * (hb - 0.02)))           # body shoulders
+        t.rect(a, ws0, b, rw1, RED)
+    # side: diagonal band along the doors, red sills; front / rear lower bands
+    diag_stripes(sd, 0.25, floor + 0.12, L - 0.25, belt - 0.1, RED, WHITE, pitch=0.24)
+    sd.rect(0.1, floor + 0.04, L - 0.1, floor + 0.12, RED)
+    fr.rect(-hw, floor + 0.3, hw, floor + 0.36, RED)
+    r.rect(-hw, floor + 0.1, hw, floor + 0.18, RED)
+    light_bar(m, ws1 + 0.18, roof, hr - 0.04, POLICE_BAR, depth=0.3, h=0.09)
+    mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.13, h=0.13)
+    wheels(m, hw, 0.35, [(1.02, False), (4.02, False)], width=0.24)
+    roof_number(m, POLICE_NO, 0.0, 3.17, 0.56, RED)     # roof behind the light bar
+    return m
+
+
 def _two_wheeler(m, length, wheel_r, body, *, seat_y, tyre=0.12, hb_half=0.36):
     for s in (wheel_r + 0.02, length - wheel_r - 0.02):
         m.wheel(s, tyre / 2, wheel_r, tyre, seg=12)
@@ -3472,6 +3505,8 @@ VEHICLES = [
     ("fire", "high", "救生艇", "Rescue Boat", "tw-rescue-boat", rescue_boat),
     ("police", "high", "巡邏車", "Police Car", "tw-police-car", police_car),
     ("police", "medium", "巡邏休旅車", "Police SUV", "tw-police-suv", police_suv),
+    ("police", "medium", "國道警車", "Highway Police Car", "tw-highway-police-car",
+     highway_police_car),
     ("police", "high", "警用機車", "Police Scooter", "tw-police-scooter", police_scooter),
     ("police", "medium", "警用重型機車", "Police Motorcycle", "tw-police-motorcycle", police_motorcycle),
     ("police", "medium", "特勤防護車", "Police SWAT", "tw-police-swat", police_swat),

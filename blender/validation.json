@@ -1,5 +1,5 @@
 {
- "catalog_version": 10,
+ "catalog_version": 11,
  "models": {
   "tw-ambulance": {
    "ambient_occlusion": true,
@@ -2216,6 +2216,82 @@
    },
    "zip_bytes": 107846,
    "zip_sha256": "1547cd8e5efb0cccfaad0924ad2c1e1db66d664be996062e1874dd31751d510c"
+  },
+  "tw-highway-police-car": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 28,
+    "parts": 2
+   },
+   "blend": "blender/police/tw-highway-police-car.blend",
+   "blender": "5.2.3 LTS",
+   "category": "police",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 114,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.08,
+     0.0,
+     -2.53
+    ],
+    [
+     1.08,
+     1.51,
+     2.53
+    ]
+   ],
+   "raw_size_m": [
+    2.16,
+    5.06,
+    1.51
+   ],
+   "rebuilt_parts": 4,
+   "refined_bounds": [
+    [
+     -1.08,
+     0.0,
+     -2.53
+    ],
+    [
+     1.08,
+     1.51,
+     2.53
+    ]
+   ],
+   "refined_size_m": [
+    2.16,
+    5.06,
+    1.51
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 78.5,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 962,
+    "evaluated_export": 1038,
+    "raw": 290
+   },
+   "zip_bytes": 76221,
+   "zip_sha256": "71cc29a9df498d59d1a6e33fdc53af63d700058df07d09a4d55209ea83c47db0"
   },
   "tw-mobile-cell-site": {
    "ambient_occlusion": true,
