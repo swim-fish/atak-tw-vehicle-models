@@ -675,7 +675,8 @@ def _van(m, L, hw, *, floor, belt, roof, color, nose, ws, roof_s1=None):
     return gl, gu
 
 
-def _ambulance(i, L, hw, roof, livery):
+def _ambulance(i, L, hw, roof, livery, roof_livery=None):
+    """roof_livery(m) paints the roof markings under the roof equipment (palette icon)."""
     m = Model(i, L)
     floor, belt = 0.32, 1.05
     _van(m, L, hw, floor=floor, belt=belt, roof=roof, color=WHITE, nose=0.85, ws=1.55)
@@ -683,6 +684,8 @@ def _ambulance(i, L, hw, roof, livery):
     # roof: rear strobes, ventilation hatch, air-conditioning unit
     t.rect(-hw + 0.12, 1.75, hw - 0.12, L - 0.12, None, outline=shade(WHITE, -0.12),
            width=0.02)
+    if roof_livery:
+        roof_livery(m)
     hatch(t, 0, 2.7, 0.24, mix(WHITE, GREY, 0.25))
     m.box(3.45, 4.3, -0.5, 0.5, roof, roof + 0.14, P, rear=WHITE)
     louvres(t, -0.5, 3.45, 0.5, 4.3, mix(WHITE, GREY, 0.3), pitch=0.07)
@@ -717,7 +720,13 @@ def fire_ambulance(i):
         battenburg(m.front, -hw + 0.02, 0.5, -0.45, 0.74, 1, CHEV_RED, LIME)
         battenburg(m.front, 0.45, 0.5, hw - 0.02, 0.74, 1, LIME, CHEV_RED)
 
-    return _ambulance(i, L, hw, 2.2, livery)
+    def roof_livery(m):
+        # Red / fluorescent-yellow chequer over the patient-compartment roof, repeating
+        # the side Battenburg so the fire ambulance reads apart from the white
+        # hospital ambulance in the top-down palette icon (design choice).
+        battenburg(m.top, -0.8, 1.9, 0.8, L - 0.38, 7, CHEV_RED, LIME, aspect=1.0)
+
+    return _ambulance(i, L, hw, 2.2, livery, roof_livery)
 
 
 def fire_command(i):
@@ -1088,7 +1097,7 @@ def police_swat(i):
     t, sd, fr, r = m.top, m.side, m.front, m.rear
     for c in (t, sd, fr, r):
         c.fill(NAVY)
-    t.rect(-hw + 0.25, 0.15, hw - 0.25, 1.7, NAVY, outline=shade(NAVY, 0.15), width=0.02)
+    t.rect(-hw + 0.25, 0.15, hw - 0.25, 1.7, NAVY, outline="#9fb0cc", width=0.05)
     louvres(t, -0.6, 0.25, 0.6, 0.6, shade(NAVY, -0.25), pitch=0.06, vertical=True)
     # windscreen slots on the sloped front
     glass_panel(t, [(-hw + 0.2, 1.75), (-0.06, 1.75), (-0.06, 2.25), (-hw + 0.2, 2.25)])
@@ -1096,14 +1105,22 @@ def police_swat(i):
     glass_panel(fr, [(-hw + 0.25, 1.75), (-0.06, 1.75), (-0.06, 2.35), (-hw + 0.25, 2.35)])
     glass_panel(fr, [(0.06, 1.75), (hw - 0.25, 1.75), (hw - 0.25, 2.35), (0.06, 2.35)])
     # roof: turret hatch ring, light bar, rails, rear hatch
-    t.rect(-hw + 0.1, 2.3, hw - 0.1, L - 0.05, shade(NAVY, 0.06))
-    for x in (-hw + 0.18, hw - 0.18):
-        t.line([(x, 2.5), (x, L - 0.2)], shade(NAVY, -0.35), 0.04)
+    # Top-down palette icon (design choice): the body stays dark navy, but the roof
+    # is a lighter slate-blue panel with a pale edge highlight and pale roof rails,
+    # and the armour ledges and bonnet carry a pale rim, so the vehicle separates from
+    # the dark palette background.
+    EDGE, SLATE = "#9fb0cc", "#3a4e78"
+    for a, b in ((-hw, -hw + 0.12), (hw - 0.12, hw)):
+        t.rect(a, 1.7, b, L, "#7f8ea8")                                  # armour ledges
+    t.rect(-hw + 0.1, 2.3, hw - 0.1, L - 0.05, SLATE, outline=EDGE, width=0.08)
+    for x in (-hw + 0.22, hw - 0.22):
+        t.line([(x, 2.5), (x, L - 0.2)], "#c3cddd", 0.05)
     m.cyl_y(4.0, 0.0, 2.55, 2.75, 0.5, P, seg=10)
-    t.circle(0, 4.0, 0.5, "#2b2f36")
-    t.circle(0, 4.0, 0.42, shade(NAVY, 0.1))
-    t.line([(-0.4, 4.0), (0.4, 4.0)], "#111111", 0.03)
-    hatch(t, 0, 5.4, 0.3, shade(NAVY, 0.08))
+    t.circle(0, 4.0, 0.5, EDGE)
+    t.circle(0, 4.0, 0.44, NAVY)
+    t.circle(0, 4.0, 0.36, shade(SLATE, 0.1))
+    t.line([(-0.36, 4.0), (0.36, 4.0)], "#111111", 0.03)
+    hatch(t, 0, 5.4, 0.3, shade(SLATE, 0.12), ring=EDGE)
     light_bar(m, 2.45, 2.55, 0.75, POLICE_BAR, depth=0.26, h=0.1)
     fr.rect(-hw, 0.45, hw, 0.9, BLACK)
     louvres(fr, -0.55, 0.92, 0.55, 1.45, "#14181f", pitch=0.05, vertical=True)
@@ -1454,20 +1471,24 @@ def water_tanker(i):
              (hw - 0.38, hw - 0.2, "#b9bec3"), (hw - 0.2, hw, "#9ea4aa")]
     for a, b, col in bands:
         t.rect(a, t0, b, t1, col)
+    # Blue bands round the tank at the baffle rings, a darker walkway and large
+    # manholes, so the tank reads apart from the plain white bodies in the top-down
+    # palette icon (the blue repeats the side band; design choice).
     for s in frange(t0 + 1.4, t1 - 0.3, 1.4):
-        t.line([(-hw, s), (hw, s)], "#9aa0a6", 0.03)
-    tread(t, -0.3, t0 + 0.3, 0.3, t1 - 0.3, base="#a7adb3")
-    for s in (3.3, 6.4):
-        hatch(t, 0, s, 0.27, "#c9ced3")
-    for x in (-0.45, 0.45):
-        t.line([(x, t0 + 0.3), (x, t1 - 0.3)], "#7d8388", 0.03)
+        t.rect(-hw, s - 0.17, hw, s + 0.17, WATER_BLUE)
+    t.rect(-0.36, t0 + 0.25, 0.36, t1 - 0.25, "#4f565d")
+    tread(t, -0.3, t0 + 0.3, 0.3, t1 - 0.3, base="#7d848b")
+    for s in (3.05, 5.85):
+        hatch(t, 0, s, 0.4, "#c9ced3", ring="#2a2e33")
+    for x in (-0.5, 0.5):
+        t.line([(x, t0 + 0.3), (x, t1 - 0.3)], "#e8a000", 0.05)          # handrails
     for y0, y1, col in ((ty0, ty0 + 0.3, "#a6acb2"), (ty0 + 0.3, ty1 - 0.6, "#d0d4d8"),
                         (ty1 - 0.6, ty1 - 0.35, "#e4e7ea"), (ty1 - 0.35, ty1, "#c3c8cd")):
         sd.rect(t0, y0, t1, y1, col)
         r.rect(-hw, y0, hw, y1, col)
     sd.rect(t0, ty0 + 0.5, t1, ty0 + 0.7, WATER_BLUE)
     for s in frange(t0 + 1.4, t1 - 0.3, 1.4):
-        sd.line([(s, ty0), (s, ty1)], "#9aa0a6", 0.03)
+        sd.rect(s - 0.17, ty0, s + 0.17, ty1, WATER_BLUE)
     fr.rect(-hw, 2.66, hw, ty1, "#d0d4d8")
     r.circle(0, 1.6, 0.35, "#9aa0a6")
     r.circle(0, 1.6, 0.25, "#c9ced3")
@@ -1753,17 +1774,23 @@ def mobile_crane(i):
         lamp(fr, a, 1.1, b, 1.3, LAMP)
     # telescopic boom resting forward over the front
     m.box(0.0, c1 - 1.6, -0.05, 0.85, 2.6, 3.4, P, front=P)
-    t.rect(-0.05, 0.0, 0.85, c1 - 1.6, CW, outline="#5f656b", width=0.04)
+    # Boom top in the livery blue with lighter telescopic sections and red / white
+    # hazard stripes on the head and heel, so the boom stands out from the white
+    # superstructure in the top-down palette icon (design choice).
+    BOOM = "#2f6fb5"
+    t.rect(-0.05, 0.0, 0.85, c1 - 1.6, shade(BOOM, -0.15), outline="#1a2a40", width=0.04)
     for k, s in enumerate((0.35, 2.6, 5.0, 7.3)):
-        t.rect(-0.05 + 0.04 * k, s, 0.85 - 0.04 * k, c1 - 1.6, mix(CW, GREY, 0.12 * k),
-               outline="#5f656b", width=0.03)
-    chevrons(t, -0.05, 0.0, 0.85, 0.35, CHEV_RED, WHITE, pitch=0.1)
+        t.rect(-0.05 + 0.04 * k, s, 0.85 - 0.04 * k, c1 - 1.6, shade(BOOM, 0.1 * k),
+               outline="#1a2a40", width=0.03)
+    chevrons(t, -0.05, 0.0, 0.85, 0.7, CHEV_RED, WHITE, pitch=0.12)
+    chevrons(t, -0.01, c1 - 2.3, 0.81, c1 - 1.6, CHEV_RED, WHITE, pitch=0.12)
+    t.rect(-1.1, c1 - 1.3, 1.1, c1 - 0.15, "#4a4f55", outline=GREY, width=0.03)  # counterweight
     t.rect(0.25, 0.35, 0.55, 0.9, DARK)                  # hook block stowed
     t.rect(0.3, tt - 0.9, 0.5, tt + 0.6, CHROME)         # derrick cylinder
-    sd.rect(0.0, 2.6, c1 - 1.6, 3.4, CW)
-    sd.rect(0.0, 3.25, c1 - 1.6, 3.32, STR)
+    sd.rect(0.0, 2.6, c1 - 1.6, 3.4, BOOM)
+    sd.rect(0.0, 3.25, c1 - 1.6, 3.32, CW)
     for s in (2.6, 5.0, 7.3):
-        sd.line([(s, 2.6), (s, 3.4)], "#9aa0a6", 0.04)
+        sd.line([(s, 2.6), (s, 3.4)], "#1a2a40", 0.04)
     sd.rect(0.0, 2.6, 0.35, 3.4, "#3a3d40")
     fr.rect(-0.05, 2.6, 0.85, 3.4, "#3a3d40")
     m.box(tt - 0.3, tt + 0.3, 0.15, 0.55, 1.75, 2.6, CHROME)
@@ -1792,8 +1819,13 @@ def city_bus(i):
     t.rect(-hw + 0.06, 0.25, hw - 0.06, L - 0.15, "#f4f5f6")
     for s in frange(1.2, L - 0.5, 1.2):
         t.line([(-hw + 0.1, s), (hw - 0.1, s)], "#d4d7da", 0.02)
-    t.rect(-hw, 0.25, -hw + 0.07, L - 0.15, "#3aaa35")
-    t.rect(hw - 0.07, 0.25, hw, L - 0.15, "#3aaa35")
+    # Green roof edges, front cap and rear wedge continuing the side graphics, so the
+    # bus reads as a green-trimmed city bus in the top-down palette icon (design choice).
+    BG_ = "#3aaa35"
+    t.rect(-hw, 0.25, -hw + 0.3, L - 0.15, BG_)
+    t.rect(hw - 0.3, 0.25, hw, L - 0.15, BG_)
+    t.rect(-hw, 0.0, hw, 1.0, BG_)
+    t.poly([(-hw, L - 2.6), (-hw + 0.3, L - 2.6), (hw, L - 0.9), (hw, L), (-hw, L)], BG_)
     glass_panel(t, [(-hw + 0.12, 0.0), (hw - 0.12, 0.0), (hw - 0.2, 0.22), (-hw + 0.2, 0.22)])
     m.box(2.0, 4.6, -0.95, 0.95, 3.08, 3.32, P, front=WHITE, rear=WHITE)
     t.rect(-0.95, 2.0, 0.95, 4.6, "#a9aeb3", outline="#5f656b", width=0.04)
@@ -1852,7 +1884,18 @@ def ambulance(i):
         m.rear.rect(-hw, 0.78, hw, 0.95, CHEV_RED)
         m.front.rect(-hw, 0.78, hw, 0.84, CHEV_RED)
 
-    return _ambulance(i, L, hw, 2.48, livery)
+    def roof_livery(m):
+        # Red roof-edge stripes continuing the upper side stripe, plus a red band
+        # across the roof between the vent hatch and the air conditioner (design
+        # choice for the top-down palette icon; no cross symbol).
+        t, e = m.top, hw - 0.07
+        for sg in (-1, 1):
+            a, b = sorted((sg * e, sg * (e - 0.2)))
+            t.rect(a, 1.75, b, L - 0.12, CHEV_RED)
+        t.rect(-e, 3.02, e, 3.36, CHEV_RED)
+        t.rect(-e, L - 0.5, e, L - 0.12, CHEV_RED)
+
+    return _ambulance(i, L, hw, 2.48, livery, roof_livery)
 
 
 # ---- second batch: helpers ---------------------------------------------------
@@ -2020,9 +2063,12 @@ def police_bus(i):
     # plan: blue front and rear caps, light bar, air conditioner, hatches
     t.rect(-hw, 0.0, hw, 1.35, BLUE)
     t.rect(-hw, L - 1.0, hw, L, BLUE)
-    t.rect(-hw + 0.06, 1.35, hw - 0.06, L - 1.0, "#f4f5f6")
+    # Blue roof with a white centre stripe (design choice for the top-down palette
+    # icon, in the police blue / white of the side livery).
+    t.rect(-hw, 1.35, hw, L - 1.0, BLUE)
+    t.rect(-0.38, 0.0, 0.38, L, "#f4f5f6")
     for s in frange(2.6, L - 1.2, 1.25):
-        t.line([(-hw + 0.1, s), (hw - 0.1, s)], "#d4d7da", 0.02)
+        t.line([(-hw + 0.1, s), (hw - 0.1, s)], shade(BLUE, -0.15), 0.02)
     glass_panel(t, [(-hw + 0.12, 0.0), (hw - 0.12, 0.0), (hw - 0.2, 0.22), (-hw + 0.2, 0.22)])
     light_bar(m, 0.6, roof, 0.95, POLICE_BAR, depth=0.3, h=0.12)
     m.box(4.0, 6.4, -0.9, 0.9, roof, roof + 0.25, P, front=WHITE, rear=WHITE)
@@ -2268,8 +2314,18 @@ def rehab_bus(i):
     t, sd, fr, r = m.top, m.side, m.front, m.rear
     # high roof: moulded ribs, roof vent, rear air conditioner
     t.rect(-hw + 0.1, 1.75, hw - 0.1, L - 0.1, None, outline=shade(WHITE, -0.12), width=0.02)
-    for x in (-0.55, -0.2, 0.2, 0.55):
-        t.line([(x, 1.85), (x, L - 0.2)], shade(WHITE, -0.1), 0.05)
+    # Roof markings for the top-down palette icon (design choice): a broad green band
+    # down the roof centre and orange edge lines, repeating the green / orange side
+    # band, and yellow-black hazard stripes on the rear roof edge above the lift.
+    RG, RO = "#1f9a6a", "#f28c00"
+    t.rect(-0.42, 1.8, 0.42, L - 0.45, RG)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.14), sg * (hw - 0.26)))
+        t.rect(a, 1.8, b, L - 0.45, RO)
+    for x in (-0.6, -0.2, 0.2, 0.6):
+        base = RG if abs(x) < 0.42 else WHITE
+        t.line([(x, 1.85), (x, L - 0.5)], shade(base, -0.1), 0.05)
+    diag_stripes(t, -hw + 0.08, L - 0.42, hw - 0.08, L - 0.1, BLACK, CHEV_YEL, pitch=0.14)
     hatch(t, 0, 2.3, 0.22, mix(WHITE, GREY, 0.25))
     m.box(3.7, 4.65, -0.55, 0.55, roof, roof + 0.16, P, rear=WHITE)
     louvres(t, -0.55, 3.7, 0.55, 4.65, mix(WHITE, GREY, 0.3), pitch=0.07)
@@ -2283,8 +2339,7 @@ def rehab_bus(i):
     sd.rect(0.1, 0.9, L - 0.05, 0.95, "#f28c00")
     # rear: wheelchair lift platform folded up against the rear doors
     m.box(L, L + 0.16, -0.65, 0.65, 0.28, 1.75, P)
-    t.rect(-0.65, L, 0.65, L + 0.16, "#5a5f64")
-    t.rect(-0.62, L + 0.03, 0.62, L + 0.13, CHEV_YEL)                      # platform edge
+    diag_stripes(t, -0.65, L, 0.65, L + 0.16, BLACK, CHEV_YEL, pitch=0.12)  # platform edge
     r.rect(-0.65, 0.28, 0.65, 1.75, "#7d8287", outline="#4a4f55", width=0.03)
     for y in frange(0.45, 1.7, 0.12):
         r.line([(-0.58, y), (0.58, y)], "#6a6f74", 0.015)
@@ -2461,17 +2516,21 @@ def mobile_cell_site(i):
     box_body(m, b0, L, hw, 0.85, by1, WHITE)
     fr.rect(-hw, 2.81, hw, by1, WHITE)
     TEL = "#2f6fb5"
+    # Roof for the top-down palette icon (design choice): white rim, dark anti-slip
+    # equipment deck, and the stowed mast in red / white obstruction bands running
+    # the full length, so the mast reads as the vehicle's identity.
     t.rect(-hw + 0.05, b0 + 0.05, hw - 0.05, L - 0.05, "#e2e5e8", outline=GREY, width=0.03)
+    t.rect(-hw + 0.17, b0 + 0.15, hw - 0.17, L - 0.15, "#4a5058")
     # mast pivot at the rear, nested mast tube forward, antenna head over the cab
     m.box(L - 1.1, L - 0.4, -0.35, 0.35, by1, by1 + 0.4, P, front=DARK, rear=DARK)
-    t.rect(-0.35, L - 1.1, 0.35, L - 0.4, "#3a3d40", outline=DARK, width=0.02)
-    ms0, ms1 = 1.75, L - 0.9
-    m.cyl_s(ms0, ms1, 0.0, by1 + 0.3, 0.17, P, seg=10, caps=True)
-    t.rect(-0.17, ms0, 0.17, ms1, "#bfc4c9")
-    t.rect(-0.07, ms0, 0.07, ms1, "#d9dcdf")
-    for s in (3.6, 5.2, 6.6):
-        t.rect(-0.17, s, 0.17, s + 0.08, "#7d8287")
-    sd.rect(ms0, by1 + 0.13, ms1, by1 + 0.47, "#c8ccd0")
+    diag_stripes(t, -0.35, L - 1.1, 0.35, L - 0.4, BLACK, CHEV_YEL, pitch=0.12)
+    ms0, ms1, mr = 1.75, L - 0.9, 0.22
+    m.cyl_s(ms0, ms1, 0.0, by1 + 0.25, mr, P, seg=10, caps=True)    # same top height
+    t.rect(-mr, ms0, mr, ms1, WHITE, outline="#5f656b", width=0.03)
+    for k, s in enumerate(frange(ms0 + 0.15, ms1 - 0.3, 0.7)):
+        if k % 2 == 0:
+            t.rect(-mr + 0.02, s, mr - 0.02, s + 0.7, CHEV_RED)
+    sd.rect(ms0, by1 + 0.08, ms1, by1 + 0.52, "#c8ccd0")
     m.box(b0 + 0.1, b0 + 0.3, -0.25, 0.25, by1, by1 + 0.14, DARK)           # mast rest
     m.box(0.3, 1.8, -1.0, 1.0, 2.95, 3.15, P, rear=DARK, front=DARK)       # head frame
     m.box(1.6, 1.8, -0.2, 0.2, 2.7, 2.95, DARK)                           # head rest
@@ -2486,10 +2545,10 @@ def mobile_cell_site(i):
     for x in (-0.68, 0.0, 0.68):
         fr.rect(x - 0.27, 3.15, x + 0.27, 3.3, WHITE)
     # satellite dish stowed face up (rear left), microwave dish, generator grille (right)
-    ds, dx = 6.7, -0.68
-    m.cyl_y(ds, dx, by1, by1 + 0.22, 0.48, P, seg=14)
-    dish_plan(t, dx, ds, 0.48)
-    sd.rect(ds - 0.48, by1, ds + 0.48, by1 + 0.22, "#c8ccd0")
+    ds, dx, dr = 6.7, -0.62, 0.56
+    m.cyl_y(ds, dx, by1, by1 + 0.22, dr, P, seg=14)
+    dish_plan(t, dx, ds, dr)
+    sd.rect(ds - dr, by1, ds + dr, by1 + 0.22, "#c8ccd0")
     m.cyl_y(4.0, -0.7, by1, by1 + 0.15, 0.3, P, seg=10)
     t.circle(-0.7, 4.0, 0.3, "#d0d4d8")
     t.circle(-0.7, 4.0, 0.12, "#b4b9be")
@@ -2533,6 +2592,11 @@ def mobile_command(i):
     glass_panel(t, [(-hw + 0.12, 0.0), (hw - 0.12, 0.0), (hw - 0.2, 0.22), (-hw + 0.2, 0.22)])
     light_bar(m, 0.5, roof, 1.0, [FIRE_LIGHT, LIGHT_BLUE, FIRE_LIGHT, LIGHT_BLUE, FIRE_LIGHT,
                                   LIGHT_BLUE], depth=0.3, h=0.12)
+    # Navy / fluorescent-yellow chequer bands across the roof front and rear, taken
+    # from the side livery colours (design choice for the top-down palette icon).
+    for v0, v1 in ((0.85, 1.4), (6.95, 7.5), (L - 0.73, L - 0.18)):
+        battenburg(t, -hw + 0.06, v0, hw - 0.06, v1, 2, NV, LIME, aspect=1.0)
+    t.rect(-hw + 0.06, 4.45, hw - 0.06, 6.75, NV)                         # dish plinth
     # roof: AC units, big satellite dish stowed face up, camera mast, awning roll
     for s0 in (1.4, 8.6):
         m.box(s0, s0 + 1.1, -0.75, 0.55, roof, roof + 0.22, P, front=WHITE, rear=WHITE)
@@ -2541,9 +2605,9 @@ def mobile_command(i):
         sd.rect(s0, roof, s0 + 1.1, roof + 0.22, "#c3c7cb")
     ds = 5.6
     m.cyl_y(ds, -0.1, roof, roof + 0.18, 0.2, DARK, seg=8)
-    m.cyl_y(ds, -0.1, roof + 0.18, roof + 0.42, 0.85, P, seg=16)
-    dish_plan(t, -0.1, ds, 0.85)
-    sd.rect(ds - 0.85, roof + 0.18, ds + 0.85, roof + 0.42, "#c8ccd0")
+    m.cyl_y(ds, -0.1, roof + 0.18, roof + 0.42, 1.0, P, seg=16)
+    dish_plan(t, -0.1, ds, 1.0)
+    sd.rect(ds - 1.0, roof + 0.18, ds + 1.0, roof + 0.42, "#c8ccd0")
     sd.rect(ds - 0.2, roof, ds + 0.2, roof + 0.18, DARK)
     m.box(2.8, 4.4, -1.0, -0.8, roof, roof + 0.16, P)                      # camera mast
     m.box(2.55, 2.85, -1.06, -0.74, roof, roof + 0.24, P)
@@ -2611,22 +2675,27 @@ def command_tent(i):
         a, b = sorted((sg * 0.85, sg * 0.81))
         m.box(0.05, 0.09, a, b, 0.0, 1.92, "#9aa0a6")
     # plan: two roof slopes, ridge cap, frame seams, edge valance, entrance canopy
-    t.rect(-hw - ov, r0, hw + ov, L, ROOF)
-    t.rect(-hw - ov, r0, 0.0, L, shade(ROOF, 0.06))
-    for s in frange(r0, L + 0.01, 1.55):
-        t.line([(-hw - ov, s), (hw + ov, s)], shade(ROOF, -0.3), 0.04)
-    t.rect(-hw - ov, r0, hw + ov, L, None, outline=WALL, width=0.08)
-    t.rect(-0.08, r0, 0.08, L, WALL)
-    for sg in (-1, 1):
-        t.line([(sg * (hw * 0.55), r0 + 0.1), (sg * (hw * 0.55), L - 0.1)], shade(ROOF, -0.15),
-               0.025)
+    # Top-down palette icon (design choice): blue / white canopy-fabric panels
+    # running from ridge to eave, the two slopes in different tones (sunlit left,
+    # shaded right) so the ridge reads, a blue ridge cap, and a striped entrance
+    # canopy marking the front.
+    PW = 0.55
+    for k, s in enumerate(frange(r0, L, PW)):
+        col = ROOF if k % 2 == 0 else WALL
+        t.rect(-hw - ov, s, 0.0, min(L, s + PW), shade(col, 0.12) if col == ROOF else col)
+        t.rect(0.0, s, hw + ov, min(L, s + PW), shade(col, -0.14))
+    t.rect(-hw - ov, r0, hw + ov, L, None, outline=shade(ROOF, -0.3), width=0.06)
+    t.rect(-0.14, r0, 0.14, L, shade(ROOF, -0.25))
     t.rect(-0.9, 0.0, 0.9, r0, WALL)
-    t.rect(-0.84, 0.05, 0.84, r0, ROOF)
+    for k, x in enumerate(frange(-0.84, 0.84, 0.28)):
+        if k % 2 == 0:
+            t.rect(x, 0.05, x + 0.28, r0, ROOF)
     sd.rect(0.0, 1.92, w0, 1.97, ROOF)
     fr.rect(-0.9, 1.92, 0.9, 1.97, ROOF)
     # side walls: windows, valance, ground skirt
     sd.rect(0.0, 0.0, L, 0.15, "#7d8287")
-    sd.rect(0.0, eave - 0.18, L, eave, ROOF)
+    for k, s in enumerate(frange(r0, L, PW)):                # valance matches the roof
+        sd.rect(s, eave - 0.18, min(L, s + PW), eave, ROOF if k % 2 == 0 else WALL)
     for s in (1.5, 3.05, 4.6):
         sd.rect(s, 0.95, s + 1.0, 1.55, "#9fb3c8", outline="#6b7c8f", width=0.03)
     for s in frange(w0, w1 + 0.01, 1.5):

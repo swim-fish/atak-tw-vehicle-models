@@ -171,6 +171,29 @@ generator is described at https://www.kingautos.net/308594 [C].
 | tw-stationary-pump | 1.7 x 4.93 x 1.75 | Large flood pumps are part of Taichung flood response (https://eoc.taichung.gov.tw/) [C]; skid-mounted diesel pump set with front suction elbow and strainer, red pump volute, discharge pipe running back over a green engine canopy [G] | Size and colours; drawn without wheels or drawbar so it differs from `tw-mobile-pump` |
 | tw-road-barrier | 0.6 x 6.0 x 0.81 | Concrete Jersey barrier profile about 0.81 m high and 0.61 m base (general US practice, not a Taiwanese standard drawing) [G]; three 2 m segments laid along the heading so rotating the item orients the line | Yellow/black diagonal marking and white reflectors on the crest [G]; Taiwanese segment length not confirmed |
 
+## Palette-icon recognisability (catalog v8)
+
+ATAK draws each palette thumbnail as a 200 px top-down view on a dark grey panel. Eleven
+models looked alike or disappeared on that panel, so their roofs (and, where noted, the
+matching side paint) were changed. **None of these roof markings is a documented
+livery: all are design choices [G]** made for the icon, kept in each model's own side
+livery colours and service colour family. No source was found for roof markings on
+any of these vehicles. Overall dimensions are unchanged.
+
+| Model | Change for recognisability |
+|---|---|
+| tw-ambulance | Red roof-edge stripes continuing the upper side stripe, a red band across the roof between the vent hatch and the air conditioner, red rear roof edge (no cross symbol) |
+| tw-fire-ambulance | Red / fluorescent-yellow chequer over the whole patient-compartment roof, repeating the side Battenburg checks |
+| tw-rehab-bus | Broad green band down the roof centre with orange edge lines (the green / orange side band), yellow-black hazard stripes on the rear roof edge and on the folded lift platform |
+| tw-city-bus | Green roof edges widened (0.07 to 0.3 m), green front roof cap and a green diagonal wedge at the rear, continuing the side graphics |
+| tw-police-bus | Roof painted police blue with a white centre stripe the full length (was white with blue end caps) |
+| tw-mobile-command | Navy / fluorescent-yellow chequer bands across the roof front, middle and rear (side livery colours); satellite dish enlarged from 0.85 to 1.0 m radius on a navy plinth |
+| tw-mobile-crane | Boom painted the livery blue on top and sides with lighter telescopic sections and red / white hazard chevrons at the boom head and heel; counterweight darker grey |
+| tw-water-tanker | Water-blue bands round the tank at the baffle rings (top and sides), darker walkway, larger manholes with dark rims, amber handrails |
+| tw-mobile-cell-site | Dark anti-slip deck inside a white rim, stowed mast thicker (0.17 to 0.22 m radius, same top height) and painted in red / white obstruction bands, yellow-black mast pivot, larger satellite dish (0.48 to 0.56 m) |
+| tw-police-swat | Still dark navy, but with a slate-blue roof panel with a pale edge, pale roof rails, a pale armour ledge along both sides, a pale rim on the bonnet and turret ring, so it separates from the dark panel |
+| tw-command-tent | Blue / white canopy-fabric panels from ridge to eave (matching blue / white side valance), the two slopes in different tones so the ridge reads, darker ridge cap, striped entrance canopy |
+
 ## What is not modelled
 
 - Logos, emblems (fire bureau, police, Taipower, Taiwan Water, red cross), agency names,

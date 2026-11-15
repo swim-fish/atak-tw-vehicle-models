@@ -1,5 +1,5 @@
 {
- "catalog_version": 7,
+ "catalog_version": 8,
  "models": {
   "tw-ambulance": {
    "ambient_occlusion": true,
@@ -74,8 +74,8 @@
     "evaluated_export": 1074,
     "raw": 336
    },
-   "zip_bytes": 72137,
-   "zip_sha256": "a1b3fb8debf0ff61fbe4956f970c1a29e88a5f21c59a0231cf220c96a08222ec"
+   "zip_bytes": 72640,
+   "zip_sha256": "6903a5aed9ca871cfddcb507ed21345b4f86c34088e7ea1a2f18903257178069"
   },
   "tw-city-bus": {
    "ambient_occlusion": true,
@@ -150,8 +150,8 @@
     "evaluated_export": 1564,
     "raw": 292
    },
-   "zip_bytes": 68380,
-   "zip_sha256": "024e76e32b8121bb9cf1852a1310749f210bcd99cb9ef7e4e4f3c7dcb2139fa1"
+   "zip_bytes": 67318,
+   "zip_sha256": "6b98f5980671a1d14775eaf8002fdeb13e00b94613c91e540ac2ead64faf55d2"
   },
   "tw-coast-guard-boat": {
    "ambient_occlusion": true,
@@ -302,8 +302,8 @@
     "evaluated_export": 58,
     "raw": 50
    },
-   "zip_bytes": 47880,
-   "zip_sha256": "730f55ccc56882dbf8bb9dabe0306bdae4c82fccd11affe30c16704066310e0c"
+   "zip_bytes": 47238,
+   "zip_sha256": "854d1d6a81e31c144da9429bf6a1265e59b6a4ee9a892adc2069a5f9df8895a6"
   },
   "tw-drone-multirotor": {
    "ambient_occlusion": true,
@@ -698,8 +698,8 @@
     "evaluated_export": 1074,
     "raw": 336
    },
-   "zip_bytes": 74612,
-   "zip_sha256": "b6697256ed9bd155b5ff2c2c1d20bfee0c8d3fa3d2020b53f82cbf554de72de5"
+   "zip_bytes": 74381,
+   "zip_sha256": "f64bb81f3a0cfdbf4143a0c6ee8b2530a12892bf6576699d1171a84d04006148"
   },
   "tw-fire-command": {
    "ambient_occlusion": true,
@@ -1619,14 +1619,14 @@
     ],
     [
      1.33,
-     3.5117,
+     3.5092,
      4.3
     ]
    ],
    "raw_size_m": [
     2.66,
     8.6,
-    3.512
+    3.509
    ],
    "rebuilt_parts": 7,
    "refined_bounds": [
@@ -1651,15 +1651,15 @@
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 42.9,
+   "texel_density_px_m": 46.5,
    "texture_px": 512,
    "triangles": {
     "blender_base": 1756,
     "evaluated_export": 2182,
     "raw": 556
    },
-   "zip_bytes": 109258,
-   "zip_sha256": "7e684ed21a082ba2e184eb048d72b4236836b7304a2db311d7de0d4d8fa283ae"
+   "zip_bytes": 99556,
+   "zip_sha256": "020015eb0862f7c2fcf33fd0b6b6636b5acfee6d10c5367834d7befc82684413"
   },
   "tw-mobile-command": {
    "ambient_occlusion": true,
@@ -1735,15 +1735,15 @@
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 36.8,
+   "texel_density_px_m": 36.6,
    "texture_px": 512,
    "triangles": {
     "blender_base": 1650,
     "evaluated_export": 1818,
     "raw": 450
    },
-   "zip_bytes": 91610,
-   "zip_sha256": "ee5cd6c48027ac1422edf5174b0c5e39a7e1f9dd538c67dfac0f4e08b5f49307"
+   "zip_bytes": 92528,
+   "zip_sha256": "e915762d5e25e67302463da6333bcd6ff2e6b79a4245e12827d1c31eda854b43"
   },
   "tw-mobile-crane": {
    "ambient_occlusion": true,
@@ -1822,8 +1822,8 @@
     "evaluated_export": 1818,
     "raw": 294
    },
-   "zip_bytes": 97259,
-   "zip_sha256": "2f761419971559d3fa484b8630f8341f34bf004d188434ab5e8d4a810e5509c6"
+   "zip_bytes": 89747,
+   "zip_sha256": "e03fa2d2fa98b634e4265ebe0e5b4cd213bbeb3afc107443a3ee10dfb862e74e"
   },
   "tw-mobile-pump": {
    "ambient_occlusion": true,
@@ -1978,8 +1978,8 @@
     "evaluated_export": 1540,
     "raw": 292
    },
-   "zip_bytes": 89126,
-   "zip_sha256": "813ddedd3f01885dfdfd08eb6d6ce41e2a7e5a150364a9651fa86e15cb1890eb"
+   "zip_bytes": 89030,
+   "zip_sha256": "360b91d556178e55bcdef63aade0a0c5d24d97005257a81e0f5c149019908fcd"
   },
   "tw-police-car": {
    "ambient_occlusion": true,
@@ -2362,8 +2362,8 @@
     "evaluated_export": 1628,
     "raw": 330
    },
-   "zip_bytes": 72082,
-   "zip_sha256": "019c04eb751385a94061ed2b9945023b16564d5d09913d64dffc463c4728d002"
+   "zip_bytes": 73267,
+   "zip_sha256": "ab6554f27ab7469a5f62a92671ed4523bea5b3c6315c5decb84ead2cf847a7fb"
   },
   "tw-recycling-truck": {
    "ambient_occlusion": true,
@@ -2514,8 +2514,8 @@
     "evaluated_export": 1074,
     "raw": 312
    },
-   "zip_bytes": 70706,
-   "zip_sha256": "463ae1552936495e41470fb515cd2372f079e644e4478479d03a2e013e488828"
+   "zip_bytes": 69778,
+   "zip_sha256": "41edf6879c1c4b7ac712bbf9b2f0e1efc56ba52531ac9dd4cb74ab75473d87d9"
   },
   "tw-rescue-boat": {
    "ambient_occlusion": true,
@@ -3443,8 +3443,8 @@
     "evaluated_export": 1670,
     "raw": 332
    },
-   "zip_bytes": 85238,
-   "zip_sha256": "faf05aba8b1a507585f9714f78d269caac15d758bff541cb65a8f962d1e57f44"
+   "zip_bytes": 82743,
+   "zip_sha256": "a4739447004793ea1aed31dec9ff4406b9b488ef099672d5d1a359d111ca62fa"
   }
  }
 }

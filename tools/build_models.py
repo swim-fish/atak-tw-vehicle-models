@@ -49,7 +49,7 @@ REFINE_SCRIPT = Path(__file__).resolve().parent / "blender_refine.py"
 
 # Bump whenever an archive or a name changes: the plugin re-extracts the archives and
 # clears the cached palette icons when this differs from the installed version.
-CATALOG_VERSION = 7
+CATALOG_VERSION = 8
 
 # "zh_en": "水箱消防車 Fire Pumper"; "en": "TW Fire Pumper"
 NAME_STYLE = "zh_en"
