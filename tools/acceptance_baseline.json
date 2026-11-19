@@ -1,6 +1,6 @@
 {
  "atak": "5.7.0.15 (b75ee790)",
- "catalog": 11,
+ "catalog": 12,
  "models": {
   "tw-ambulance": {
    "icon_sha256": "6903a5aed9ca871cfddcb507ed21345b4f86c34088e7ea1a2f18903257178069",
@@ -53,9 +53,9 @@
    "sha256": "51c5ec883772c5b4d840f5b4fe04b62f3675e79a0029cbe46afce36e5cf5dc2b"
   },
   "tw-fire-aerial-platform": {
-   "icon_sha256": "dc45a95c4ae6b2e3397708b8b551cd6cc8d5a42e4c1165956b6474c00b375c57",
+   "icon_sha256": "c7c20e8f7680a542b198a9bdcf95843315a0194353592a4ced275963bec375a5",
    "name": "臺灣消防 TW Fire/屈折雲梯消防車 Fire Aerial Platform",
-   "sha256": "dc45a95c4ae6b2e3397708b8b551cd6cc8d5a42e4c1165956b6474c00b375c57"
+   "sha256": "c7c20e8f7680a542b198a9bdcf95843315a0194353592a4ced275963bec375a5"
   },
   "tw-fire-ambulance": {
    "icon_sha256": "5f9bae68e71a13c258414644d0527cc30249be774b00fef80066253ced5f29cb",
@@ -63,49 +63,54 @@
    "sha256": "5f9bae68e71a13c258414644d0527cc30249be774b00fef80066253ced5f29cb"
   },
   "tw-fire-command": {
-   "icon_sha256": "a4289ed68df7a735470a54499c5b3069476ba0976e44d93960c6170a59244ff8",
+   "icon_sha256": "80379468c631bee1f914e6d9698064f3d60fb355e53b3f14cb4e4966e5686281",
    "name": "臺灣消防 TW Fire/消防指揮車 Fire Command",
-   "sha256": "a4289ed68df7a735470a54499c5b3069476ba0976e44d93960c6170a59244ff8"
+   "sha256": "80379468c631bee1f914e6d9698064f3d60fb355e53b3f14cb4e4966e5686281"
   },
   "tw-fire-foam": {
-   "icon_sha256": "b9328a81e82538c2ea445bacc50b3ec8f5964fe65d34e20b523c4c0d82b39042",
+   "icon_sha256": "85143fca86ea6477dfaf1a2d314e84b21ace17fe54cad37677498329be936c0a",
    "name": "臺灣消防 TW Fire/化學消防車 Fire Foam Tender",
-   "sha256": "b9328a81e82538c2ea445bacc50b3ec8f5964fe65d34e20b523c4c0d82b39042"
+   "sha256": "85143fca86ea6477dfaf1a2d314e84b21ace17fe54cad37677498329be936c0a"
   },
   "tw-fire-hazmat": {
-   "icon_sha256": "0a619325b822a5b2526f332d3fff81ecde92d3f9b54a485ca3c3d9ccb30a0795",
+   "icon_sha256": "b6fb7ddc40116614b0d46fc203c7bf0c105f3f4f56589aba178e9e3491d8aa75",
    "name": "臺灣消防 TW Fire/化災處理車 Fire Hazmat Unit",
-   "sha256": "0a619325b822a5b2526f332d3fff81ecde92d3f9b54a485ca3c3d9ccb30a0795"
+   "sha256": "b6fb7ddc40116614b0d46fc203c7bf0c105f3f4f56589aba178e9e3491d8aa75"
   },
   "tw-fire-ladder": {
-   "icon_sha256": "8b750be087a7b90a14f3879ed095d90f53c624ff0ec84c5f1076206a290cddb5",
+   "icon_sha256": "588dd660880f17ecda8779de2983b8b6f9e2f12ac1609273c1c64e0dd0969aa3",
    "name": "臺灣消防 TW Fire/雲梯消防車 Fire Ladder",
-   "sha256": "8b750be087a7b90a14f3879ed095d90f53c624ff0ec84c5f1076206a290cddb5"
+   "sha256": "588dd660880f17ecda8779de2983b8b6f9e2f12ac1609273c1c64e0dd0969aa3"
   },
   "tw-fire-lighting": {
-   "icon_sha256": "084aa776a29e7087bcc9cc7cc5156e7ebde251de2546f7bb15bbf4ea65ec5e09",
+   "icon_sha256": "6237c582a88aba559352de546f44913d1f98b6aad5c8132792d1fb4c36633495",
    "name": "臺灣消防 TW Fire/照明車 Fire Lighting Unit",
-   "sha256": "084aa776a29e7087bcc9cc7cc5156e7ebde251de2546f7bb15bbf4ea65ec5e09"
+   "sha256": "6237c582a88aba559352de546f44913d1f98b6aad5c8132792d1fb4c36633495"
   },
   "tw-fire-mini-pumper": {
-   "icon_sha256": "b80976bdfbcaecd2c523f8e34fba1b60acded9da345f20464a1634edb14d7a72",
+   "icon_sha256": "c82c6c32bf48ddb834c4bd931ead7cacced08b67bfcf8875c650bb28e4d7cb88",
    "name": "臺灣消防 TW Fire/小型水箱消防車 Fire Mini Pumper",
-   "sha256": "b80976bdfbcaecd2c523f8e34fba1b60acded9da345f20464a1634edb14d7a72"
+   "sha256": "c82c6c32bf48ddb834c4bd931ead7cacced08b67bfcf8875c650bb28e4d7cb88"
   },
   "tw-fire-pumper": {
-   "icon_sha256": "c6d534223c558393643202e85901a1d950a9365e5efe24d61e640140fde254ad",
+   "icon_sha256": "2a1d38aa93a2d6c68ccf6d6c139db1334276ccdde44c00f619df49bae6e8f5ce",
    "name": "臺灣消防 TW Fire/水箱消防車 Fire Pumper",
-   "sha256": "c6d534223c558393643202e85901a1d950a9365e5efe24d61e640140fde254ad"
+   "sha256": "2a1d38aa93a2d6c68ccf6d6c139db1334276ccdde44c00f619df49bae6e8f5ce"
   },
   "tw-fire-rescue": {
-   "icon_sha256": "acf5fae7b8a2de9fa1b15cc9eab7213a810f2504e06e95803a46ba7814ca6684",
+   "icon_sha256": "cec7eadb38fac240e80c53460bc7eecdc59171f274b1033f950e9e244a4ab857",
    "name": "臺灣消防 TW Fire/救助器材車 Fire Rescue",
-   "sha256": "acf5fae7b8a2de9fa1b15cc9eab7213a810f2504e06e95803a46ba7814ca6684"
+   "sha256": "cec7eadb38fac240e80c53460bc7eecdc59171f274b1033f950e9e244a4ab857"
+  },
+  "tw-fire-support": {
+   "icon_sha256": "7c6d42eb9c074c04def84e2da897c503ad43c847f2f23ac57d6ff04fcb6cc7d7",
+   "name": "臺灣消防 TW Fire/後勤照護車 Fire Support Unit",
+   "sha256": "7c6d42eb9c074c04def84e2da897c503ad43c847f2f23ac57d6ff04fcb6cc7d7"
   },
   "tw-fire-tanker": {
-   "icon_sha256": "ae9de7b67204f1476424e7b6cb8c74cab5da497b77ccfdb106a621a0a8075385",
+   "icon_sha256": "1b647ec8e604c8918cd39ee18799e65eb2edc4593c03c30769ae8ce24a42e536",
    "name": "臺灣消防 TW Fire/水庫消防車 Fire Tanker",
-   "sha256": "ae9de7b67204f1476424e7b6cb8c74cab5da497b77ccfdb106a621a0a8075385"
+   "sha256": "1b647ec8e604c8918cd39ee18799e65eb2edc4593c03c30769ae8ce24a42e536"
   },
   "tw-forklift": {
    "icon_sha256": "3ff1b0a2c5a7238ee27cb724dd5cb5ad24cdd0ceffbda00586dcbca0f8ddc5e2",

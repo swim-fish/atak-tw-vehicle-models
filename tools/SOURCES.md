@@ -4,7 +4,9 @@ This file records what each generated model in `tools/vehicles.py` is based on. 
 models are procedural low-poly geometry with textures painted by code (flat shapes
 only). No photos, logos, emblems, agency names or text are used, with one exception
 since catalog v9: the roof numbers "110" / "119" on police and fire models (see
-"Roof numbers" below).
+"Roof numbers" below). Since catalog v12 four fire models are proportioned after
+user-supplied reference photos (see "Taichung handover photos"); the photos are not
+used as textures.
 
 Research date: 2026-11-15 (web search; Taichung City is the reference city).
 
@@ -39,15 +41,15 @@ General notes
 
 | Model | Body W x L x H (m) | Based on | Still a guess |
 |---|---|---|---|
-| tw-fire-pumper | 2.44 x 7.6 x 3.0 | Pumper class 7.0-7.8 m [G]; about 3 t of water (https://news.pts.org.tw/article/498002) [C]; red body [C]; white lower reflective band, 3 roller shutters per side, roof ladder + suction hoses + tread deck, rear chevrons [G, typical Taiwan practice] | Exact Taichung chassis and length; stripe height; roof layout |
-| tw-fire-tanker | 2.48 x 10.0 x 3.3 | Tanker = tank over 10,000 L (regulation) [C]; 3-axle heavy chassis, 9.5-10.5 m [G]; Taichung accepted 6 tankers in Oct 2025 [C] | Tank shape (modelled as a chamfered box), roof monitor, hatch positions |
-| tw-fire-mini-pumper | 1.98 x 5.8 x 2.6 | Narrow-lane mini pumpers donated to Taichung, 2025 (https://www.taichung.gov.tw/8868/8872/9962/3202826) [C]; light-truck chassis 5.5-6.2 m [G] | Chassis, roof layout |
-| tw-fire-ladder | 2.48 x 10.5 x 3.3 | Taichung fleet has 32 m and 50 m ladders (https://news.pts.org.tw/article/697819) [C]; 32 m class ~10 m long, ladder stowed forward over the cab, turntable toward the rear, H-pattern outriggers [G] | Exact manufacturer layout; ladder colour (aluminium) |
-| tw-fire-aerial-platform | 2.52 x 11.8 x 3.85 | Regulation includes 屈折升降臺 [C]; Bronto F-RLX class (~11.5-12 m, 3.8-4.0 m high), booms folded forward with basket at the cab end [G] | Boom colour (white), basket size |
-| tw-fire-foam | 2.48 x 8.6 x 3.35 | 6 chemical trucks delivered to Taichung Oct 2025 (https://n.yam.com/Article/20251028574674) [C]; pump + water tank + foam tank + foam generator required [C]; roof monitor [G] | Yellow foam-tank hatch ring and thin yellow stripe are invented cues to distinguish it from the pumper |
-| tw-fire-rescue | 2.48 x 8.5 x 3.45 | Generator, floodlights and rescue tools required [C]; box body with full-height shutters, roof deck, light mast, small crane [G] | Everything on the roof |
+| tw-fire-pumper | 2.44 x 7.6 x 3.0 | Pumper class 7.0-7.8 m [G]; about 3 t of water (https://news.pts.org.tw/article/498002) [C]; red body [C]; Taichung hatched band and rear diagonals since v12 (see "Fire livery since catalog v12") [G]; 3 roller shutters per side, roof ladder + suction hoses + tread deck, rear chevrons [G, typical Taiwan practice] | Exact Taichung chassis and length; band height; roof layout |
+| tw-fire-tanker | 2.55 x 9.525 x 3.38 (catalog v12; was 2.48 x 10.0 x 3.3) | Tanker = tank over 10,000 L (regulation) [C]; Taichung accepted 6 tankers in Oct 2025 [C]; rebuilt in v12 from the handover photos (see "Taichung handover photos" below) [C for the points listed there] | Roof layout seen from above (walkway, manholes), interior tank, exact shutter widths, rear face |
+| tw-fire-mini-pumper | 1.98 x 5.8 x 2.6 | Narrow-lane mini pumpers donated to Taichung, 2025 (https://www.taichung.gov.tw/8868/8872/9962/3202826) [C]; light-truck chassis 5.5-6.2 m [G]; Taichung hatched livery since v12 [G] | Chassis, roof layout, band height |
+| tw-fire-ladder | 2.5 x 12.5 x 4.0 (catalog v12; was 2.48 x 10.5 x 3.3, a 32 m ladder) | Taichung fleet has 32 m and 50 m ladders (https://news.pts.org.tw/article/697819) [C]; rebuilt in v12 as the 70 m telescopic aerial from the handover photos (see "Taichung handover photos" below) [C for the points listed there] | Boom section lengths and the cage size and position; outrigger positions; deck equipment; the model name stays 雲梯消防車 although Taichung also runs 32 m / 50 m ladders |
+| tw-fire-aerial-platform | 2.52 x 11.8 x 3.85 | Regulation includes 屈折升降臺 [C]; Bronto F-RLX class (~11.5-12 m, 3.8-4.0 m high), booms folded forward with basket at the cab end [G]; Taichung hatched livery since v12, band lowered to fit the low deck body [G] | Boom colour (white), basket size |
+| tw-fire-foam | 2.49 x 8.54 x 3.41 (catalog v12; was 2.48 x 8.6 x 3.35) | 6 chemical trucks delivered to Taichung Oct 2025 (https://n.yam.com/Article/20251028574674) [C]; pump + water tank + foam tank + foam generator required [C]; rebuilt in v12 from the handover photos (see "Taichung handover photos" below) [C for the points listed there] | Yellow foam-tank hatch ring is an invented roof cue; hatch positions and the roof ladder side [G] |
+| tw-fire-rescue | 2.48 x 8.5 x 3.45 | Generator, floodlights and rescue tools required [C]; box body with full-height shutters, roof deck, light mast, small crane [G]; Taichung hatched livery since v12 [G] | Everything on the roof |
 | tw-fire-ambulance | 1.90 x 5.3 x 2.3 | Taichung used VW T5 ambulances (2014) [C]; Battenburg red / fluorescent-yellow checks since April 2023 (Taichung RDEC 721th slides https://www.rdec.taichung.gov.tw/media/1428458/ ; https://cars.tvbs.com.tw/car-news/34187) [C]; red roof light bar [C, red legally required] | Medium-van proportions (T6.1 class), high roof, AC unit position; no cross / star-of-life emblem drawn on purpose |
-| tw-fire-command | 1.86 x 5.3 x 1.95 | Command vehicles must be red with fixed flashing lights [C]; double-cab pickup (Hilux class) [G] | Model choice (could be an SUV); open bed contents |
+| tw-fire-command | 1.86 x 5.3 x 1.95 | Command vehicles must be red with fixed flashing lights [C]; double-cab pickup (Hilux class) [G]; Taichung hatched band along the doors and bed since v12, no rear diagonal (bed side too low) [G] | Model choice (could be an SUV); open bed contents; whether command cars carry the band |
 | tw-rescue-boat | 1.94 x 4.3 (+ outboard) | Taichung trains with inflatable boats and outboards [C]; 4.2-4.7 m class, orange tubes, grey floor [G] | Reflective patch positions; Y = 0 is the waterline (hull drafts 0.15 m, outboard leg 0.35 m) |
 
 ## Police (臺灣警察)
@@ -125,8 +127,9 @@ generator is described at https://www.kingautos.net/308594 [C].
 
 | Model | Body W x L x H (m) | Based on | Still a guess |
 |---|---|---|---|
-| tw-fire-hazmat | 2.48 x 8.8 x 3.75 | Red body and fixed flashing lights required for all fire vehicles [C]; Taichung hazmat training on chemical tank incidents (https://rdnet.taichung.gov.tw/media/519503/001.pdf) [C, no vehicle described]; box body with full-height shutters on a medium crew-cab chassis [G] | No Taichung hazmat truck found. Roof layout (yellow/black hazard band behind the cab, yellow decon tent pack, spare air cylinders, roll-out awnings on both edges, detector mast) is invented to separate it from `tw-fire-rescue` from above |
-| tw-fire-lighting | 2.44 x 7.8 x 3.28 | Regulation: generator + floodlights on a roof extending mast [C]; telescopic light tower example [C] | Lamp array of 2 x 4 floodlights resting over the cab, mast stowed forward, generator grille at the rear: typical practice, layout not confirmed |
+| tw-fire-hazmat | 2.48 x 8.8 x 3.75 | Red body and fixed flashing lights required for all fire vehicles [C]; Taichung hazmat training on chemical tank incidents (https://rdnet.taichung.gov.tw/media/519503/001.pdf) [C, no vehicle described]; box body with full-height shutters on a medium crew-cab chassis [G]; Taichung hatched livery since v12 (replaces the white / yellow waist stripes) [G] | No Taichung hazmat truck found. Roof layout (yellow/black hazard band behind the cab, yellow decon tent pack, spare air cylinders, roll-out awnings on both edges, detector mast) is invented to separate it from `tw-fire-rescue` from above |
+| tw-fire-support | 2.35 x 7.64 x 2.98 (catalog v12) | 後勤照護車, logistics / crew rehab unit, from the handover photos (see "Taichung handover photos" below) [C for the points listed there] | Wheelbase and the rear view; the awning is modelled retracted (photo shows it deployed) |
+| tw-fire-lighting | 2.44 x 7.8 x 3.28 | Regulation: generator + floodlights on a roof extending mast [C]; telescopic light tower example [C] | Lamp array of 2 x 4 floodlights resting over the cab, mast stowed forward, generator grille at the rear: typical practice, layout not confirmed; Taichung hatched livery since v12, rear diagonals over the generator louvres [G] |
 
 ### Police (臺灣警察), additions
 
@@ -208,7 +211,9 @@ project's own block glyphs built from rectangles and one slanted flag in
 drawing only (no geometry). **They are not claimed to match any agency's actual roof
 markings [G]**; no source for roof numbers on Taiwanese police or fire vehicles was
 found. Placement is chosen per model for the largest free top surface: cab or car roof
-in most cases; the rear deck on the ladder and aerial platform (booms cover the cab), a
+in most cases; the rear deck on the aerial platform (booms cover the cab), red digits on
+the white boom of the ladder (since v12 the boom covers almost the whole deck), the box
+roof of the support unit, a
 dark panel over the generator grille on the lighting unit, the bonnet of the fire
 command pickup, a white panel on the fire-ambulance roof, the boat floor, the scooter
 top-box lid, the motorcycle seat, and a blue panel across the police-bus centre stripe.
@@ -261,8 +266,71 @@ search summary) [C].
 | tw-forklift | 1.2 x 3.7 x 2.15 | 2.5-3 t counterbalance forklift (about 2.6 m to the fork face, 1.07 m forks, 1.15-1.2 m wide, guard height about 2.1 m) [G, typical class figures] | Yellow body, black mast and guard; forks grey for contrast on the dark panel [G] |
 | tw-fuel-tanker | 2.49 x 13.6 x 3.3 | Built as the **semi-trailer type**: 6x4 tractor and a three-axle tank semi-trailer with an elliptical-section tank (rigid 3-axle tankers are also common for city deliveries; not established which dominates) [G] | White tank with green band, green tractor, top walkway and four manholes; orange plate and red diamond placards drawn blank [G] |
 
+## Taichung handover photos (catalog v12)
+
+Basis: user-supplied photos of Taichung City Fire Bureau vehicles shown at a 2025
+handover event (signboard dimensions). Each vehicle stood next to a signboard giving its
+length, height and width; those figures are used as overall dimensions and take
+precedence over the earlier estimates. The photos are not copied into the repository and
+nothing is traced from them; the models are still procedural approximations. Widths are
+body widths (the build reports about 0.2 m more where mirrors stick out). Heights are to
+the top of the roof gear (monitor, boom cage, roof lamps).
+
+Seen in the photos and used **[C]**:
+
+- **Livery shared by the new deliveries:** red body and cab; a band of yellow-green
+  reflective diagonal hatching on red along the lower-middle body that continues onto the
+  cab door; a long recessed panel with the white name 臺中市政府消防局 along the upper body
+  (drawn as a dark-red panel with eight plain white block marks, no font); no white
+  waist stripe (removed from the three rebuilt models).
+- **tw-fire-tanker** (水庫消防車, 952.5 x 255 x 338 cm): MAN TGS-type high tilt cab with a
+  black grille and bumper block, three axles (front + rear tandem), box body with a front
+  and a rear roller-shutter column, two yellow-green diagonals on the rear upper corner,
+  red roof monitor on a frame of floodlights, light bar on the cab.
+- **tw-fire-foam** (化學消防車, 854 x 249 x 341 cm): Isuzu FVR-type single cab with a
+  grey bar grille, two axles, four full-height red roller shutters per side, hatched band
+  across the shutters and the cab door, double diagonal on the rear upper corner, roof
+  ladder and rails, red roof monitor at the front of the body.
+- **tw-fire-ladder** (70公尺雲梯消防車, 1250 x 250 x 400 cm): Scania day cab (two seats),
+  four axles (two steered front axles, rear tandem), white telescopic boom lying forward
+  over the cab with the platform cage at the tip, red turntable over the rear axles, red
+  outrigger beams with red / white diagonal warning stripes, white lower cab, white
+  wheel-arch trims and a white panel between the front axles, thin yellow line along the
+  body top edge.
+- **tw-fire-support** (後勤照護車, 764 x 235 x 298 cm): Isuzu Elf-type cab narrower and
+  lower than the box, red box body with two broad yellow-green diagonals at the rear,
+  hatched band along the lower box and the cab door, gold emblem on the front of the box
+  side (drawn as a plain gold disc), serving hatch and side door, awning case on the top
+  edge, small floodlights on the box roof, light bar on the cab.
+
+Still guesses **[G]**: everything seen only from above (roof walkways, hatches, ladder
+side, roof seams), rear faces (chevrons and tail lights follow the older models), the
+lettering (block marks only), exact shutter, locker and door positions, axle positions
+read off oblique photos, the cage size and boom section steps of the aerial, the
+position of the 119 roof number (on the white boom of the aerial, on the box roof of the
+support unit), and which side carries the awning (both side drawings are shared, so the
+livery is mirrored on the right side).
+
+### Fire livery since catalog v12
+
+The hatched band and rear double diagonal seen on the photographed vehicles (same
+user-supplied photos as above) are applied to every fire appliance in the `fire`
+category for a consistent look: `tw-fire-pumper`, `tw-fire-mini-pumper`,
+`tw-fire-aerial-platform`, `tw-fire-rescue`, `tw-fire-command`, `tw-fire-hazmat` and
+`tw-fire-lighting` replace their white (and, on the hazmat unit, yellow) waist stripes
+with the yellow-green (`#e2ef12`) hatched band on red at the equivalent lower-middle
+height, carried onto the cab door, and two diagonals at the rear upper corner of the
+body (over the rearmost shutter bay or, on the lighting unit, the generator louvres).
+This is a generalisation **[G]**: none of these vehicle types appears in the photos. The
+command pickup has a proportionately thinner band along the doors and bed and no rear
+diagonal (the bed side is too low); the aerial platform's band sits lower on its low
+deck body. `tw-fire-ambulance` (Battenburg checks) and `tw-rescue-boat` keep their own
+liveries: ambulances and boats use different markings.
+
 ## What is not modelled
 
 - Logos, emblems (fire bureau, police, Taipower, Taiwan Water, red cross), agency names,
   telephone numbers other than the roof numbers 110 / 119, and any other lettering.
+  Since catalog v12 the four Taichung models carry plain stand-ins: white block marks in
+  the lettering panels and a gold disc for the emblem on `tw-fire-support`.
 - Exact manufacturer body shapes; every chassis is generic.

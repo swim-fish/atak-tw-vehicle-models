@@ -1,5 +1,5 @@
 {
-  "version": 11,
+  "version": 12,
   "categories": [
     {
       "name": "臺灣消防 TW Fire",
@@ -14,7 +14,7 @@
             7.6,
             2.96
           ],
-          "sha256": "c6d534223c558393643202e85901a1d950a9365e5efe24d61e640140fde254ad",
+          "sha256": "2a1d38aa93a2d6c68ccf6d6c139db1334276ccdde44c00f619df49bae6e8f5ce",
           "aliases": [
             {
               "category": "臺灣消防 TW Fire",
@@ -31,11 +31,11 @@
           "file": "tw-fire-tanker.zip",
           "priority": "high",
           "size_m": [
-            2.7,
-            10.0,
-            3.31
+            2.77,
+            9.53,
+            3.38
           ],
-          "sha256": "ae9de7b67204f1476424e7b6cb8c74cab5da497b77ccfdb106a621a0a8075385"
+          "sha256": "1b647ec8e604c8918cd39ee18799e65eb2edc4593c03c30769ae8ce24a42e536"
         },
         {
           "name": "小型水箱消防車 Fire Mini Pumper",
@@ -46,18 +46,18 @@
             5.8,
             2.63
           ],
-          "sha256": "b80976bdfbcaecd2c523f8e34fba1b60acded9da345f20464a1634edb14d7a72"
+          "sha256": "c82c6c32bf48ddb834c4bd931ead7cacced08b67bfcf8875c650bb28e4d7cb88"
         },
         {
           "name": "雲梯消防車 Fire Ladder",
           "file": "tw-fire-ladder.zip",
           "priority": "high",
           "size_m": [
-            2.7,
-            10.5,
-            3.32
+            2.72,
+            12.5,
+            4.0
           ],
-          "sha256": "8b750be087a7b90a14f3879ed095d90f53c624ff0ec84c5f1076206a290cddb5"
+          "sha256": "588dd660880f17ecda8779de2983b8b6f9e2f12ac1609273c1c64e0dd0969aa3"
         },
         {
           "name": "屈折雲梯消防車 Fire Aerial Platform",
@@ -68,18 +68,18 @@
             11.8,
             3.85
           ],
-          "sha256": "dc45a95c4ae6b2e3397708b8b551cd6cc8d5a42e4c1165956b6474c00b375c57"
+          "sha256": "c7c20e8f7680a542b198a9bdcf95843315a0194353592a4ced275963bec375a5"
         },
         {
           "name": "化學消防車 Fire Foam Tender",
           "file": "tw-fire-foam.zip",
           "priority": "medium",
           "size_m": [
-            2.7,
-            8.6,
-            3.36
+            2.71,
+            8.54,
+            3.41
           ],
-          "sha256": "b9328a81e82538c2ea445bacc50b3ec8f5964fe65d34e20b523c4c0d82b39042"
+          "sha256": "85143fca86ea6477dfaf1a2d314e84b21ace17fe54cad37677498329be936c0a"
         },
         {
           "name": "救助器材車 Fire Rescue",
@@ -90,7 +90,7 @@
             8.5,
             3.56
           ],
-          "sha256": "acf5fae7b8a2de9fa1b15cc9eab7213a810f2504e06e95803a46ba7814ca6684"
+          "sha256": "cec7eadb38fac240e80c53460bc7eecdc59171f274b1033f950e9e244a4ab857"
         },
         {
           "name": "消防救護車 Fire Ambulance",
@@ -112,7 +112,7 @@
             5.33,
             2.27
           ],
-          "sha256": "a4289ed68df7a735470a54499c5b3069476ba0976e44d93960c6170a59244ff8"
+          "sha256": "80379468c631bee1f914e6d9698064f3d60fb355e53b3f14cb4e4966e5686281"
         },
         {
           "name": "救生艇 Rescue Boat",
@@ -134,7 +134,7 @@
             8.8,
             3.75
           ],
-          "sha256": "0a619325b822a5b2526f332d3fff81ecde92d3f9b54a485ca3c3d9ccb30a0795"
+          "sha256": "b6fb7ddc40116614b0d46fc203c7bf0c105f3f4f56589aba178e9e3491d8aa75"
         },
         {
           "name": "照明車 Fire Lighting Unit",
@@ -145,7 +145,18 @@
             7.8,
             3.28
           ],
-          "sha256": "084aa776a29e7087bcc9cc7cc5156e7ebde251de2546f7bb15bbf4ea65ec5e09"
+          "sha256": "6237c582a88aba559352de546f44913d1f98b6aad5c8132792d1fb4c36633495"
+        },
+        {
+          "name": "後勤照護車 Fire Support Unit",
+          "file": "tw-fire-support.zip",
+          "priority": "second",
+          "size_m": [
+            2.35,
+            7.64,
+            2.97
+          ],
+          "sha256": "7c6d42eb9c074c04def84e2da897c503ad43c847f2f23ac57d6ff04fcb6cc7d7"
         }
       ]
     },

@@ -73,7 +73,7 @@ python tools/refine_compare.py             # docs/preview/refine_before_after*.p
 3. `tools/build_models.py` writes the `.DAE` from Blender's evaluated mesh (corner
    normals, baked UVs) with the project's own writer, packs the ZIP, checks it and
    writes `catalog.json` and `blender/validation.json`. The last line must read
-   `55 models, 0 failing`.
+   `56 models, 0 failing`.
 
 The Blender stage is skipped for a model whose inputs (generated mesh and atlas, the
 refinement script, the Blender version) are the same as in the previous build on this

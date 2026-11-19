@@ -1,5 +1,5 @@
 {
- "catalog_version": 11,
+ "catalog_version": 12,
  "models": {
   "tw-ambulance": {
    "ambient_occlusion": true,
@@ -792,7 +792,7 @@
     "parts": 12
    },
    "blend": "blender/fire/tw-fire-aerial-platform.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -862,8 +862,8 @@
     "evaluated_export": 2668,
     "raw": 526
    },
-   "zip_bytes": 117697,
-   "zip_sha256": "dc45a95c4ae6b2e3397708b8b551cd6cc8d5a42e4c1165956b6474c00b375c57"
+   "zip_bytes": 123497,
+   "zip_sha256": "c7c20e8f7680a542b198a9bdcf95843315a0194353592a4ced275963bec375a5"
   },
   "tw-fire-ambulance": {
    "ambient_occlusion": true,
@@ -948,7 +948,7 @@
     "parts": 3
    },
    "blend": "blender/fire/tw-fire-command.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1018,8 +1018,8 @@
     "evaluated_export": 1067,
     "raw": 311
    },
-   "zip_bytes": 72157,
-   "zip_sha256": "a4289ed68df7a735470a54499c5b3069476ba0976e44d93960c6170a59244ff8"
+   "zip_bytes": 74534,
+   "zip_sha256": "80379468c631bee1f914e6d9698064f3d60fb355e53b3f14cb4e4966e5686281"
   },
   "tw-fire-foam": {
    "ambient_occlusion": true,
@@ -1028,7 +1028,7 @@
     "parts": 7
    },
    "blend": "blender/fire/tw-fire-foam.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1036,14 +1036,14 @@
    "notes": [],
    "objects": {
     "Body": {
-     "base_triangles": 156,
+     "base_triangles": 168,
      "modifiers": [
       "BEVEL",
       "WEIGHTED_NORMAL"
      ]
     },
     "Cylinders": {
-     "base_triangles": 194,
+     "base_triangles": 90,
      "modifiers": []
     },
     "Wheels": {
@@ -1053,53 +1053,53 @@
    },
    "raw_bounds": [
     [
-     -1.35,
+     -1.355,
      0.0,
-     -4.3
+     -4.27
     ],
     [
-     1.35,
-     3.36,
-     4.3
+     1.355,
+     3.41,
+     4.27
     ]
    ],
    "raw_size_m": [
-    2.7,
-    8.6,
-    3.36
+    2.71,
+    8.54,
+    3.41
    ],
-   "rebuilt_parts": 8,
+   "rebuilt_parts": 6,
    "refined_bounds": [
     [
-     -1.35,
+     -1.355,
      0.0,
-     -4.3
+     -4.27
     ],
     [
-     1.35,
-     3.36,
-     4.3
+     1.355,
+     3.41,
+     4.27
     ]
    ],
    "refined_size_m": [
-    2.7,
-    8.6,
-    3.36
+    2.71,
+    8.54,
+    3.41
    ],
    "silhouette_pieces": {
     "raw": 1,
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 42.5,
+   "texel_density_px_m": 43.7,
    "texture_px": 512,
    "triangles": {
-    "blender_base": 1678,
-    "evaluated_export": 1864,
-    "raw": 420
+    "blender_base": 1586,
+    "evaluated_export": 1772,
+    "raw": 392
    },
-   "zip_bytes": 101136,
-   "zip_sha256": "b9328a81e82538c2ea445bacc50b3ec8f5964fe65d34e20b523c4c0d82b39042"
+   "zip_bytes": 106411,
+   "zip_sha256": "85143fca86ea6477dfaf1a2d314e84b21ace17fe54cad37677498329be936c0a"
   },
   "tw-fire-hazmat": {
    "ambient_occlusion": true,
@@ -1108,7 +1108,7 @@
     "parts": 7
    },
    "blend": "blender/fire/tw-fire-hazmat.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1178,17 +1178,17 @@
     "evaluated_export": 2060,
     "raw": 540
    },
-   "zip_bytes": 97767,
-   "zip_sha256": "0a619325b822a5b2526f332d3fff81ecde92d3f9b54a485ca3c3d9ccb30a0795"
+   "zip_bytes": 101068,
+   "zip_sha256": "b6fb7ddc40116614b0d46fc203c7bf0c105f3f4f56589aba178e9e3491d8aa75"
   },
   "tw-fire-ladder": {
    "ambient_occlusion": true,
    "bevelled": {
-    "edges": 104,
-    "parts": 12
+    "edges": 136,
+    "parts": 16
    },
    "blend": "blender/fire/tw-fire-ladder.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1196,70 +1196,70 @@
    "notes": [],
    "objects": {
     "Body": {
-     "base_triangles": 228,
+     "base_triangles": 276,
      "modifiers": [
       "BEVEL",
       "WEIGHTED_NORMAL"
      ]
     },
     "Cylinders": {
-     "base_triangles": 46,
+     "base_triangles": 152,
      "modifiers": []
     },
     "Wheels": {
-     "base_triangles": 2088,
+     "base_triangles": 2656,
      "modifiers": []
     }
    },
    "raw_bounds": [
     [
-     -1.35,
+     -1.36,
      0.0,
-     -5.25
+     -6.25
     ],
     [
-     1.35,
-     3.32,
-     5.25
+     1.36,
+     4.0,
+     6.25
     ]
    ],
    "raw_size_m": [
-    2.7,
-    10.5,
-    3.32
+    2.72,
+    12.5,
+    4.0
    ],
-   "rebuilt_parts": 7,
+   "rebuilt_parts": 11,
    "refined_bounds": [
     [
-     -1.35,
+     -1.36,
      0.0,
-     -5.25
+     -6.25
     ],
     [
-     1.35,
-     3.32,
-     5.25
+     1.36,
+     4.0,
+     6.25
     ]
    ],
    "refined_size_m": [
-    2.7,
-    10.5,
-    3.32
+    2.72,
+    12.5,
+    4.0
    ],
    "silhouette_pieces": {
     "raw": 1,
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 32.8,
+   "texel_density_px_m": 26.8,
    "texture_px": 512,
    "triangles": {
-    "blender_base": 2362,
-    "evaluated_export": 2668,
-    "raw": 526
+    "blender_base": 3084,
+    "evaluated_export": 3486,
+    "raw": 718
    },
-   "zip_bytes": 115847,
-   "zip_sha256": "8b750be087a7b90a14f3879ed095d90f53c624ff0ec84c5f1076206a290cddb5"
+   "zip_bytes": 137137,
+   "zip_sha256": "588dd660880f17ecda8779de2983b8b6f9e2f12ac1609273c1c64e0dd0969aa3"
   },
   "tw-fire-lighting": {
    "ambient_occlusion": true,
@@ -1268,7 +1268,7 @@
     "parts": 11
    },
    "blend": "blender/fire/tw-fire-lighting.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1338,8 +1338,8 @@
     "evaluated_export": 1848,
     "raw": 396
    },
-   "zip_bytes": 93527,
-   "zip_sha256": "084aa776a29e7087bcc9cc7cc5156e7ebde251de2546f7bb15bbf4ea65ec5e09"
+   "zip_bytes": 96918,
+   "zip_sha256": "6237c582a88aba559352de546f44913d1f98b6aad5c8132792d1fb4c36633495"
   },
   "tw-fire-mini-pumper": {
    "ambient_occlusion": true,
@@ -1348,7 +1348,7 @@
     "parts": 6
    },
    "blend": "blender/fire/tw-fire-mini-pumper.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1418,8 +1418,8 @@
     "evaluated_export": 1254,
     "raw": 372
    },
-   "zip_bytes": 78029,
-   "zip_sha256": "b80976bdfbcaecd2c523f8e34fba1b60acded9da345f20464a1634edb14d7a72"
+   "zip_bytes": 80678,
+   "zip_sha256": "c82c6c32bf48ddb834c4bd931ead7cacced08b67bfcf8875c650bb28e4d7cb88"
   },
   "tw-fire-pumper": {
    "ambient_occlusion": true,
@@ -1428,7 +1428,7 @@
     "parts": 5
    },
    "blend": "blender/fire/tw-fire-pumper.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1498,8 +1498,8 @@
     "evaluated_export": 1738,
     "raw": 384
    },
-   "zip_bytes": 91003,
-   "zip_sha256": "c6d534223c558393643202e85901a1d950a9365e5efe24d61e640140fde254ad"
+   "zip_bytes": 95244,
+   "zip_sha256": "2a1d38aa93a2d6c68ccf6d6c139db1334276ccdde44c00f619df49bae6e8f5ce"
   },
   "tw-fire-rescue": {
    "ambient_occlusion": true,
@@ -1508,7 +1508,7 @@
     "parts": 9
    },
    "blend": "blender/fire/tw-fire-rescue.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1578,17 +1578,97 @@
     "evaluated_export": 1800,
     "raw": 390
    },
-   "zip_bytes": 101276,
-   "zip_sha256": "acf5fae7b8a2de9fa1b15cc9eab7213a810f2504e06e95803a46ba7814ca6684"
+   "zip_bytes": 104830,
+   "zip_sha256": "cec7eadb38fac240e80c53460bc7eecdc59171f274b1033f950e9e244a4ab857"
+  },
+  "tw-fire-support": {
+   "ambient_occlusion": true,
+   "bevelled": {
+    "edges": 80,
+    "parts": 9
+   },
+   "blend": "blender/fire/tw-fire-support.blend",
+   "blender": "5.3.0",
+   "category": "fire",
+   "center_x": 0.0,
+   "checks_failed": [],
+   "ground": 0.0,
+   "notes": [],
+   "objects": {
+    "Body": {
+     "base_triangles": 192,
+     "modifiers": [
+      "BEVEL",
+      "WEIGHTED_NORMAL"
+     ]
+    },
+    "Cylinders": {
+     "base_triangles": 36,
+     "modifiers": []
+    },
+    "Wheels": {
+     "base_triangles": 848,
+     "modifiers": []
+    }
+   },
+   "raw_bounds": [
+    [
+     -1.175,
+     0.0,
+     -3.82
+    ],
+    [
+     1.175,
+     2.97,
+     3.82
+    ]
+   ],
+   "raw_size_m": [
+    2.35,
+    7.64,
+    2.97
+   ],
+   "rebuilt_parts": 5,
+   "refined_bounds": [
+    [
+     -1.175,
+     0.0,
+     -3.82
+    ],
+    [
+     1.175,
+     2.97,
+     3.82
+    ]
+   ],
+   "refined_size_m": [
+    2.35,
+    7.64,
+    2.97
+   ],
+   "silhouette_pieces": {
+    "raw": 1,
+    "refined": 1
+   },
+   "status": "met",
+   "texel_density_px_m": 47.1,
+   "texture_px": 512,
+   "triangles": {
+    "blender_base": 1076,
+    "evaluated_export": 1310,
+    "raw": 396
+   },
+   "zip_bytes": 83215,
+   "zip_sha256": "7c6d42eb9c074c04def84e2da897c503ad43c847f2f23ac57d6ff04fcb6cc7d7"
   },
   "tw-fire-tanker": {
    "ambient_occlusion": true,
    "bevelled": {
-    "edges": 72,
-    "parts": 8
+    "edges": 64,
+    "parts": 7
    },
    "blend": "blender/fire/tw-fire-tanker.blend",
-   "blender": "5.2.3 LTS",
+   "blender": "5.3.0",
    "category": "fire",
    "center_x": 0.0,
    "checks_failed": [],
@@ -1613,53 +1693,53 @@
    },
    "raw_bounds": [
     [
-     -1.35,
+     -1.385,
      0.0,
-     -5.0
+     -4.7625
     ],
     [
-     1.35,
-     3.3006,
-     5.0
+     1.385,
+     3.37,
+     4.7625
     ]
    ],
    "raw_size_m": [
-    2.7,
-    10.0,
-    3.301
+    2.77,
+    9.525,
+    3.37
    ],
    "rebuilt_parts": 8,
    "refined_bounds": [
     [
-     -1.35,
+     -1.385,
      0.0,
-     -5.0
+     -4.7625
     ],
     [
-     1.35,
-     3.3066,
-     5.0
+     1.385,
+     3.3763,
+     4.7625
     ]
    ],
    "refined_size_m": [
-    2.7,
-    10.0,
-    3.307
+    2.77,
+    9.525,
+    3.376
    ],
    "silhouette_pieces": {
     "raw": 1,
     "refined": 1
    },
    "status": "met",
-   "texel_density_px_m": 38.5,
+   "texel_density_px_m": 42.2,
    "texture_px": 512,
    "triangles": {
     "blender_base": 2350,
-    "evaluated_export": 2560,
+    "evaluated_export": 2536,
     "raw": 486
    },
-   "zip_bytes": 100645,
-   "zip_sha256": "ae9de7b67204f1476424e7b6cb8c74cab5da497b77ccfdb106a621a0a8075385"
+   "zip_bytes": 104957,
+   "zip_sha256": "1b647ec8e604c8918cd39ee18799e65eb2edc4593c03c30769ae8ce24a42e536"
   },
   "tw-forklift": {
    "ambient_occlusion": true,

@@ -405,6 +405,70 @@ def _fire_ladder_access(m, s, hw, y0, y1):
     m.top.rect(hw - 0.5, s - 0.08, hw - 0.12, s, ALU)
 
 
+# Taichung 2025-2026 deliveries (catalog v12): yellow-green reflective hatching on red
+# along the body and cab doors, recessed lettering panels, broad rear diagonals.
+FLUO = "#e2ef12"
+
+
+def fluo_band(m: Model, s0, s1, y0, y1, pitch=0.13):
+    """Reflective hatched band (yellow-green diagonals on red) on the side drawing."""
+    diag_stripes(m.side, s0, y0, s1, y1, FLUO, RED, pitch=pitch)
+
+
+def slash_bands(c, s_lo, y_lo, s_hi, y_hi, width, gap, n, color, clip):
+    """n parallel diagonal bands from (s_lo, y_lo) up to (s_hi, y_hi), offset towards
+    +s by width + gap and clipped to clip = (u0, v0, u1, v1)."""
+    for k in range(n):
+        o = k * (width + gap)
+        band = [(s_lo + o, y_lo), (s_lo + o + width, y_lo), (s_hi + o + width, y_hi),
+                (s_hi + o, y_hi)]
+        cp = _clip(band, *clip)
+        if len(cp) >= 3:
+            c.poly(cp, color)
+
+
+def taichung_livery(m: Model, band, rear=None, *, pitch=0.13, width=0.09, gap=0.07):
+    """Taichung fire livery on the side drawing: the hatched band = (s0, s1, y0, y1) along
+    the body and cab door, and optionally a double diagonal rising from the band's top
+    edge at the rear upper corner, rear = (c0, c1, top, s_lo, s_hi): clipped to the bay
+    c0..c1 below top, the first band's lower end at s_lo and upper end at s_hi."""
+    s0, s1, y0, y1 = band
+    fluo_band(m, s0, s1, y0, y1, pitch=pitch)
+    if rear:
+        c0, c1, top, s_lo, s_hi = rear
+        slash_bands(m.side, s_lo, y1, s_hi, top, width, gap, 2, FLUO, (c0, y1, c1, top))
+
+
+def lettering_panel(c, s0, s1, y0, y1, n=8, base=None, ink=WHITE):
+    """Recessed panel with n white block glyphs standing in for the agency name
+    (no font: the blocks only suggest a line of characters)."""
+    base = base or shade(RED, -0.18)
+    c.rect(s0, y0, s1, y1, base, outline=shade(RED, -0.45), width=0.02)
+    g = min((y1 - y0) * 0.62, (s1 - s0) / (n * 1.45))
+    pitch = (s1 - s0) / n
+    vm = (y0 + y1) / 2
+    for k in range(n):
+        u = s0 + pitch * (k + 0.5)
+        a, b, lo, hi = u - g / 2, u + g / 2, vm - g / 2, vm + g / 2
+        t = g * 0.17
+        c.rect(a, hi - t, b, hi, ink)                      # top stroke
+        c.rect(u - t / 2, lo, u + t / 2, hi, ink)          # stem
+        c.rect(a + g * 0.08, vm - t / 2, b - g * 0.08, vm + t / 2, ink)
+        c.rect(a, lo, a + t, vm, ink)
+        c.rect(b - t, lo, b, vm, ink)
+
+
+def _black_lower_front(m: Model, hw, floor, h, color="#1e2023"):
+    """European tilt cab: black grille / bumper block across the lower front."""
+    fr = m.front
+    fr.rect(-hw, floor - 0.3, hw, floor + h, color)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.08), sg * (hw - 0.42)))
+        lamp(fr, a, floor + 0.06, b, floor + 0.24, LAMP)
+        a, b = sorted((sg * (hw - 0.08), sg * (hw - 0.18)))
+        fr.rect(a, floor + 0.27, b, floor + 0.34, AMBER)
+
+
 def fire_pumper(i):
     """Japanese-style medium pumper (e.g. Isuzu FTR class), crew cab, ~7.6 x 2.45 x 3.1."""
     L, hw = 7.6, 1.22
@@ -434,7 +498,7 @@ def fire_pumper(i):
     for a, b in ((2.75, 4.25), (4.4, 4.95), (5.95, 7.4)):
         shutter(sd, a, 1.25, b, 2.6)
     louvres(sd, 4.4, 1.25, 4.95, 2.6, shade(RED, -0.1), pitch=0.08)
-    stripe(m, 0.12, L, 1.0, 1.14, WHITE)
+    taichung_livery(m, (0.2, L - 0.05, 1.52, 1.84), (5.95, 7.4, 2.6, 6.07, 6.95))
     strobes(m, (2.8, 5.0, 7.3), 2.63)
     _fire_rear(m, hw, by0, by1, shutter_top=2.6)
     rear_bumper(m, L, hw, 0.55, 0.8)
@@ -444,48 +508,53 @@ def fire_pumper(i):
 
 
 def fire_tanker(i):
-    """Three-axle water tanker (>10,000 L), ~10.0 x 2.49 x 3.3."""
-    L, hw = 10.0, 1.24
+    """Three-axle (6x4) water tanker on a MAN TGS-class tilt cab, Taichung 2025 batch,
+    9.525 x 2.55 x 3.38 (handover signboard)."""
+    L, hw = 9.525, 1.275
     m = Model(i, L)
-    chassis(m, 0.4, L - 0.3, hw)
-    cab = truck_cab(m, length=2.25, hw=hw, floor=1.0, belt=1.95, roof=3.0, color=RED,
-                    lights=FIRE_BAR)
-    # forward locker module, then the tank
-    box_body(m, 2.5, 3.6, hw, 0.75, 2.8, RED)
-    t0, t1, ty0, ty1 = 3.65, L - 0.15, 0.95, 3.02
-    m.box(t0, t1, -hw, hw, ty0, ty1 - 0.4, P, front=DARK)
-    m.box(t0, t1, -hw, hw, ty1 - 0.4, ty1, P, side_inset=0.32, front=DARK)
-    m.box(L - 0.15, L, -hw + 0.05, hw - 0.05, 0.75, 1.5, P)   # rear pump compartment
-    t = m.top
-    t.rect(-hw, 2.5, hw, L, RED)
-    tread(t, -hw + 0.1, 2.6, hw - 0.1, 3.5)
-    # tank top: shaded shoulders, walkway, hatches, rails
-    t.rect(-hw, t0, -hw + 0.32, t1, shade(RED, -0.1))
-    t.rect(hw - 0.32, t0, hw, t1, shade(RED, -0.1))
-    tread(t, -0.36, t0 + 0.1, 0.36, t1 - 0.1)
-    for s in (5.3, 8.0):
+    chassis(m, 0.45, L - 0.3, hw)
+    floor = 1.25
+    cab = truck_cab(m, length=2.3, hw=hw, floor=floor, belt=2.1, roof=3.12, color=RED,
+                    lights=FIRE_BAR, bumper=BLACK, grille="#1e2023", slope=0.25)
+    _black_lower_front(m, hw, floor, 0.36)
+    # box body over the water tank: front locker column, lettering bay, rear column
+    b0, by0, by1 = 2.5, 0.85, 3.0
+    box_body(m, b0, L, hw, by0, by1, RED)
+    t, sd = m.top, m.side
+    # roof: edge rails, centre walkway, two manholes, monitor on a frame of floodlights
+    t.rect(-hw + 0.05, b0 + 0.05, hw - 0.05, L - 0.05, None, outline=shade(RED, -0.3),
+           width=0.03)
+    tread(t, -0.4, b0 + 0.15, 0.4, L - 0.15)
+    for x in (-hw + 0.1, hw - 0.1):
+        t.line([(x, b0 + 0.15), (x, L - 0.15)], ALU, 0.04)
+    for s in (6.6, 8.4):
         hatch(t, 0, s, 0.3, ALU)
-    for x in (-0.55, 0.55):
-        t.line([(x, t0 + 0.2), (x, t1 - 0.2)], ALU, 0.035)
-    # roof monitor at the front of the tank
-    m.cyl_y(3.95, 0.0, ty1, ty1 + 0.2, 0.16, DARK, seg=8)
-    m.cyl_s(3.35, 4.0, 0.0, ty1 + 0.22, 0.07, CHROME, seg=6)
-    sd = m.side
-    sd.rect(2.5, 0.75, 3.6, 2.8, RED)
-    shutter(sd, 2.6, 1.2, 3.5, 2.65)
-    sd.rect(t0, ty0, t1, ty1, RED)
-    sd.rect(t0, ty1 - 0.4, t1, ty1, shade(RED, -0.08))
-    sd.rect(t0 + 0.2, ty0 + 0.02, t1 - 0.2, ty0 + 0.25, BLACK)  # side hose trough
-    stripe(m, 0.12, L, 1.05, 1.2, WHITE)
-    strobes(m, (2.65, 6.5, 9.7), 2.9)
-    r = m.rear
-    r.rect(-hw, ty0, hw, ty1, RED)
-    r.rect(-hw + 0.06, 0.75, hw - 0.06, 1.5, shade(RED, -0.2))
-    chevrons(r, -hw + 0.02, 0.76, hw - 0.02, 1.35)
-    tail_lights(m, hw, 1.45, h=0.22)
-    _fire_ladder_access(m, L, hw, 1.5, ty1)
-    rear_bumper(m, L, hw, 0.55, 0.78)
-    wheels(m, hw, 0.52, [(1.4, False), (6.6, True), (7.95, True)])
+    ms = 4.9
+    m.box(ms - 0.35, ms + 0.35, -0.35, 0.35, by1, by1 + 0.1, DARK)
+    m.cyl_y(ms, 0.0, by1 + 0.1, by1 + 0.27, 0.15, FIRE_LIGHT, seg=8)
+    m.cyl_s(ms - 0.75, ms, 0.0, by1 + 0.305, 0.075, FIRE_LIGHT, seg=6, cap=DARK)
+    t.rect(-0.35, ms - 0.35, 0.35, ms + 0.35, DARK)
+    t.circle(0, ms, 0.15, FIRE_LIGHT)
+    t.rect(-0.075, ms - 0.75, 0.075, ms, FIRE_LIGHT)
+    for x in (-0.75, 0.75):                              # floodlight posts either side
+        m.box(ms - 0.1, ms + 0.1, x - 0.1, x + 0.1, by1, by1 + 0.32, P, front=DARK,
+              rear=DARK)
+        lamp(t, x - 0.1, ms - 0.1, x + 0.1, ms + 0.1, LAMP)
+    # sides
+    shutter(sd, b0 + 0.12, 1.05, b0 + 1.15, 2.92)                  # front column
+    rs0 = L - 1.25
+    shutter(sd, rs0, 1.05, L - 0.12, 2.92)                         # rear column
+    sd.rect(b0 + 1.3, 1.05, rs0 - 0.15, 2.92, None, outline=shade(RED, -0.4), width=0.02)
+    lettering_panel(sd, b0 + 1.45, rs0 - 0.3, 2.25, 2.78)
+    for a, b in ((b0 + 1.3, 5.8), (5.95, rs0 - 0.15)):            # lower lockers
+        sd.rect(a, 1.05, b, 1.45, None, outline=shade(RED, -0.4), width=0.02)
+    taichung_livery(m, (0.2, L - 0.05, 1.55, 1.92), (rs0, L - 0.12, 2.92, rs0 + 0.05, L - 0.55))
+    sd.rect(b0, 0.85, L, 0.98, shade(RED, -0.3))                   # skirt edge
+    strobes(m, (2.65, 6.2, 9.3), 2.94)
+    _fire_rear(m, hw, by0, by1, shutter_top=2.88)
+    _fire_ladder_access(m, L, hw, by0, by1)
+    rear_bumper(m, L, hw, 0.55, 0.8)
+    wheels(m, hw, 0.54, [(1.45, False), (6.0, True), (7.37, True)])
     cab_number(m, cab, FIRE_NO, WHITE)
     return m
 
@@ -513,7 +582,7 @@ def fire_mini_pumper(i):
     sd = m.side
     for a, b in ((2.1, 3.7), (3.85, 5.65)):
         shutter(sd, a, 0.95, b, 2.32)
-    stripe(m, 0.12, L, 0.72, 0.84, WHITE)
+    taichung_livery(m, (0.17, L - 0.05, 1.12, 1.38), (4.8, 5.65, 2.32, 4.85, 5.35), pitch=0.12)
     strobes(m, (2.1, 5.6), 2.36)
     _fire_rear(m, hw, by0, by1, shutter_top=2.32)
     rear_bumper(m, L, hw, 0.38, 0.58)
@@ -523,55 +592,97 @@ def fire_mini_pumper(i):
 
 
 def fire_ladder(i):
-    """32 m class turntable ladder, ladder stowed forward over the cab, ~10.5 x 2.5 x 3.4."""
-    L, hw = 10.5, 1.24
+    """70 m telescopic aerial (Bronto F70RPX type) on a Scania 8x4 day cab, Taichung 2026
+    delivery: white boom lying forward over the cab, platform cage at the tip, turntable
+    over the rear tandem, 12.5 x 2.5 x 4.0 (handover signboard)."""
+    L, hw = 12.5, 1.25
     m = Model(i, L)
-    chassis(m, 0.4, L - 0.3, hw)
-    truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.88, roof=2.85, color=RED, crew=True,
-              lights=FIRE_BAR)
-    b0, by0, by1 = 2.55, 0.75, 2.0
+    chassis(m, 0.45, L - 0.3, hw)
+    floor, roof = 1.2, 3.1
+    cab = truck_cab(m, length=2.3, hw=hw, floor=floor, belt=2.05, roof=roof, color=RED,
+                    lights=FIRE_BAR, bumper=WHITE, grille="#1e2023")
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    # white lower cab (steps, bumper) and white panel between the two steered axles
+    m.box(0.2, cab["s1"] - 0.05, -hw + 0.03, hw - 0.03, 0.62, floor, P, front=P, rear=WHITE)
+    sd.rect(0.1, 0.62, cab["s1"], floor, WHITE)
+    sd.line([(0.2, floor - 0.05), (cab["s1"], floor - 0.05)], GREY, 0.025)
+    fr.rect(-hw, 0.62, hw, floor + 0.02, WHITE)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.08), sg * (hw - 0.42)))
+        lamp(fr, a, floor - 0.32, b, floor - 0.12, LAMP)
+    fr.rect(-hw * 0.5, floor - 0.28, hw * 0.5, floor - 0.12, "#1e2023")
+    b0, by0, by1 = 2.45, 0.8, 1.75
     box_body(m, b0, L, hw, by0, by1, RED)
-    t, sd = m.top, m.side
-    # body deck, outrigger beams (H pattern), walkways
-    tread(t, -hw + 0.06, b0 + 0.05, hw - 0.06, L - 0.05)
-    for s in (3.0, 9.6):
-        t.rect(-hw, s - 0.18, hw, s + 0.18, shade(RED, -0.15), outline=DARK, width=0.02)
-        m.box(s - 0.17, s + 0.17, -hw - 0.06, hw + 0.06, 0.5, 0.82, P)
-        sd.rect(s - 0.17, 0.5, s + 0.17, 0.82, shade(RED, -0.15))
-        m.front.rect(-hw - 0.06, 0.5, hw + 0.06, 0.82, shade(RED, -0.15))
-    # turntable and ladder base
-    tt = 7.3
-    m.cyl_y(tt, 0.0, by1, 2.3, 1.0, P, seg=12)
-    t.circle(0, tt, 1.0, "#4a4d51")
-    t.circle(0, tt, 0.92, shade(RED, -0.05))
-    m.box(tt - 0.8, tt + 0.6, -0.62, 0.62, 2.3, 2.85, P, rear=RED, front=RED)
-    t.rect(-0.62, tt - 0.8, 0.62, tt + 0.6, RED, outline=DARK, width=0.02)
-    m.box(tt + 0.3, tt + 0.85, 0.65, 1.1, 2.3, 3.0, P)      # operator console
-    t.rect(0.65, tt + 0.3, 1.1, tt + 0.85, "#3a3d40", outline=ALU, width=0.03)
-    # ladder stack (two visible sections) resting over the cab
-    ls0, ls1 = 0.25, tt + 0.5
-    m.box(ls0, ls1, -0.55, 0.55, 2.98, 3.32, P, rear=ALU, front=ALU)
-    ladder_plan(t, -0.55, 0.55, ls0, ls1, ALU, gap="#3c3f43", pitch=0.3, rail=0.1)
-    ladder_plan(t, -0.43, 0.43, ls0 + 0.1, ls1 - 0.6, SILVER, gap="#3c3f43", pitch=0.3,
-                rail=0.07)
-    m.box(ls1 - 0.6, ls1 - 0.3, -0.12, 0.12, 2.85, 2.98, DARK)  # ladder rest on turret
-    m.box(2.0, 2.2, -0.5, 0.5, 2.85, 2.98, DARK)               # rest above cab
-    sd.rect(ls0, 2.98, ls1, 3.32, ALU)
-    for s in frange(ls0 + 0.15, ls1, 0.3):
-        sd.line([(s, 3.0), (s + 0.15, 3.3)], shade(ALU, -0.35), 0.02)
-    sd.rect(tt - 0.8, 2.3, tt + 0.6, 2.85, RED)
-    m.front.rect(-0.55, 2.98, 0.55, 3.32, ALU)
-    m.rear.rect(-0.62, 2.3, 0.62, 2.85, RED)
-    for a, b in ((2.7, 3.8), (3.95, 5.2), (5.35, 6.4), (8.1, 9.35)):
-        shutter(sd, a, 1.0, b, 1.9)
-    stripe(m, 0.12, L, 1.0, 1.12, WHITE)
-    m.side.rect(0.12, 1.0, 2.45, 1.12, WHITE)
+    sd.rect(2.6, 0.72, 3.75, 1.55, WHITE, outline=GREY, width=0.02)
+    stripe(m, b0, L, by1 - 0.07, by1 - 0.02, YELLOW)              # thin yellow top edge
+    for a, b in ((5.05, 6.15), (6.3, 7.0), (7.9, 8.95)):
+        shutter(sd, a, 0.95, b, 1.62)
+    tread(t, -hw + 0.05, b0 + 0.05, hw - 0.05, L - 0.05)
+    t.rect(-hw, b0, -hw + 0.06, L, YELLOW)
+    t.rect(hw - 0.06, b0, hw, L, YELLOW)
+    # outriggers: box beams across the body with red / white warning stripes
+    for s in (7.45, 12.05):
+        m.box(s - 0.27, s + 0.27, -hw - 0.04, hw + 0.04, 0.7, 1.55, P,
+              front=shade(RED, -0.15), rear=shade(RED, -0.15))
+        diag_stripes(sd, s - 0.27, 0.72, s + 0.27, 1.53, WHITE, RED, pitch=0.12)
+        t.rect(-hw - 0.04, s - 0.27, hw + 0.04, s + 0.27, RED, outline=DARK, width=0.02)
+        for x in (-hw + 0.1, hw - 0.4):
+            diag_stripes(t, x, s - 0.25, x + 0.3, s + 0.25, WHITE, RED, pitch=0.1)
+    # turntable and turret over the rear tandem
+    tt = 10.55
+    m.cyl_y(tt, 0.0, by1, 2.1, 1.05, shade(RED, -0.2), seg=12, top=P)
+    t.circle(0, tt, 1.05, "#4a4d51")
+    t.circle(0, tt, 0.97, RED)
+    m.box(tt - 0.95, tt + 0.95, -0.85, 0.85, 2.1, 2.95, P, front=RED, rear=RED)
+    t.rect(-0.85, tt - 0.95, 0.85, tt + 0.95, RED, outline=DARK, width=0.02)
+    sd.rect(tt - 1.05, by1, tt + 1.05, 2.1, shade(RED, -0.2))
+    sd.rect(tt - 0.95, 2.1, tt + 0.95, 2.95, RED)
+    r.rect(-0.85, 2.1, 0.85, 2.95, RED)
+    m.box(tt - 1.6, tt - 1.0, 0.75, 1.15, by1, 2.75, P, front=DARK, rear=DARK)  # console
+    t.rect(0.75, tt - 1.6, 1.15, tt - 1.0, "#3a3d40", outline=ALU, width=0.03)
+    # boom rest (red A-frame) mid-body, walkway railings and spare wheel
+    m.box(6.55, 6.85, -0.6, 0.6, by1, 3.0, P, front=RED, rear=RED)
+    sd.rect(6.55, by1, 6.85, 3.0, RED)
+    t.rect(-0.95, 4.0, -0.68, 6.4, "#9aa0a6", outline=GREY, width=0.02)
+    m.cyl_y(8.4, 0.75, by1, by1 + 0.3, 0.5, BLACK, seg=10)
+    # telescopic boom, nested sections stepping up towards the tip over the cab
+    W2, W3 = mix(WHITE, GREY, 0.12), mix(WHITE, GREY, 0.22)
+    secs = [(5.4, L - 0.02, 0.62, 2.95, 3.68, WHITE),
+            (3.4, 5.4, 0.55, 3.08, 3.78, W2),
+            (1.75, 3.4, 0.48, 3.2, 3.86, WHITE),
+            (0.85, 1.75, 0.42, 3.28, 3.9, W3)]
+    for s0, s1, w, y0, y1, col in secs:
+        m.box(s0, s1, -w, w, y0, y1, P, front=col, rear=col)
+        t.rect(-w, s0, w, s1, col, outline=GREY, width=0.025)
+        sd.rect(s0, y0, s1, y1, col)
+        sd.line([(s0 + 0.05, y1 - 0.08), (s1 - 0.05, y1 - 0.08)], shade(col, -0.18), 0.02)
+        sd.rect(s0, y0, s0 + 0.1, y1, shade(col, -0.2))
+        t.rect(-w, s0, w, s0 + 0.1, shade(col, -0.25))
+    for x in (-0.38, 0.38):                                        # hoses along the top
+        t.line([(x, 1.0), (x, L - 0.3)], "#26282b", 0.07)
+    sd.line([(1.0, 3.62), (L - 0.3, 3.5)], "#26282b", 0.06)
+    m.cyl_s(7.0, 9.5, 0.0, 2.8, 0.13, CHROME, seg=8, cap=GREY)     # lift cylinder
+    # platform cage stowed at the boom tip over the cab
+    m.box(0.08, 0.85, -0.85, 0.85, 3.25, 4.0, P, rear=W3)
+    t.rect(-0.85, 0.08, 0.85, 0.85, "#c9cdd1")
+    t.rect(-0.78, 0.15, 0.78, 0.78, "#6b7075")
+    tread(t, -0.76, 0.17, 0.76, 0.76, base="#8c9196", step=0.1)
+    t.rect(-0.2, 0.55, 0.2, 0.78, RED)                             # control box
+    for c in (fr, sd):
+        a, b = (-0.85, 0.85) if c is fr else (0.08, 0.85)
+        c.rect(a, 3.25, b, 4.0, "#d5d8db")
+        c.rect(a, 3.25, b, 3.45, "#9aa0a6")
+        for u in frange(a + 0.12, b, 0.25):
+            c.line([(u, 3.48), (u, 3.95)], GREY, 0.03)
+        c.line([(a, 3.96), (b, 3.96)], ALU, 0.05)
     _fire_rear(m, hw, by0, by1)
     rear_bumper(m, L, hw, 0.55, 0.78)
-    wheels(m, hw, 0.52, [(1.4, False), (5.9, True), (7.25, True)])
-    # The ladder covers the cab roof: the number goes on a red panel on the free rear
-    # deck behind the turntable (over the painted rear outrigger band).
-    roof_number(m, FIRE_NO, 0.0, 9.45, 1.0, WHITE, panel=RED)
+    for s in (1.6, 4.45):                                          # white arch trims
+        sd.circle(s, 0.54, 0.54 + 0.2, WHITE)
+    wheels(m, hw, 0.54, [(1.6, False), (4.45, False), (9.8, True), (11.15, True)])
+    # Boom and cage cover the cab and deck: red digits on the widest boom section, over
+    # the turret so that no visible surface below repeats them.
+    roof_number(m, FIRE_NO, 0.0, tt, 0.56, RED)
     return m
 
 
@@ -623,7 +734,8 @@ def fire_aerial_platform(i):
     sd.rect(0.15, 2.95, 1.35, 3.15, RED)
     for a, b in ((2.7, 3.9), (4.05, 5.3), (5.45, 6.2), (6.6, 8.0), (8.15, 9.0)):
         shutter(sd, a, 1.0, b, 1.95)
-    stripe(m, 0.12, L, 1.0, 1.12, WHITE)
+    # low deck body: band just above the wheel arches, short rear diagonals over it
+    taichung_livery(m, (0.2, L - 0.05, 1.32, 1.6), (L - 0.95, L - 0.1, 1.95, L - 0.85, L - 0.6))
     _fire_rear(m, hw, by0, by1)
     rear_bumper(m, L, hw, 0.55, 0.78)
     wheels(m, hw, 0.52, [(1.4, False), (6.5, True), (7.85, True)])
@@ -633,39 +745,50 @@ def fire_aerial_platform(i):
 
 
 def fire_foam(i):
-    """Chemical (foam) tender: water + foam tanks, large roof monitor, ~8.6 x 2.49 x 3.35."""
-    L, hw = 8.6, 1.24
+    """Chemical (foam) tender on an Isuzu FVR-class cab, Taichung 2025 batch: red
+    roller-shutter body, roof monitor and ladder, 8.54 x 2.49 x 3.41 (handover signboard)."""
+    L, hw = 8.54, 1.245
     m = Model(i, L)
     chassis(m, 0.4, L - 0.3, hw)
-    cab = truck_cab(m, length=2.35, hw=hw, floor=1.0, belt=1.9, roof=2.9, color=RED,
-                    crew=True, lights=FIRE_BAR)
-    b0, by0, by1 = 2.55, 0.8, 2.9
+    cab = truck_cab(m, length=2.15, hw=hw, floor=1.05, belt=1.95, roof=2.95, color=RED,
+                    lights=FIRE_BAR, grille="#8e9297", bumper=RED)
+    b0, by0, by1 = 2.35, 0.85, 3.05
     box_body(m, b0, L, hw, by0, by1, RED)
     t, sd = m.top, m.side
+    # roof: tread deck, ladder along the left edge, hand rails, hatches, monitor
     tread(t, -hw + 0.08, b0 + 0.08, hw - 0.08, L - 0.08)
-    # foam tank hatch (yellow ring), water hatch, monitor platform
-    hatch(t, -0.55, 6.7, 0.3, ALU, ring=YELLOW)
-    hatch(t, 0.55, 6.7, 0.3, ALU)
-    t.rect(-0.9, b0 + 0.15, 0.9, b0 + 1.45, "#4a4d51", outline=ALU, width=0.04)
-    m.cyl_y(3.3, 0.0, by1, by1 + 0.25, 0.3, P, seg=10)
-    t.circle(0, 3.3, 0.3, DARK)
-    t.circle(0, 3.3, 0.18, CHROME)
-    m.cyl_s(1.9, 3.35, 0.0, by1 + 0.33, 0.09, CHROME, seg=6, cap=DARK)
-    m.box(1.75, 1.95, -0.14, 0.14, by1 + 0.2, by1 + 0.46, DARK)     # nozzle
-    m.cyl_s(b0 + 1.8, L - 0.3, -0.85, by1 + 0.1, 0.1, BLACK, seg=6, cap=GREY)
-    m.cyl_s(b0 + 1.8, L - 0.3, 0.85, by1 + 0.1, 0.1, BLACK, seg=6, cap=GREY)
-    m.front.rect(-hw, 3.01, hw, by1, RED)
-    m.front.rect(-0.3, by1, 0.3, by1 + 0.25, DARK)
-    for a, b in ((2.75, 3.95), (4.1, 4.8), (5.85, 7.0), (7.15, 8.45)):
-        shutter(sd, a, 1.3, b, 2.75)
-    louvres(sd, 4.95, 1.3, 5.7, 2.75, shade(RED, -0.1), pitch=0.08)
-    stripe(m, 0.12, L, 1.05, 1.18, WHITE)
-    stripe(m, b0, L, 1.18, 1.24, YELLOW)
-    strobes(m, (2.8, 5.3, 8.4), 2.79)
-    _fire_rear(m, hw, by0, by1, shutter_top=2.75)
+    for x in (-hw + 0.06, hw - 0.06):
+        t.line([(x, b0 + 0.1), (x, L - 0.1)], ALU, 0.05)
+    m.box(b0 + 1.9, L - 0.2, -hw + 0.12, -0.35, by1, by1 + 0.12, P, rear=ALU, front=ALU)
+    ladder_plan(t, -hw + 0.12, -0.35, b0 + 1.9, L - 0.2, ALU, gap=shade(ALU, -0.45))
+    sd.rect(b0 + 1.9, by1, L - 0.2, by1 + 0.12, ALU)
+    hatch(t, 0.55, 6.2, 0.3, ALU, ring=YELLOW)                     # foam tank
+    hatch(t, 0.55, 7.6, 0.3, ALU)                                  # water tank
+    ms = b0 + 0.95
+    t.rect(-0.75, ms - 0.55, 0.75, ms + 0.55, "#4a4d51", outline=ALU, width=0.04)
+    m.cyl_y(ms, 0.0, by1, by1 + 0.22, 0.28, FIRE_LIGHT, seg=10)
+    t.circle(0, ms, 0.28, FIRE_LIGHT)
+    t.circle(0, ms, 0.16, shade(FIRE_LIGHT, -0.3))
+    m.cyl_s(1.95, ms, 0.0, by1 + 0.275, 0.085, FIRE_LIGHT, seg=6, cap=DARK)
+    m.box(1.8, 1.97, -0.13, 0.13, by1 + 0.15, by1 + 0.36, DARK)     # nozzle
+    t.rect(-0.085, 1.95, 0.085, ms, FIRE_LIGHT)
+    t.rect(-0.13, 1.8, 0.13, 1.97, DARK)
+    # sides: four full-height shutters, hatched band across shutters and cab door,
+    # double diagonal at the rear upper corner
+    w = (L - 0.1 - (b0 + 0.1) - 3 * 0.08) / 4
+    for k in range(4):
+        a = b0 + 0.1 + k * (w + 0.08)
+        shutter(sd, a, 1.15, a + w, 2.95, base=RED)
+    sd.rect(b0, 0.85, L, 1.12, shade(RED, -0.12))
+    sd.line([(b0 + 0.05, 1.05), (L - 0.05, 1.05)], ALU, 0.04)       # step rail
+    s_r = L - 0.1 - w
+    taichung_livery(m, (0.2, L - 0.1, 1.76, 2.04), (s_r, L - 0.1, 2.95, s_r + 0.15, L - 0.5),
+                    gap=0.12)
+    strobes(m, (2.45, 5.4, 8.4), 2.97)
+    _fire_rear(m, hw, by0, by1, shutter_top=2.95)
     rear_bumper(m, L, hw, 0.55, 0.8)
-    wheels(m, hw, 0.52, [(1.35, False), (5.6, True)])
-    cab_number(m, cab, FIRE_NO, WHITE, s_end=1.74)     # monitor nozzle from s = 1.75
+    wheels(m, hw, 0.5, [(1.3, False), (6.0, True)])
+    cab_number(m, cab, FIRE_NO, WHITE, s_end=1.79)     # monitor nozzle from s = 1.8
     return m
 
 
@@ -704,7 +827,7 @@ def fire_rescue(i):
     # three full-height roller shutters per side
     for a, b in ((2.65, 4.5), (4.65, 6.45), (6.6, 8.35)):
         shutter(sd, a, 1.15, b, 3.05)
-    stripe(m, 0.12, L, 1.0, 1.13, WHITE)
+    taichung_livery(m, (0.2, L - 0.05, 1.62, 1.92), (6.6, 8.35, 3.05, 6.75, 7.95), gap=0.12)
     strobes(m, (2.7, 5.5, 8.3), 3.1)
     _fire_rear(m, hw, by0, by1, shutter_top=3.05)
     rear_bumper(m, L, hw, 0.55, 0.8)
@@ -875,7 +998,9 @@ def fire_command(i):
                      (cab_end - 0.14, roof - 0.08), (2.18, roof - 0.08)])
     for s in (ws0 + 0.05, 2.14, cab_end - 0.05):
         sd.line([(s, floor + 0.1), (s, belt)], shade(RED, -0.35), 0.015)
-    sd.rect(0.1, 0.62, L - 0.1, 0.72, WHITE)
+    # Taichung hatched band along the doors and bed, scaled to the pickup; the bed side
+    # is too low for the rear double diagonal
+    taichung_livery(m, (0.1, L - 0.1, 0.6, 0.76), pitch=0.09)
     m.cyl_y(cab_end - 0.3, 0.55, roof, roof + 0.45, 0.02, DARK, seg=5)   # radio antenna
     light_bar(m, ws1 + 0.15, roof, hr - 0.1, FIRE_BAR, depth=0.26, h=0.1)
     mirrors(m, ws0 + 0.05, hw, belt + 0.02, out=0.13, h=0.2)
@@ -2129,8 +2254,7 @@ def fire_hazmat(i):
     sd.rect(L - 1.5, by1, L - 0.5, by1 + 0.3, ALU)
     for a, b in ((2.65, 4.4), (4.55, 6.3), (6.45, 8.6)):
         shutter(sd, a, 1.2, b, 3.0)
-    stripe(m, 0.12, L, 1.0, 1.13, WHITE)
-    stripe(m, b0, L, 1.13, 1.2, YELLOW)
+    taichung_livery(m, (0.2, L - 0.05, 1.62, 1.92), (6.45, 8.6, 3.0, 6.95, 8.05), gap=0.12)
     strobes(m, (2.7, 5.6, 8.6), 3.05)
     _fire_rear(m, hw, by0, by1, shutter_top=3.0)
     rear_bumper(m, L, hw, 0.55, 0.8)
@@ -2184,7 +2308,8 @@ def fire_lighting(i):
         shutter(sd, a, 1.2, b, 2.65)
     for s in (2.9, 5.4):
         lamp(sd, s - 0.18, 2.68, s + 0.18, 2.82, LAMP)
-    stripe(m, 0.12, L, 1.0, 1.13, WHITE)
+    # rear diagonals over the generator louvres (the rearmost bay)
+    taichung_livery(m, (0.2, L - 0.05, 1.55, 1.85), (L - 2.0, L - 0.25, 2.6, 6.55, 7.15))
     strobes(m, (2.7, 7.6), 2.7)
     _fire_rear(m, hw, by0, by1, shutter_top=2.65)
     rear_bumper(m, L, hw, 0.55, 0.8)
@@ -2192,6 +2317,72 @@ def fire_lighting(i):
     # Lamp head and mast cover the cab: number on a dark panel over the generator
     # grille, left of the exhaust stack.
     roof_number(m, FIRE_NO, -0.1, 6.8, 0.9, WHITE, panel="#2b2d30", pad=0.06)
+    return m
+
+
+def fire_support(i):
+    """Logistics / crew rehab unit (後勤照護車) on an Isuzu Elf-class wide cab, Taichung 2025
+    delivery: box body with serving hatch, side door and a retracted awning on the left
+    top edge, 7.64 x 2.35 x 2.98 (handover signboard)."""
+    L, hw, chw = 7.64, 1.175, 1.0
+    m = Model(i, L)
+    chassis(m, 0.35, L - 0.3, chw, 0.4, 0.72)
+    floor, belt, roof = 0.78, 1.56, 2.32
+    cab = truck_cab(m, length=1.85, hw=chw, floor=floor, belt=belt, roof=roof, color=RED,
+                    lights=FIRE_BAR[:4], slope=0.2, chamfer=0.12)
+    b0, by0, by1 = 2.05, 0.92, 2.82
+    m.box(b0, L, -hw, hw, by0, by1, P)
+    t, sd, fr, r = m.top, m.side, m.front, m.rear
+    t.rect(-hw, b0, hw, L, RED)
+    sd.rect(b0, by0, L, by1, RED)
+    r.rect(-hw, by0, hw, by1, RED)
+    # box front: only the parts beside and above the (narrower, lower) cab show
+    fr.rect(-hw, roof + 0.11, hw, by1, RED)
+    fr.rect(-hw, by0, -chw, roof + 0.11, RED)
+    fr.rect(chw, by0, hw, roof + 0.11, RED)
+    # under-body lockers and step
+    for a, b in ((b0 + 0.35, 4.75), (5.85, L - 0.7)):
+        m.box(a, b, -hw + 0.1, hw - 0.1, 0.5, by0, P, front=DARK, rear=DARK)
+        sd.rect(a, 0.5, b, by0, shade(RED, -0.1))
+        sd.rect(a + 0.08, 0.55, b - 0.08, by0 - 0.04, None, outline=shade(RED, -0.45),
+                width=0.02)
+    # roof: panel seams, awning case on the left top edge, corner floodlights, number
+    for s in frange(b0 + 1.1, L - 0.3, 1.1):
+        t.line([(-hw + 0.05, s), (hw - 0.05, s)], shade(RED, -0.12), 0.03)
+    m.cyl_s(b0 + 0.25, L - 0.2, -hw + 0.08, by1 + 0.075, 0.075, "#2b2d30", seg=8, cap=DARK)
+    t.rect(-hw, b0 + 0.25, -hw + 0.16, L - 0.2, "#2b2d30")
+    for x0 in (-hw + 0.25, hw - 0.45):
+        m.box(b0 + 0.08, b0 + 0.3, x0, x0 + 0.2, by1, by1 + 0.15, P, rear=DARK)
+        lamp(t, x0, b0 + 0.08, x0 + 0.2, b0 + 0.3, LAMP)
+        lamp(fr, x0, by1, x0 + 0.2, by1 + 0.15, LAMP)
+    t.rect(-hw + 0.1, b0, hw - 0.1, b0 + 0.06, FIRE_LIGHT)
+    # sides: emblem disc, side door, serving hatch, hatched band, rear diagonals
+    sd.circle(b0 + 0.6, 2.3, 0.3, "#c99a1c")
+    sd.circle(b0 + 0.6, 2.3, 0.22, "#e9bf3a")
+    sd.circle(b0 + 0.6, 2.42, 0.07, "#1f4fa0")
+    dr0, dr1 = 3.15, 4.0
+    sd.rect(dr0, by0 + 0.05, dr1, by1 - 0.12, None, outline=shade(RED, -0.45), width=0.025)
+    sd.rect(dr1 - 0.15, 1.75, dr1 - 0.08, 1.95, ALU)
+    hs0, hs1 = 4.15, 5.75
+    sd.rect(hs0, 1.75, hs1, 2.62, None, outline=shade(RED, -0.45), width=0.025)
+    sd.line([(hs0 + 0.05, 2.55), (hs1 - 0.05, 2.55)], shade(RED, -0.3), 0.02)
+    fluo_band(m, 0.15, L - 0.3, 1.3, 1.56, pitch=0.15)
+    clip = (5.85, by0 + 0.05, L - 0.04, by1 - 0.1)
+    sd.rect(clip[0], 1.3, L - 0.04, by1 - 0.1, RED)                   # band ends at the diagonals
+    slash_bands(sd, 5.9, by0 + 0.05, L - 0.85, by1 - 0.1, 0.22, 0.14, 2, FLUO, clip)
+    strobes(m, (b0 + 0.25, 4.9, L - 0.25), by1 - 0.2)
+    # rear: roller door outline, chevrons, lights
+    r.rect(-hw + 0.15, by0 + 0.85, hw - 0.15, by1 - 0.1, None, outline=shade(RED, -0.45),
+           width=0.025)
+    chevrons(r, -hw + 0.02, by0 + 0.02, hw - 0.02, by0 + 0.55)
+    for sg in (-1, 1):
+        a, b = sorted((sg * (hw - 0.04), sg * (hw - 0.14)))
+        diag_stripes(r, a, by0 + 0.65, b, by1 - 0.1, FLUO, RED, pitch=0.12)
+    tail_lights(m, hw - 0.14, by0 + 0.6, h=0.2)
+    rear_bumper(m, L, hw - 0.1, 0.4, 0.6)
+    wheels(m, chw, 0.39, [(1.1, False), (5.3, True)], width=0.22)
+    # Box roof is the largest free top surface (the cab roof sits lower, under its bar).
+    roof_number(m, FIRE_NO, 0.15, (b0 + L) / 2 + 0.3, 1.0, WHITE)
     return m
 
 
@@ -3526,6 +3717,8 @@ VEHICLES = [
     # second batch (catalog v5)
     ("fire", "second", "化災處理車", "Fire Hazmat Unit", "tw-fire-hazmat", fire_hazmat),
     ("fire", "second", "照明車", "Fire Lighting Unit", "tw-fire-lighting", fire_lighting),
+    # catalog v12
+    ("fire", "second", "後勤照護車", "Fire Support Unit", "tw-fire-support", fire_support),
     ("police", "second", "大型警備車", "Police Bus", "tw-police-bus", police_bus),
     ("police", "second", "拖吊車", "Tow Truck", "tw-tow-truck", police_tow_truck),
     ("env", "second", "掃街車", "Street Sweeper", "tw-street-sweeper", street_sweeper),
