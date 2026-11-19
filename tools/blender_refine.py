@@ -60,6 +60,7 @@ RULES = {
     # Wheels are rebuilt: rounded tread shoulders, recessed rim, more segments.
     "wheel_seg": (12, 16),          # (radius < wheel_big_r, radius >= wheel_big_r)
     "wheel_big_r": 0.4,
+    "wheel_centre": True,           # dished hub with a separate centre cap (+1 ring)
     # Cylinders are rebuilt with ~one segment per cyl_seg_len of circumference.
     "cyl_seg_len": 0.05,
     "cyl_seg_max": 16,
@@ -91,6 +92,10 @@ OVERRIDES: dict[str, dict] = {
     "tw-police-swat": {"hidden_island_scale": 1.0},
     "tw-fire-ladder": {"hidden_island_scale": 1.0},
     "tw-fire-lighting": {"hidden_island_scale": 1.0},
+    # Many-wheeled heavy vehicles: keep the plain hub so the detail pass stays under
+    # build_models.PREFERRED_TRIANGLES.
+    "tw-tractor-trailer": {"wheel_centre": False},
+    "tw-fuel-tanker": {"wheel_centre": False},
 }
 
 RENDER_VIEWS = {                    # name: (width, height) in px
@@ -231,27 +236,35 @@ def build_wheel(b, part_id, w, rules):
     sg = 1 if x >= 0 else -1
     seg = even(max(w["seg"], rules["wheel_seg"][1 if R >= rules["wheel_big_r"] else 0]))
     tyre, rim, hub = w["color"], w["rim"], w["hub"]
+    # sidewall tone and hub centre cap (older construction records have neither)
+    wall, centre_cap = w.get("wall", tyre), w.get("centre", hub)
     centred = (x - sg * W) * x <= 0
 
     def X(t):                       # t: depth from the outer face, inwards positive
         return x - sg * t
 
     sh = min(0.07 * W, 0.04 * R + 0.01)
+    if not rules["wheel_centre"]:
+        centre_cap = hub
     outer = [  # (r, t, material of the band towards the next ring, smooth)
+        (0.30 * R, -0.006, hub, False),     # centre cap edge -> dished hub face
         (0.50 * R, -0.012, rim, False),     # hub cap edge -> hub side
         (0.50 * R, 0.015, rim, False),      # recessed rim face
         (0.64 * R, 0.015, tyre, True),      # bead
-        (0.68 * R, 0.0, tyre, True),        # sidewall
+        (0.68 * R, 0.0, wall, True),        # sidewall
         (0.93 * R, 0.0, tyre, True),        # shoulder
         (R, sh, tyre, True),                # tread
     ]
     if centred:
-        inner = [(R, W - sh, tyre, True), (0.93 * R, W, tyre, True),
+        inner = [(R, W - sh, tyre, True), (0.93 * R, W, wall, True),
                  (0.68 * R, W, tyre, True), (0.64 * R, W - 0.015, rim, False),
-                 (0.50 * R, W - 0.015, rim, False), (0.50 * R, W + 0.012, rim, False)]
+                 (0.50 * R, W - 0.015, rim, False), (0.50 * R, W + 0.012, hub, False),
+                 (0.30 * R, W + 0.006, hub, False)]
     else:
         inner = [(R, W - sh, tyre, True), (0.93 * R, W, tyre, True),
                  (0.68 * R, W, tyre, True)]
+    if not rules["wheel_centre"]:
+        outer, inner = outer[1:], [r for r in inner if r[0] != 0.30 * R]
     profile = outer[:]
     if W > 0.45:                    # dual tyres: groove between the two
         mid = W / 2
@@ -261,7 +274,7 @@ def build_wheel(b, part_id, w, rules):
     centre = (x, R, z)
     rings = [(ring_pts("x", centre, r, seg, X(t)), mat, sm) for r, t, mat, sm in profile]
     start = len(b.faces)
-    loft_rings(b, rings, part_id, cap_first=hub, cap_last=hub if centred else tyre)
+    loft_rings(b, rings, part_id, cap_first=centre_cap, cap_last=centre_cap if centred else tyre)
     fix_winding(b, start, lambda c: (x - sg * W / 2, R, z))
     # outward caps: the first cap faces outwards (+sg x), the last one inwards
     return seg
@@ -576,7 +589,7 @@ def main(argv):
         if p["mat"] not in keys:
             keys.append(p["mat"])
     for part in raw["parts"]:
-        for k in ("color", "hub", "rim", "top", "cap"):
+        for k in ("color", "hub", "rim", "top", "cap", "wall", "centre"):
             spec = part.get(k)
             if spec and not spec.startswith("@") and spec not in keys:
                 keys.append(spec)

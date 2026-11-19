@@ -49,7 +49,7 @@ REFINE_SCRIPT = Path(__file__).resolve().parent / "blender_refine.py"
 
 # Bump whenever an archive or a name changes: the plugin re-extracts the archives and
 # clears the cached palette icons when this differs from the installed version.
-CATALOG_VERSION = 12
+CATALOG_VERSION = 13
 
 # Category names of earlier catalogs that no model uses any more.  The plugin deletes
 # their cached palette icons; alias categories are added automatically.

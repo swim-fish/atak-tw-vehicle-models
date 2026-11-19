@@ -327,6 +327,57 @@ diagonal (the bed side is too low); the aerial platform's band sits lower on its
 deck body. `tw-fire-ambulance` (Battenburg checks) and `tw-rescue-boat` keep their own
 liveries: ambulances and boats use different markings.
 
+## Detail pass (catalog v13)
+
+Catalog v13 rebuilds all 56 models with Blender 5.3.0 and adds painted detail and a few
+wheel rings. No dimension, livery colour scheme, name or file changed; every addition
+stays inside the earlier bounds (checked against catalog v12 for every model). All of
+it is general vehicle practice drawn at map scale **[G]** unless noted:
+
+- Wheels: lighter sidewall band, dished hub with a darker centre cap (the tractor
+  units keep a plain hub to stay under 5000 triangles).
+- Glass: darker tint band along the top edge, two reflection bands, dark rubber seal.
+- Lamps: reflector highlight; rear red lamps become combination lamps with a white
+  reversing section; amber indicators beside headlamps and side repeaters on cars,
+  vans and pickups; fog lamps on cars and cab-over trucks.
+- Number plates: plain white plates with a dark border, front and rear, with **no
+  characters** (no registration is shown). Size and position are typical, not
+  measured; Taiwanese plates differ by vehicle class and use coloured characters that
+  are deliberately not drawn.
+- Cab-over trucks: front bumper with plate, fog lamps and tow-hook recesses, chrome
+  grille trim, recessed boarding step, door handles, mirror glass on the rear of the
+  mirror heads.
+- Cars, vans and pickups: grille trim and louvres, door handles, sill shading, fuel
+  flap (cars), boot trim, wipers seen from above, side steps and bed rail caps
+  (pickups).
+- Roof light bars: lens highlights, dark centre divider, chrome end caps; the side face
+  shows a framed lens instead of a flat colour.
+- Roller shutters: highlight line on each slat, chrome lift bar and lock.
+- Large body panels (`box_body`): subtle vertical two-tone (lighter top, darker
+  bottom) on the side and rear faces.
+- Heavy freight and construction (`tw-gravel-truck`, `tw-tractor-trailer`,
+  `tw-box-truck`, `tw-fuel-tanker`, `tw-excavator` rear, `tw-mobile-cell-site`):
+  segmented red / white retro-reflective conspicuity tape along the lower body and
+  rear, amber side-marker lamps. Taiwan requires reflective markings on large
+  vehicles; the red / white pattern and the positions are drawn after common practice
+  **[G]**. Same for amber side markers on the box truck, cell site, buses and the TMA
+  bed.
+- Buses and the command post: grey bumpers with plates, wipers, rear reflectors, side
+  markers, door glass; the city bus destination display shows a row of amber LED
+  blocks (no text).
+- Other: tractor fifth wheel and tank straps; container corner posts and door lock
+  handles; excavator track idler, sprocket and roller hubs, side door, hand rail,
+  hydraulic hoses and counterweight band; skid-loader tail lamps and tow point;
+  two-wheeler exhausts and plates; armoured-vehicle hinges, grab bars and plate;
+  coast guard boat navigation lights (red left / green right, plan only), life-raft
+  canisters, deck rails, portholes, life ring, rubbing strake and stern light; rescue
+  boat paddles, tank cap and grab-line loops; drone arm LEDs; stationary-pump
+  control panel with gauges and a stop button, lifting eyes.
+
+Liveries are unchanged in scheme and colour: police blue / white, Taichung fire red with
+the hatched band, Taipower yellow and blue, Taiwan Water white and blue, the green city
+bus graphics and so on. No logos, fonts or lettering were added.
+
 ## What is not modelled
 
 - Logos, emblems (fire bureau, police, Taipower, Taiwan Water, red cross), agency names,

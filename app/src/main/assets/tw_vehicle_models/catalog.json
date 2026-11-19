@@ -1,5 +1,5 @@
 {
-  "version": 12,
+  "version": 13,
   "categories": [
     {
       "name": "臺灣消防 TW Fire",
@@ -14,7 +14,7 @@
             7.6,
             2.96
           ],
-          "sha256": "2a1d38aa93a2d6c68ccf6d6c139db1334276ccdde44c00f619df49bae6e8f5ce",
+          "sha256": "a6d1cff533b08c2aed4ea428ee166e63c83156ce8d51f245ce22c0892f789501",
           "aliases": [
             {
               "category": "臺灣消防 TW Fire",
@@ -35,7 +35,7 @@
             9.53,
             3.38
           ],
-          "sha256": "1b647ec8e604c8918cd39ee18799e65eb2edc4593c03c30769ae8ce24a42e536"
+          "sha256": "34fda570bbaaf3524d13f46972f464917157582be4550e1154c7f61bb715613e"
         },
         {
           "name": "小型水箱消防車 Fire Mini Pumper",
@@ -46,7 +46,7 @@
             5.8,
             2.63
           ],
-          "sha256": "c82c6c32bf48ddb834c4bd931ead7cacced08b67bfcf8875c650bb28e4d7cb88"
+          "sha256": "43274787b484af60fe14947c84d113057140d84a0501d4eeb95a16fc3e78e30c"
         },
         {
           "name": "雲梯消防車 Fire Ladder",
@@ -57,7 +57,7 @@
             12.5,
             4.0
           ],
-          "sha256": "588dd660880f17ecda8779de2983b8b6f9e2f12ac1609273c1c64e0dd0969aa3"
+          "sha256": "88cff6b93d1f121cfdcdc5aa609c036c4619b47c26e549eccdad58937cf79487"
         },
         {
           "name": "屈折雲梯消防車 Fire Aerial Platform",
@@ -68,7 +68,7 @@
             11.8,
             3.85
           ],
-          "sha256": "c7c20e8f7680a542b198a9bdcf95843315a0194353592a4ced275963bec375a5"
+          "sha256": "567a3f53a75b9ec064d81bc070ab0a3d74fd7a845a79aea381b117c2cc768cb9"
         },
         {
           "name": "化學消防車 Fire Foam Tender",
@@ -79,7 +79,7 @@
             8.54,
             3.41
           ],
-          "sha256": "85143fca86ea6477dfaf1a2d314e84b21ace17fe54cad37677498329be936c0a"
+          "sha256": "f34d32963f09fe266aba5d1b5045956b3529b167a9e5a02dc70123079a2f3364"
         },
         {
           "name": "救助器材車 Fire Rescue",
@@ -90,7 +90,7 @@
             8.5,
             3.56
           ],
-          "sha256": "cec7eadb38fac240e80c53460bc7eecdc59171f274b1033f950e9e244a4ab857"
+          "sha256": "b45dcaa7b2c76a609168eca2821395ac0be025f745c8e8ede34795414602d00e"
         },
         {
           "name": "消防救護車 Fire Ambulance",
@@ -101,7 +101,7 @@
             5.3,
             2.34
           ],
-          "sha256": "5f9bae68e71a13c258414644d0527cc30249be774b00fef80066253ced5f29cb"
+          "sha256": "47a43ebec7792e4dd0d69db4753b11ba63961fe1dc40f423ffda20bb39ae9583"
         },
         {
           "name": "消防指揮車 Fire Command",
@@ -112,7 +112,7 @@
             5.33,
             2.27
           ],
-          "sha256": "80379468c631bee1f914e6d9698064f3d60fb355e53b3f14cb4e4966e5686281"
+          "sha256": "c49dbd02c9b4b0b7474dfb9e39d28c2bbd3bb2ce8f1fa162b1bb4f57dec0abae"
         },
         {
           "name": "救生艇 Rescue Boat",
@@ -123,7 +123,7 @@
             4.44,
             1.3
           ],
-          "sha256": "16a981435af2c15237c5c5e1998ec05a9be936472eaa7e70bb4f2435ae0b6ec3"
+          "sha256": "99bb69a17330875fa8ab0dc7af061a259297e232bc0be9f409479c961544d958"
         },
         {
           "name": "化災處理車 Fire Hazmat Unit",
@@ -134,7 +134,7 @@
             8.8,
             3.75
           ],
-          "sha256": "b6fb7ddc40116614b0d46fc203c7bf0c105f3f4f56589aba178e9e3491d8aa75"
+          "sha256": "768c743ceb5cf0747df750639f68a1c7a3ff8392494f94d70c3f4a54f22f3605"
         },
         {
           "name": "照明車 Fire Lighting Unit",
@@ -145,7 +145,7 @@
             7.8,
             3.28
           ],
-          "sha256": "6237c582a88aba559352de546f44913d1f98b6aad5c8132792d1fb4c36633495"
+          "sha256": "1979d242e262d1f806d75d5788764510d4e90fb2834fcc5d56c62a3d3a7f3d85"
         },
         {
           "name": "後勤照護車 Fire Support Unit",
@@ -156,7 +156,7 @@
             7.64,
             2.97
           ],
-          "sha256": "7c6d42eb9c074c04def84e2da897c503ad43c847f2f23ac57d6ff04fcb6cc7d7"
+          "sha256": "2fbc93867bab6e60d577bd4faa5968166a5813de5b497a5108dc836521fbe2d9"
         }
       ]
     },
@@ -173,7 +173,7 @@
             4.88,
             1.45
           ],
-          "sha256": "e3fa30b206ee068771dcee261dc6ee276bae09dd58a03348c125e77375774040",
+          "sha256": "7bfc19adf30e6bec201bf342f1b730bf5941a1f376537be58a10ebe5d1c2c1f5",
           "aliases": [
             {
               "category": "TW Police",
@@ -190,7 +190,7 @@
             4.61,
             1.74
           ],
-          "sha256": "81440a240f90f3a55b4df8ddd164319a15d12ab94054c10ecaad3e967aaeea0e"
+          "sha256": "fadf2e9b828a9c5be4af30df65c907db87100d467a1cb84d2a4e72eac22a45ed"
         },
         {
           "name": "國道警車 Highway Police Car",
@@ -201,7 +201,7 @@
             5.06,
             1.51
           ],
-          "sha256": "71cc29a9df498d59d1a6e33fdc53af63d700058df07d09a4d55209ea83c47db0"
+          "sha256": "6e1cef18fa3f3ad2e5e50534a11447e6e800f844604c8df44f94ddb611925483"
         },
         {
           "name": "警用機車 Police Scooter",
@@ -212,7 +212,7 @@
             1.83,
             1.46
           ],
-          "sha256": "2d51ce9c0e496a22e4f9e4e2b6f652c78cc7045b702da6105ca864388e4d90ef"
+          "sha256": "ffae596722d4d01292dd698a66265c09be4657c8ddcf71092b9a67c8fbe9943b"
         },
         {
           "name": "警用重型機車 Police Motorcycle",
@@ -223,7 +223,7 @@
             2.19,
             1.54
           ],
-          "sha256": "b52032bad32943a32cd29855ebc8b75f19874954c3f905d04891670ccd717469"
+          "sha256": "52bc92eae78c504621974704a606bfac7582de7213e6de96e924e6a08d0fb2ee"
         },
         {
           "name": "特勤防護車 Police SWAT",
@@ -234,7 +234,7 @@
             6.1,
             2.75
           ],
-          "sha256": "7fe45396084202374286a8d22a03557fe0c9d0ef1140212b8e03154a9fbb1c5a"
+          "sha256": "ccdd02499d04281d96c90a8425fd94fc76a25c9c1cda1233b4221938df8bf36e"
         },
         {
           "name": "大型警備車 Police Bus",
@@ -245,7 +245,7 @@
             11.0,
             3.43
           ],
-          "sha256": "c36ae4ffbc4f019512525584711cd0a47efdc867a95a0a2bbb3f748e02fd6cdd"
+          "sha256": "1cc98a9c64e6e3681ab498a051511514d5297ef55ae5f598150dae5b7b5bf64d"
         },
         {
           "name": "拖吊車 Tow Truck",
@@ -256,7 +256,7 @@
             5.3,
             2.26
           ],
-          "sha256": "306a2950561c3c395606359b93e4599d7cb99df94105ef1259e7b60167947756"
+          "sha256": "aaf2c091b0defcacd4dd66fd4559ccf05a1cd4804b3a6ab5f0768d90bd169cfb"
         }
       ]
     },
@@ -273,7 +273,7 @@
             7.0,
             2.98
           ],
-          "sha256": "0029a48f0c48d8ebba0773db5a538bf0ba56ceb5c6c45156191adca1da7b8186"
+          "sha256": "3eab9c0b9717318e43be8c942af0ad68fd6a82cc1d5ca9f573b30162448b7d37"
         },
         {
           "name": "資源回收車 Recycling Truck",
@@ -284,7 +284,7 @@
             6.5,
             2.7
           ],
-          "sha256": "83553375acafb5ff60fba8956a5a77448948510262b89e97dea37d4984deea01"
+          "sha256": "5be2e373cd8fe27930ba374a0e3c8b21ba0a0d5221a91e70872716a8aec28934"
         },
         {
           "name": "掃街車 Street Sweeper",
@@ -295,7 +295,7 @@
             7.4,
             3.0
           ],
-          "sha256": "0c4226834303a8ae6c0849680c75cfa27e67d4e70c7ad32639f27d70b7b62067"
+          "sha256": "46d8411e3efd08df15c98927ac7bd002645e61789d246087e008f6a6aa798189"
         },
         {
           "name": "抓斗車 Grab Truck",
@@ -306,7 +306,7 @@
             7.6,
             2.95
           ],
-          "sha256": "0fdbdad453419cf2cdb5cd7a29bf4d11855e319479979029d21ecbda75ccb1f6"
+          "sha256": "697218b1886b7f97ea3d29307fd83f2ddf01026fc36acd174a6ae63d23c61ccf"
         }
       ]
     },
@@ -323,7 +323,7 @@
             7.5,
             3.25
           ],
-          "sha256": "3de6566ae0ae0bd5e6c71297b7c01d4573bc0ae3b9be460ece1df804b8befba0"
+          "sha256": "589308e8c812c6f1ac1fc02331f1160a4577d6f63921dc20e5d2a0222710b484"
         },
         {
           "name": "臺電工程搶修車 Taipower Service Truck",
@@ -334,7 +334,7 @@
             5.5,
             2.3
           ],
-          "sha256": "0a17fd582ada827001b284cadc09a87f92ed72be4377f8d60dccf522e2ebd6e4"
+          "sha256": "9a5761457ff4fad00a1f6ddbe2540a7749ca3a4363f11d757e0ee613c11f6271"
         },
         {
           "name": "臺電吊桿車 Taipower Crane Truck",
@@ -345,7 +345,7 @@
             8.5,
             3.2
           ],
-          "sha256": "b192df4746a36ac78189f73ff20d2a5453c960cdd1ed38e58c6ae0e832700302"
+          "sha256": "ee7bc8842c2665508e33404ec9c846b915ffd89bb81bba04f67059f6a419d1f6"
         },
         {
           "name": "臺電發電機車 Taipower Generator",
@@ -356,7 +356,7 @@
             9.0,
             3.55
           ],
-          "sha256": "d8efab83d0b45a3469d1fa48a39e2d846f83098ce3a8283c725e0207666ba057"
+          "sha256": "6dce233a515357ae139506e96f2eda6d9e21664100733114db1de1982a2d4d8d"
         },
         {
           "name": "自來水搶修車 Water Service Truck",
@@ -367,7 +367,7 @@
             5.5,
             2.26
           ],
-          "sha256": "21b5635c62f8c81c33f39d039ea366d85790d79e62560fd89a6547e1c472fb17"
+          "sha256": "e6c5b6aaefa33d8c90780c1024050a324a23b0189bea5ed9cabf44b098fdb752"
         },
         {
           "name": "自來水送水車 Water Tanker",
@@ -378,7 +378,7 @@
             8.0,
             2.95
           ],
-          "sha256": "a4739447004793ea1aed31dec9ff4406b9b488ef099672d5d1a359d111ca62fa"
+          "sha256": "43145457790b0e6e79c6a2f8f0b24a5e5d341388250540c7a76f8cd8178dca5b"
         }
       ]
     },
@@ -395,7 +395,7 @@
             4.2,
             2.05
           ],
-          "sha256": "6f51af524cc71d1ca47bdfc247f100db0dfd96a9678b6a28352f7d594e867388"
+          "sha256": "b5f1113092d8b8888a9b7a8d213f797614e9a29b7765f9dde506b7d180589991"
         },
         {
           "name": "傾卸卡車 Dump Truck",
@@ -406,7 +406,7 @@
             8.5,
             2.96
           ],
-          "sha256": "3dadc105963bae8e8b280802a5cc40a05346ae315d3ad553ff83d3fb5675a55d"
+          "sha256": "74864f2300de38d8d905241b37638ff2c0346dfe9976d2778206a5978b503fca"
         },
         {
           "name": "吊車 Mobile Crane",
@@ -417,7 +417,7 @@
             11.35,
             3.4
           ],
-          "sha256": "e03fa2d2fa98b634e4265ebe0e5b4cd213bbeb3afc107443a3ee10dfb862e74e"
+          "sha256": "28e0cd2a90f788a2bb2202fb717fa5f1874e8eab17a24e0f7db7d792d04e7338"
         }
       ]
     },
@@ -434,7 +434,7 @@
             12.0,
             3.32
           ],
-          "sha256": "6b98f5980671a1d14775eaf8002fdeb13e00b94613c91e540ac2ead64faf55d2"
+          "sha256": "eed1ba51723eb0cb8118193e7f4c772f20ee4a08b7b28ead224e2af8c6e79fce"
         },
         {
           "name": "救護車 Ambulance",
@@ -445,7 +445,7 @@
             5.9,
             2.62
           ],
-          "sha256": "6903a5aed9ca871cfddcb507ed21345b4f86c34088e7ea1a2f18903257178069"
+          "sha256": "1f750e452c4d94bf717fe4071e5f1073b2148d6a20dd809ce43d26cf31a1a76f"
         },
         {
           "name": "復康巴士 Rehab Bus",
@@ -456,7 +456,7 @@
             5.51,
             2.54
           ],
-          "sha256": "41edf6879c1c4b7ac712bbf9b2f0e1efc56ba52531ac9dd4cb74ab75473d87d9"
+          "sha256": "ec23fd8ccc4bddd85496e1d015f1b838206189d424ecda47dbf9e0071dd6ca18"
         }
       ]
     },
@@ -473,7 +473,7 @@
             20.94,
             6.72
           ],
-          "sha256": "05bfe1d42d3b109f3824e73b243fbaed0e4f7837c602b68d8af7e14737834a5b"
+          "sha256": "09ea644487941e489294ec9b4225c05b332c741d93b6dd4ec525a378bc5e99a7"
         }
       ]
     },
@@ -490,7 +490,7 @@
             1.18,
             0.4
           ],
-          "sha256": "60d03f05e3e1ee85c0960754f8d01b4f8d1ee474f325d08e9ad3252fae5a2f7f"
+          "sha256": "1533ca4da913c84780008c5813e9ef7080b9882208f52cbb575d72b8bf27e27e"
         }
       ]
     },
@@ -507,7 +507,7 @@
             8.6,
             3.52
           ],
-          "sha256": "020015eb0862f7c2fcf33fd0b6b6636b5acfee6d10c5367834d7befc82684413"
+          "sha256": "d3ac0b113b9cf4c1c55c9b00081d0f7fe25bec7de8dec302a79949b20f1e6c15"
         },
         {
           "name": "行動指揮車 Mobile Command Post",
@@ -518,7 +518,7 @@
             10.5,
             3.62
           ],
-          "sha256": "e915762d5e25e67302463da6333bcd6ff2e6b79a4245e12827d1c31eda854b43"
+          "sha256": "dd5fa17e66bc07110ca3a07e4327c1eb2352079deac58ba74b0b79bcfe2afb3a"
         }
       ]
     },
@@ -535,7 +535,7 @@
             6.8,
             2.85
           ],
-          "sha256": "854d1d6a81e31c144da9429bf6a1265e59b6a4ee9a892adc2069a5f9df8895a6"
+          "sha256": "3f8bc761e65bbaa27ec41a38f21a85af69681b4806c23468b41760b77cff7dbe"
         },
         {
           "name": "固定式抽水機 Stationary Pump",
@@ -546,7 +546,7 @@
             4.94,
             1.75
           ],
-          "sha256": "09fe92cce195cdcac68e3d72b9457db7d2a00d15e97aa0e1ed86ef18d59e6a97"
+          "sha256": "08fb3a447c9aaf025cc2b9e979eb694019a16e1ad41ec976d376ad943f449cde"
         },
         {
           "name": "路障 Road Barrier",
@@ -557,7 +557,7 @@
             6.0,
             0.81
           ],
-          "sha256": "fb81d261827358e6d5ccd6182efc2b30083ba2878761df232099c409d25116c1"
+          "sha256": "cb93364b5dd33c7a6aa46549d66d5e79036791cdaafa7321f33d69535fb48f90"
         }
       ]
     },
@@ -574,7 +574,7 @@
             6.9,
             2.35
           ],
-          "sha256": "6569417ac44cb3bad5c92471356ac86b2f89d787fd1cada875a0c38eb5672282"
+          "sha256": "48209f9c052e9dad08a576d27b34e498f943519004d0aa79952f17c0163ee5ed"
         },
         {
           "name": "計程車 Taxi",
@@ -585,7 +585,7 @@
             4.63,
             1.62
           ],
-          "sha256": "494879c267c18b0fb4fc67812f9a5366e2b6ecf3e68eb2c9ebfa08b4259413ab"
+          "sha256": "0e687b1adc0c91649bbd9f36f5c391ae0a977452771a127d1e4b6b36ed55de77"
         }
       ]
     },
@@ -602,7 +602,7 @@
             5.33,
             1.92
           ],
-          "sha256": "0585644f8648e8812671d90b4d6f9bed55f26c25b9b356b109dd75316f7c2f94"
+          "sha256": "ee1aebae8cdc7a3ecb88f9ad20dc59b60900d342b0ad9910de95fe74a855653a"
         },
         {
           "name": "國道緩撞車 Freeway Crash Cushion Truck",
@@ -613,7 +613,7 @@
             8.3,
             2.33
           ],
-          "sha256": "74992cb3d9bae9f152fe6c4f1ba87d833913ca60f8ce19619908f2573240b297"
+          "sha256": "cf0703a856cb3d40420b2c6fa9b69271a409c19f72ae4974ab1e93a143e68a28"
         }
       ]
     },
@@ -630,7 +630,7 @@
             8.4,
             3.55
           ],
-          "sha256": "4c7e16797a33b0fcf57f89d97a38b780000b5cc858bd53bc93892e1d9f4fe6b0"
+          "sha256": "cdcee539678a8e6edcbd4496003b717524e848f3bc7389aaf3db88f78133cb55"
         },
         {
           "name": "砂石車 Gravel Truck",
@@ -641,7 +641,7 @@
             14.4,
             3.45
           ],
-          "sha256": "1547cd8e5efb0cccfaad0924ad2c1e1db66d664be996062e1874dd31751d510c"
+          "sha256": "e1f1046b78d97964d70a723eed22964d6b52e2b2305220ed8fcae8b85f01b27f"
         },
         {
           "name": "挖土機 Excavator",
@@ -652,7 +652,7 @@
             9.43,
             3.04
           ],
-          "sha256": "51c5ec883772c5b4d840f5b4fe04b62f3675e79a0029cbe46afce36e5cf5dc2b"
+          "sha256": "09828ed093eed400cae387f566bd8bd49b16c9948e07aa39e05ef08f24c064b8"
         },
         {
           "name": "小山貓 Skid Loader",
@@ -663,7 +663,7 @@
             3.47,
             2.07
           ],
-          "sha256": "37cca18559f6ee6e88cb2ece325dbb3d4f75bd667492ae3f61cb91cc199e7d3d"
+          "sha256": "6d01feb32d44d5c0e0d40265f4b897a21992dbf5c1f3b0ec6fb56be31b70fc08"
         }
       ]
     },
@@ -680,7 +680,7 @@
             16.3,
             3.99
           ],
-          "sha256": "b1a75030ffc7938dd167dc5270528a25de3b66b602b75d1512e7462dbe0cc6ef"
+          "sha256": "bfb5ae0ff394c276d2b18dd6c4942432ba6bffc63bbef993135aafec529f8a9e"
         },
         {
           "name": "貨車 Box Truck",
@@ -691,7 +691,7 @@
             6.9,
             3.2
           ],
-          "sha256": "c392f6fe41e4cbc3e709344e0b57e404e2b529bbfdc429a9e10017770b2b7e9c"
+          "sha256": "d79bdc7510fc66919b980d272c9d97f55e646e2f8ac8be9ae7c6cd9474e5dc8c"
         },
         {
           "name": "堆高機 Forklift",
@@ -702,7 +702,7 @@
             3.7,
             2.15
           ],
-          "sha256": "3ff1b0a2c5a7238ee27cb724dd5cb5ad24cdd0ceffbda00586dcbca0f8ddc5e2"
+          "sha256": "f0eeab4a3ef0a3682fde15dfed4a141b97996358e67c7dacd28be32247ca9bc0"
         },
         {
           "name": "油罐車 Fuel Tanker",
@@ -713,7 +713,7 @@
             13.6,
             3.3
           ],
-          "sha256": "ffddb1579fb633a7d7e10f1223169cf1aa8921549bb6be473a7673f6e8565891"
+          "sha256": "5bcc468c85fdc1477900084f273c03ddd2018948361378a7fa892aa2c6281a08"
         }
       ]
     }

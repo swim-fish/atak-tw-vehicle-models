@@ -60,8 +60,10 @@ python tools/refine_compare.py             # docs/preview/refine_before_after*.p
      (per-edge bevel weights: 1.2 to 6 cm depending on the part's size, two segments,
      hardened normals; underside edges and thin parts are not bevelled) and a
      **Weighted Normal** modifier, smooth shading below 35 degrees;
-     `Wheels` rebuilt with 16 to 20 segments, rounded tread shoulders, a recessed rim
-     and a groove between dual tyres; `Cylinders` (hoses, tanks, masts) rebuilt with
+     `Wheels` rebuilt with 16 to 20 segments, rounded tread shoulders, a lighter
+     sidewall band, a recessed rim, a dished hub with a darker centre cap (plain hub on
+     the many-wheeled tractor units, `wheel_centre` override) and a groove between dual
+     tyres; `Cylinders` (hoses, tanks, masts) rebuilt with
      about one segment per 5 cm of circumference and smooth sides; `Details` (decals)
      unchanged;
    - evaluates them into one `Export` mesh, gives it a unique UV layout (hidden,
@@ -86,7 +88,8 @@ The `.blend` files are outputs: every build regenerates them, so an edit made on
 keep the Bevel and Weighted Normal modifiers editable on `Body`; the `Export` object
 (hidden) is the applied, baked mesh that ships.
 
-**Blender** 4.2 or later is required (tested with 5.2.3). The build looks for
+**Blender** 4.2 or later is required (tested with 5.3.0; every model of catalog 13 was
+refined with it). The build looks for
 `--blender PATH`, `$BLENDER`, `blender` on `PATH` and the standard Windows install
 folder, and stops with an error when none is found. `--no-blender` ships the raw,
 unrefined models instead and says so in its output. `--out DIR --blend-dir DIR` builds
@@ -114,6 +117,20 @@ are not byte-identical between runs.
 
 Shapes, dimensions and liveries are simplified approximations. They have not been
 checked against the vehicles any specific agency operates.
+
+**Detail pass (catalog 13).** Shared painting helpers in `tools/vehicles.py` add detail
+to every model that uses them, without moving any model's bounds: tinted glass with a
+dark seal and two reflection bands (`glass_panel`), lamps with a reflector highlight and
+rear combination lamps with a white reversing section (`lamp`), plain number plates
+without characters (`plate`), door handles (`handle`), boarding steps, grille trim, fog
+lamps and front plates on cab-over trucks (`truck_cab`, `truck_bumper_front`), plates
+and reflectors on rear bumpers (`rear_bumper`), segmented roof light bars with chrome
+end caps (`light_bar`), mirror glass (`mirrors`), roller-shutter lift bars
+(`shutter`), a subtle vertical two-tone on large body panels (`box_body`,
+`panel_shade`), red / white conspicuity tape and amber side markers on the heavy
+freight and construction trucks (`reflective_tape`, `side_markers`), and bus and pickup
+details (`bus_details`, `pickup_details`). Sources and guesses are listed in
+`tools/SOURCES.md`.
 
 ## Versions and compatibility
 

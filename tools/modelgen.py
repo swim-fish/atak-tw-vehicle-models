@@ -349,15 +349,32 @@ class Model:
             s = at + sg * eps
             self.poly([(a0, b0, s), (a1, b0, s), (a1, b1, s), (a0, b1, s)], color, (0, 0, sg))
 
+    def swatch(self, color: str) -> str:
+        """Register a flat colour in the atlas swatch band without drawing anything
+        (colours used only by parts the Blender stage rebuilds, e.g. wheel centres)."""
+        color = color.lower()
+        if color not in self.colors:
+            if len(self.colors) >= SW_COLS * SW_ROWS:
+                raise ValueError("too many colours for the atlas")
+            self.colors[color] = len(self.colors)
+        return color
+
     def wheel(self, s, x, radius, width, color="#1a1a1a", hub="#9a9da0", seg=10,
-              rim="#55585c"):
-        """Wheel; see _wheel.  Recorded with its parameters so it can be rebuilt."""
+              rim="#55585c", wall=None, centre=None):
+        """Wheel; see _wheel.  Recorded with its parameters so it can be rebuilt.
+
+        `wall` is the sidewall tone (default: the tyre colour lightened a little),
+        `centre` the hub centre cap (default: the hub colour darkened).
+        """
+        wall = self.swatch(wall or shade(color, 0.1))
+        centre = self.swatch(centre or shade(hub, -0.2))
         with self._part("wheel", z=self._z(s), x=x, radius=radius, width=width,
-                        color=color.lower(), hub=hub.lower(), rim=rim.lower(), seg=seg):
-            self._wheel(s, x, radius, width, color, hub, seg, rim)
+                        color=color.lower(), hub=hub.lower(), rim=rim.lower(), seg=seg,
+                        wall=wall, centre=centre):
+            self._wheel(s, x, radius, width, color, hub, seg, rim, wall)
 
     def _wheel(self, s, x, radius, width, color="#1a1a1a", hub="#9a9da0", seg=10,
-              rim="#55585c"):
+              rim="#55585c", wall=None):
         """Wheel centred at (x, radius, s); `x` is the outer face position (signed)."""
         sg = 1 if x >= 0 else -1
         xo, xi = x, x - sg * width
@@ -379,6 +396,10 @@ class Model:
                 ring = [(xi - sg * 0.006 * (2 if f == 0.5 else 1), radius + (q[1] - radius) * f,
                          s + (q[2] - s) * f) for q in ring_o]
                 self.poly(ring, rim if f > 0.6 else hub, (-sg, 0, 0))
+        if wall:                  # sidewall tone between the tread and the rim
+            wall_ring = [(xo + sg * 0.003, radius + (q[1] - radius) * 0.92,
+                          s + (q[2] - s) * 0.92) for q in ring_o]
+            self.poly(wall_ring, wall, (sg, 0, 0))
         rim_ring = [(xo + sg * 0.006, radius + (q[1] - radius) * 0.66, s + (q[2] - s) * 0.66)
                     for q in ring_o]
         self.poly(rim_ring, rim, (sg, 0, 0))
