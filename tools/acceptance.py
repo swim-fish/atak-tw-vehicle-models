@@ -489,8 +489,34 @@ def loaded_paths(log: str) -> set[str]:
             if "/tw_vehicle_models/" in m}
 
 
-def check_log(adb: Adb, names: set[str], label: str, files: set[str]) -> None:
-    """Log checks; `files` are the archive paths that must have been loaded."""
+def preloaded_paths(adb: Adb) -> set[str]:
+    """Archives the running ATAK process loaded before this run's start marker.
+
+    ATAK loads a model once per map item and does not load it again when a CoT event
+    for the same uid arrives, so an item already on screen before the marker (common
+    with --skip-install) logs no new 'Loading vehicle model' line. Only lines after the
+    newest plugin registration before the marker count, i.e. the current process.
+    """
+    if not adb.marker:
+        return set()
+    full = adb.logcat(full=True)
+    end = full.rfind(adb.marker)
+    if end < 0:
+        return set()
+    before = full[:end]
+    regs = list(REGISTRATION_RE.finditer(before))
+    if not regs:
+        return set()
+    return loaded_paths(before[regs[-1].end():])
+
+
+def check_log(adb: Adb, names: set[str], label: str, files: set[str],
+              preloaded: set[str] | None = None) -> None:
+    """Log checks; `files` are the archive paths that must have been loaded.
+
+    `preloaded` are archives the current ATAK process loaded before this run; they count
+    as loaded and are reported as INFO.
+    """
     log = adb.logcat()
     missing = sorted({m for m in re.findall(r"Failed to find model info for (.+)", log)
                       if m.strip() in names})
@@ -504,9 +530,15 @@ def check_log(adb: Adb, names: set[str], label: str, files: set[str]) -> None:
     load_fail = sorted(set(re.findall(r"Failed to (?:load vehicle model|find model file): (\S+)", log)))
     ours = [f for f in load_fail if "tw_vehicle_models" in f]
     record("FAIL" if ours else "PASS", f"{label}: model files load", "; ".join(ours))
-    not_loaded = sorted(files - loaded_paths(log))
+    loaded = loaded_paths(log)
+    earlier = sorted((files & (preloaded or set())) - loaded)
+    not_loaded = sorted(files - loaded - set(earlier))
     record("PASS" if not not_loaded else "FAIL", f"{label}: {len(files)} models loaded",
            "not loaded: " + ", ".join(not_loaded) if not_loaded else "")
+    if earlier:
+        record("INFO", f"{label}: already loaded before this run",
+               f"{len(earlier)} models loaded earlier by the same ATAK process "
+               "(a CoT for the same uid does not reload them): " + ", ".join(earlier))
 
 
 def png_size(data: bytes):
@@ -924,11 +956,13 @@ def main() -> int:
         record("PASS" if ok and n_events else "FAIL", "CoT events sent",
                f"{n_events} events near {args.lat}, {args.lon}")
 
-    def all_loaded():
-        return files <= loaded_paths(adb.logcat())
+    preloaded = preloaded_paths(adb)
 
-    wait_for(all_loaded, args.timeout)
-    check_log(adb, names, "after CoT", files)
+    def all_loaded(extra: set[str] = frozenset()):
+        return files <= loaded_paths(adb.logcat()) | extra
+
+    wait_for(lambda: all_loaded(preloaded), args.timeout)
+    check_log(adb, names, "after CoT", files, preloaded)
 
     # 5. restart
     if not args.skip_restart:
