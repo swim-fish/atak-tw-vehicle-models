@@ -7,9 +7,42 @@ follows Semantic Versioning. The model catalog has its own version
 
 ## [Unreleased]
 
-## [0.2.0] — Unreleased — External model packs and TPP release
+## [0.3.0] — Unreleased — Settings screen, language switch and icon
 
-First release candidate for the TAK Third Party Pipeline (TPP).
+Second TPP submission. Minimum ATAK-CIV runtime: 5.6.0. Debug builds verified on
+ATAK-CIV 5.7.0.15 (emulator); the TPP-signed build has not been run on a
+device yet.
+Model catalog: v13 (56 models, 3 aliases), unchanged.
+
+### Added
+
+- **Settings screen** under Settings > Tool Preferences > Specific Tool
+  Preferences > TW Vehicle Models. No toolbar action is registered.
+  - Versions of the plugin, the built-in catalog, the targeted ATAK API and
+    the running ATAK.
+  - Import or update a `.twvm` pack with ATAK's file browser, and rescan the
+    import folder without restarting ATAK.
+  - Offline SHA-256 check of the built-in models and every installed pack.
+  - Installed packs with detail and Remove.
+  - Download URL (http/https). It is only stored; this version makes no
+    network access.
+- **Language setting**: system default, English or Taiwan Traditional Chinese.
+  Any Chinese system language maps to Taiwan Traditional Chinese. It affects
+  only the plugin, never ATAK's own language.
+- **Plugin icon**: a Taiwan fire truck in a 3/4 view, replacing the template
+  icon. A white line-art variant ships for a future toolbar action but is not
+  used yet.
+
+### Changed
+
+- Default UI strings are English; Taiwan Traditional Chinese is in
+  `values-zh-rTW`. Pack rejection reasons stay in English to match
+  `tools/verify_pack.py`.
+
+## [0.2.0] — 2026-11-20 — External model packs and TPP release
+
+First release candidate for the TAK Third Party Pipeline (TPP), built and signed
+by TPP on 2026-11-20.
 Minimum ATAK-CIV runtime: 5.6.0. The TPP-signed build was verified on a phone with the
 release build of ATAK-CIV 5.7.0.17 (signature accepted, 56 models registered, a model pack
 installed and removed); debug builds on ATAK-CIV 5.7.0.15 (emulator). ATAK 5.6 has not
@@ -70,5 +103,6 @@ Model catalog: v13 (56 models, 3 aliases).
 - Model catalog v9 to v11.
 
 [Unreleased]: #unreleased
-[0.2.0]: #020--unreleased--external-model-packs-and-tpp-release
+[0.3.0]: #030--unreleased--settings-screen-language-switch-and-icon
+[0.2.0]: #020--2026-11-20--external-model-packs-and-tpp-release
 [0.1.0]: #010--2026-11-15--taiwan-vehicle-models
