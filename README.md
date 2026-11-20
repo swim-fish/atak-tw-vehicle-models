@@ -5,6 +5,24 @@ police, sanitation, utilities, public works, freeway, construction, freight and 
 the built-in **Vehicle Models** palette. Its only UI is the confirmation dialog shown
 before a model pack is installed.
 
+## Screenshots
+
+TPP-signed 0.2.0 on a phone running the release build of ATAK-CIV 5.7.0.17. The images
+are cropped to the palette or dialog, and the map is blurred, so they show no position or
+callsign. All 14 category palettes are in [`docs/screenshots/`](docs/screenshots/).
+
+| Point Dropper, Vehicle Models palette | Models on the map | Model pack dialog |
+|---|---|---|
+| ![TW Fire palette](docs/screenshots/02-palette-fire.png) | ![Fire ladder, police car and city bus](docs/screenshots/03-map-placed.png) | ![Install pack dialog](docs/screenshots/04-pack-dialog.png) |
+
+| File | Shows |
+|---|---|
+| `02-palette-<directory>.png` | The palette of each category (`fire`, `police`, `sanitation`, `utility`, `works`, `transport`, `coastguard`, `unmanned`, `command`, `site`, `civilian`, `freeway`, `construction`, `freight`) |
+| `03-map-placed.png` | Fire Ladder, Police Car and City Bus placed on the map (top-down) |
+| `04-pack-dialog.png` | The confirmation dialog for a test pack that adds one model |
+| `04-pack-palette.png` | The test pack's category after installing it |
+| `05-select-group.png` | The category list, with the Taiwan categories next to ATAK's own |
+
 ## How it works
 
 - Models ship in the APK under `app/src/main/assets/tw_vehicle_models/`:
@@ -156,7 +174,9 @@ Three versions move independently.
 **ATAK.** The manifest declares plugin API `5.6.0` (`ATAK_VERSION` in
 `app/build.gradle`) while the code is compiled against the 5.7 SDK. ATAK loads a plugin
 whose declared API is older than its own and refuses one that is newer, so this build
-targets ATAK-CIV 5.6 and later. Loading has only been verified on 5.7.0.15. The plugin
+targets ATAK-CIV 5.6 and later. The TPP-signed 0.2.0 release was verified on a phone running
+the release build of ATAK-CIV 5.7.0.17; debug builds were verified on 5.7.0.15 (emulator).
+ATAK 5.6 has not been run. The plugin
 relies on two behaviours that are not public API and must be rechecked on every ATAK
 release: the model file needs an uppercase `.DAE` extension, and the loader's axis
 conversion (`Y_UP`, nose -Z).

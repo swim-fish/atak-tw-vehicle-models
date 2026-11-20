@@ -10,7 +10,10 @@ follows Semantic Versioning. The model catalog has its own version
 ## [0.2.0] — Unreleased — External model packs and TPP release
 
 First release candidate for the TAK Third Party Pipeline (TPP).
-Minimum ATAK-CIV runtime: 5.6.0. Device-verified on ATAK-CIV 5.7.0.15 only.
+Minimum ATAK-CIV runtime: 5.6.0. The TPP-signed build was verified on a phone with the
+release build of ATAK-CIV 5.7.0.17 (signature accepted, 56 models registered, a model pack
+installed and removed); debug builds on ATAK-CIV 5.7.0.15 (emulator). ATAK 5.6 has not
+been run.
 Model catalog: v13 (56 models, 3 aliases).
 
 ### Added

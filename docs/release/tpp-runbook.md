@@ -16,7 +16,7 @@ Current targets:
 |---|---|
 | Plugin version | `PLUGIN_VERSION` in `app/build.gradle` (first TPP release: `0.2.0`) |
 | Declared plugin API | `ATAK_VERSION` = `5.6.0` (`com.atakmap.app@5.6.0.CIV`), compiled against the 5.7 SDK |
-| Verified on | ATAK-CIV 5.7.0.15 (emulator, developer build). ATAK 5.6 has not been run |
+| Verified on | 0.2.0 TPP build: ATAK-CIV 5.7.0.17 release build on a phone (2026-11-20). Debug builds: ATAK-CIV 5.7.0.15 (emulator, developer build). ATAK 5.6 has not been run |
 | Flavor | `civ` only; TPP runs `assembleCivRelease` |
 | Source archive | `tpp/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip`, one root folder `atak-tw-vehicle-models/` (= `rootProject.name`; TPP names the APK after it) |
 | Public APK name | `ATAK-Plugin-TWVehicles-v<VERSION>-ATAK-<display>.apk`, e.g. `-ATAK-5.6+` |
@@ -92,10 +92,12 @@ check report, the source archive and `provenance-v<VERSION>.json`. It refuses a
 non-empty destination, a dirty or worktree source archive, a source commit
 other than `HEAD`, a version mismatch, and an unexpected APK signer.
 
-The expected signer is pinned in `tools/stage_tpp_release.py`. The value was
-taken from another plugin's TPP builds: **confirm it on the first bundle**. If
-TPP signs this plugin with a different certificate, verify it independently,
-pass `--expected-signer <SHA-256>` and update the constant.
+The expected signer is pinned in `tools/stage_tpp_release.py`. The first bundle
+for this plugin (0.2.0) confirmed it: the APK is signed by "TAK Product Center
+ATAK Untrusted Plugin Release" with the pinned SHA-256. If TPP ever signs with a
+different certificate, verify it independently, pass `--expected-signer
+<SHA-256>` and update the constant; users then have to uninstall before
+updating.
 
 ## 5. Release gate
 
@@ -112,7 +114,16 @@ python tools/acceptance.py --serial <SERIAL> --apk dist/release-v<VERSION>/ATAK-
 
 Confirm the plugin loads, all catalog models register, and a model pack
 imports. Record the ATAK version used. Until a 5.6 device has been run, state
-in the release notes that only 5.7.0.15 was verified.
+in the release notes which 5.7 versions were verified.
+
+On a phone in everyday use, prefer a manual check over the full acceptance
+run, which force-stops ATAK and places many test items. For 0.2.0 the manual
+check on ATAK-CIV 5.7.0.17 covered: `signature verified` and
+`Registered 56 vehicle models and 3 aliases` in the log, all 14 palettes
+(`tools/icon_sheet.py` missing=0), three models placed and deleted locally,
+and a test pack installed and removed. Nothing was sent from the device.
+Screenshots, cropped and blurred so they show no position or callsign, are in
+`docs/screenshots/`.
 
 ## 6. Tag and publish (optional, maintainer decides)
 

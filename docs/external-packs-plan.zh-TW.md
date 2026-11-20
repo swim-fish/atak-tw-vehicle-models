@@ -271,13 +271,13 @@ V3 至 V8 用的測試程式在分支 `spike/import-resolver`（worktree `atak-t
 
 建議順序（V1 至 V8 已完成）：S1 → S2 → S3 → S4 → S5 → S6 → S7 → S9 → S10 → S11。S11 可以提早用現有的外掛先送一次 TPP，及早確認原始碼包的要求。
 
-### S11 的現況（本機工具已備妥，尚未送 TPP）
+### S11 的現況（已送 TPP，正式版已在實機驗證）
 
 流程寫在 `docs/release/tpp-runbook.md`：凍結版本 → 檢查（`python tools/build_tpp_source.py --check-only`、以 JDK 17 執行 `gradlew :app:clean :app:assembleCivRelease`、`--verify-build`）→ 由維護者手動上傳到 tak.gov/user_builds → 以 `tools/stage_tpp_release.py` 整理回傳的檔案 → 在一般發行版 ATAK-CIV 上載入 TPP 簽章的 APK 並執行 `tools/acceptance.py` → 是否打 tag 與發布由維護者決定。
 
 已套用的決定：
 
-- **ATAK 版本。** `ATAK_VERSION` 維持 `5.6.0`（manifest 的 `atakApiVersion`）。實際載入只在 ATAK-CIV 5.7.0.15 驗證過，文件照實寫明。
+- **ATAK 版本。** `ATAK_VERSION` 維持 `5.6.0`（manifest 的 `atakApiVersion`）。TPP 簽章的 0.2.0 已在一般發行版 ATAK-CIV 5.7.0.17 的手機上驗證；偵錯版在模擬機的 ATAK-CIV 5.7.0.15 驗證。ATAK 5.6 尚未執行過。
 - **版本與名稱。** 第一個 TPP 正式版是 `v0.2.0`（`PLUGIN_VERSION` 不變）。公開的 APK 檔名為 `ATAK-Plugin-TWVehicles-v0.2.0-ATAK-<顯示版本>.apk`；原始碼包的根目錄是 `atak-tw-vehicle-models/`，與 `rootProject.name` 相同，TPP 以它命名 APK。
 - **Flavor。** 只保留 `civ`，移除 `mil`、`gov`、`xyz` 與 `src/gov` 的 sourceSet。
 - **簽章。** `app/build.gradle` 不再寫死 keystore 與密碼。正式版一律不簽章、不使用任何金鑰，TPP 送件是無金鑰版本，由 TPP 簽章；偵錯版預設使用 Android 的預設偵錯金鑰，也可以用選用的 `debug*` 指向其他金鑰。換了偵錯金鑰後，模擬機上原有的外掛要先解除安裝才能再安裝。
@@ -285,13 +285,17 @@ V3 至 V8 用的測試程式在分支 `spike/import-resolver`（worktree `atak-t
 
 原始碼包的內容：以 `git archive HEAD` 打包，排除 `docs/`、`tools/`、`blender/`、`dev/`、代理工具的資料夾、測試原始碼、`.mcp.json`、`Start-Blender-MCP.cmd` 與 `build.log`，保留 `app/src/main/assets/**` 與 `gradle/versions.gradle`。打包後檢查：沒有 Git LFS 指標檔、catalog 列出的模型全部在包內、都是有效的 ZIP 且 SHA-256 與 `catalog.json` 相同、沒有 keystore 與 `local.properties`、文字檔沒有本機路徑或密碼。`--worktree` 可以把尚未提交的工作目錄打包做預演，產物標為 dirty、檔名註明 NOT-FOR-UPLOAD，不能上傳。
 
+已驗證（2026-11-20）：
+
+- **送 TPP。** 原始碼包（約 5 MB，含實際的模型檔）被接受，TPP 建置成功，回傳檔含已簽章的 APK、R8 對照表與 Fortify 報告。
+- **簽章憑證。** APK 由「TAK Product Center ATAK Untrusted Plugin Release」簽章，SHA-256 與 `tools/stage_tpp_release.py` 預設的值相同。
+- **正式版在實機上執行。** 手機上的一般發行版 ATAK-CIV 5.7.0.17 接受簽章（log 有 `signature verified`），56 個模型與 3 個別名全部註冊，14 個類別的圖示完整（`tools/icon_sheet.py` missing=0），地圖上載入 3D 模型正常，測試模型包可以安裝與移除，全程沒有當機或無回應。截圖已裁切並模糊處理，放在 `docs/screenshots/`。
+
 仍未驗證：
 
-- 實際送 TPP：原始碼包的結構與大小是否被接受、TPP 建置能否連網取得相依套件、Gradle 版本是否相容。
-- TPP 端對 Git LFS 的處理：原始碼包已帶實際的模型檔，但 TPP 端是否另有限制（例如單檔或總大小）未知。
-- TPP 簽章的憑證：`tools/stage_tpp_release.py` 預設的憑證 SHA-256 取自另一個外掛的 TPP 建置，第一次收到本外掛的回傳檔時要確認。
-- 正式版（經 R8 縮減與重新封裝類別）的 APK 還沒有在任何 ATAK 上執行過；到目前為止的驗收都是偵錯版。
 - ATAK 5.6 上的執行。
+- 實機上傾斜地圖檢視 3D 模型的畫面：`adb` 只能模擬單指操作。
+- `tools/stage_tpp_release.py` 尚未正式執行：它要求原始碼包的 commit 等於 HEAD，而送件後又新增了只改 README 與 `.blend` 的 commit。
 
 ## 7. 未驗證項目
 
@@ -306,7 +310,7 @@ V3 至 V8 用的測試程式在分支 `spike/import-resolver`（worktree `atak-t
 | Import Manager 以 HTTP 網址匯入（`ImportRemoteFileTask`）時，目的檔 MD5 相同就略過、不呼叫 `beginImport()`，以及覆寫提示 | 重複匯入同一個包時的行為 | S5 的驗收；以每次不同的暫存路徑避開 |
 | 從 Data Packages 畫面刪除資料包時，會不會刪到外掛 `getDestinationPath()` 回傳的路徑 | 資料包來源的模型包會不會被誤刪 | S5 的驗收 |
 | 裝置啟用加密儲存時，手動放入 `import/` 的檔案能否讀取 | 階段一在這類裝置的可用性 | 需要有該設定的裝置 |
-| TPP 的提交規則：原始碼包的結構與大小限制、建置時能否連網、每個 ATAK 版本是否各建一份、Git LFS 檔案的處理（原始碼包已改帶實際的模型檔，見 S11 的現況） | S11 的做法與發布流程 | 登入 tak.gov 查閱 TPP 頁面的說明，並用 `tools/build_tpp_source.py` 產生的原始碼包試送一次 |
+| TPP 的提交規則：每個 ATAK 版本是否各建一份（原始碼包的結構、大小與建置已在 0.2.0 送件時確認可行，見 S11 的現況） | 是否要為 ATAK 5.6 另外送件 | 查閱 tak.gov TPP 頁面的說明，或在 5.6 裝置上試裝 |
 | TPP 簽章的 APK 在一般發行版 ATAK-CIV 上載入 | 正式版能否使用 | S11，需要實體裝置或安裝發行版 ATAK 的模擬機 |
 | 實體裝置、裝置之間互傳、ATAK 5.6 | 發布前要補 | 不在本計畫的模擬機驗收內 |
 
