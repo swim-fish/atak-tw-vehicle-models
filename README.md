@@ -91,7 +91,19 @@ The refinement rules (`RULES`, per-model `OVERRIDES`) live in `tools/blender_ref
 The `.blend` files are outputs: every build regenerates them, so an edit made only in a
 `.blend` is lost. Move it into the scripts instead. They are tracked with Git LFS and
 keep the Bevel and Weighted Normal modifiers editable on `Body`; the `Export` object
-(hidden) is the applied, baked mesh that ships.
+is the applied, baked mesh that ships.
+
+After the Blender stage, `tools/blender_present.py` sets up each saved `.blend` for
+viewing: the `Export` mesh is shown 1 m to the side of the editable `Source` objects,
+`#rrggbb` materials get that colour as their viewport colour, and the 3D views use Solid
+shading with Texture colour, so the painted atlas shows when the file opens. It runs
+after the shipped data is written and never changes it (the archives stay
+byte-identical). To update `.blend` files that a build reused, run it directly:
+
+```
+blender --background --factory-startup --python-exit-code 1 \
+    --python tools/blender_present.py -- blender/police/tw-police-car.blend [...]
+```
 
 **Blender** 4.2 or later is required (tested with 5.3.0; every model of catalog 13 was
 refined with it). The build looks for

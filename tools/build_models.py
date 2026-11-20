@@ -46,6 +46,9 @@ OUT = ROOT / "app" / "src" / "main" / "assets" / "tw_vehicle_models"
 BLEND_DIR = ROOT / "blender"
 WORK = ROOT / "build" / "blender_stage"
 REFINE_SCRIPT = Path(__file__).resolve().parent / "blender_refine.py"
+# Viewer settings for the saved .blend (colour, Export shown); not part of the stamp,
+# because it never changes the shipped data
+PRESENT_SCRIPT = Path(__file__).resolve().parent / "blender_present.py"
 
 # Bump whenever an archive or a name changes: the plugin re-extracts the archives and
 # clears the cached palette icons when this differs from the installed version.
@@ -152,8 +155,19 @@ def run_refine(exe, model_id, blend_path, renders, threads):
     log = WORK / "logs" / f"{model_id}.log"
     r = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
                        errors="replace", timeout=3600)
-    log.write_text(r.stdout + "\n--- stderr ---\n" + r.stderr, encoding="utf-8")
-    return r.returncode == 0 and (WORK / "refined" / f"{model_id}.json").is_file(), log
+    out = r.stdout + "\n--- stderr ---\n" + r.stderr
+    ok = r.returncode == 0 and (WORK / "refined" / f"{model_id}.json").is_file()
+    if ok:
+        # Viewer settings for the saved .blend only; the shipped data is already written
+        p = subprocess.run([str(exe), "--background", "--factory-startup",
+                            "--python-exit-code", "1", "--python", str(PRESENT_SCRIPT),
+                            "--", str(Path(blend_path).resolve())],
+                           capture_output=True, text=True, encoding="utf-8",
+                           errors="replace", timeout=600)
+        out += "\n--- present ---\n" + p.stdout + "\n--- stderr ---\n" + p.stderr
+        ok = p.returncode == 0
+    log.write_text(out, encoding="utf-8")
+    return ok, log
 
 
 # ---- checks -------------------------------------------------------------------------
