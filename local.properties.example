@@ -2,3 +2,21 @@
 sdk.dir=<ANDROID_SDK>
 takdev.plugin=<ATAK_CIV_SDK>/atak-gradle-takdev.jar
 sdk.path=<ATAK_CIV_SDK>
+
+# Release builds are always unsigned (keyless): TPP signs them downstream.
+# There is no release signing setting.
+
+# Optional debug signing. Without these keys debug builds use Android's default
+# debug keystore (~/.android/debug.keystore). Set them only to keep signing
+# with another key, so `adb install -r` can update an APK already installed
+# with that key.
+# debugStoreFile=<PATH_TO_DEBUG_KEYSTORE>
+# debugStorePassword=<PASSWORD>
+# debugKeyAlias=<ALIAS>
+# debugKeyPassword=<PASSWORD>
+
+# Optional: artifacts.tak.gov credentials, only for
+# `python tools/build_tpp_source.py --verify-build` (the TPP-equivalent build).
+# takrepo.url=https\://artifacts.tak.gov/artifactory/maven
+# takrepo.user=<TAK_GOV_USER>
+# takrepo.password=<ARTIFACTS_TAK_GOV_TOKEN>

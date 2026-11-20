@@ -1,6 +1,6 @@
 # 外部模型包實作計畫（階段一＋階段二＋`tak://` 下載）
 
-狀態：計畫，尚未實作。基準是 commit `3b66eb8`（目錄 v11，55 個模型）。使用者已做的決定與仍待確認的事項彙整在第 8 節。
+狀態：V1 至 V8 已驗證，S1、S2 已實作（未 commit）。計畫寫成時的基準是 commit `3b66eb8`（目錄 v11，55 個模型）；目前是 `7431e8b`（目錄 v13，56 個模型）。使用者已做的決定與仍待確認的事項彙整在第 8 節。
 
 目標：外掛套件的 APK 固定不變，新增或更新模型改由「模型包」匯入。使用者可以把模型包放進資料夾、從 Import Manager 或資料包匯入，或點一個 `tak://` 網址讓 ATAK 下載後匯入。
 
@@ -32,15 +32,16 @@ tak://com.atakmap.app/import?url=https%3A%2F%2Fexample.com%2Fpacks%2Ftw-vehicles
 
 | 項目 | 行為 | 依據 |
 |---|---|---|
-| 使用者確認 | 跳出對話框顯示完整下載網址，按「是」才下載 | [原始碼] `ImportExportMapComponent` |
-| 通訊協定 | `http` 與 `https` 都接受，程式沒有限制；manifest 設定 `usesCleartextTraffic="true"` | [原始碼]；5.7 的 manifest [未驗證] |
+| 使用者確認 | 跳出對話框顯示完整下載網址（標題 Import，按鈕 No／Yes，不可取消），按「是」才下載；按「否」完全不下載 | [原始碼]；[實測] V1 |
+| 通訊協定 | 明文 `http` 可用。`https` 走 ATAK 的 `CentralTrustManager`，自簽憑證會握手失敗，使用者只看到通知「Remote File Download Failed」，沒有信任憑證的選項；伺服器須使用系統或 ATAK 信任的 CA 憑證 | [實測] V1、V2 |
 | 主機限制 | 沒有允許清單，任何主機都可以 | [原始碼] |
 | 大小限制 | 沒有。整個回應直接寫入檔案 | [原始碼] `ImportFileDownloader` |
 | TAK Server | 下載主機等於已連線的 TAK Server 且為 `https`、連接埠 8443 時，使用該連線的用戶端憑證 | [原始碼] |
 | 其他主機 | 一般 `URLConnection`，支援 ATAK 的 HTTP 驗證處理 | [原始碼] |
-| 落地位置 | `atak/tmp/`，檔名取網址路徑的最後一段；回應的 Content-Type 若對應到已知類型，會在檔名後面再加上該類型的副檔名 | [原始碼] |
-| 下載後 | 交給 `ImportFileTask`，由所有匯入處理器（內建＋外掛以 `addImporterClass()` 註冊的）依序比對，符合者負責匯入 | [原始碼]；[5.7 SDK] 有 `addImporterClass` 與 `gov.tak.api.importfiles.ImportResolver` |
-| 資料包 | 資料包（Mission Package）解開後，內容檔案也交給同一組匯入處理器 | [原始碼] `MissionPackageExtractor` |
+| 落地位置 | `atak/tmp/`，檔名取網址路徑的最後一段。5.7 與原始碼不同：檔名已有副檔名時不會因 Content-Type 而改變（`test.twvm` 以 `application/zip` 提供仍是 `test.twvm`）；沒有副檔名時才依 Content-Type 補上（`pack`＋`application/zip` → `pack.zip`）。`atak/tmp/` 由 ATAK 在啟動與退出時清空，匯入結束時不會刪除 | [實測] V2、V8 |
+| 下載後 | 交給 `ImportFileTask`，所有符合的匯入處理器都會收集起來（多個時可能讓使用者選），再依序呼叫 `beginImport()`，第一個回傳 true 的生效。依副檔名的內建處理器先比對，外掛處理器排在其後、在 Layers 與「純 zip 當資料包」的備援處理器之前 | [實測] V3 |
+| 外掛註冊 | 繼承 `gov.tak.api.importfiles.ImportResolver`，在 `onStart()` 以 `ImportExportMapComponent.getInstance().addImporterClass(resolver)` 註冊，`onStop()` 以 `removeImporterClass(resolver)` 移除。升級或解除安裝外掛時會正常移除 | [實測] V3 |
+| 資料包 | 由內建資料包處理器解開，外掛處理器收到的是解開後的檔案（`datapackage/files/<uid>/…/*.twvm`，旗標 `IMPORT_COPY`）。ATAK 會把外掛 `getDestinationPath()` 回傳的路徑記為這份資料包的內容位置 | [實測] V5 |
 
 結論：**不需要外掛自己下載**。外掛只要註冊一個匯入處理器，認得模型包，內建的 `tak://com.atakmap.app/import`、Import Manager 與資料包三條路都會把檔案交給它。
 
@@ -115,14 +116,14 @@ catalog.json           與現行 APK 內的格式相同
 | 取代的單位 | 單一模型。被取代的包的其他模型照常註冊 |
 | 註冊動作 | 對被取代的模型呼叫 `removeVehicle()`，再以新包的檔案 `addVehicle()`。同一個「類別／名稱」任何時候只有一筆註冊 |
 | 縮圖失效 | 縮圖路徑是 `.iconcache/<類別>/<zip 主檔名>.png`。被取代模型的縮圖一律刪除；新模型的檔名若相同也刪除，讓 ATAK 重算 |
-| 既有地圖項目 | 只記「類別／名稱」，所以會改用新模型。是否要重啟才換，見 V6 |
+| 既有地圖項目 | 只記「類別／名稱」，但執行中的項目各自持有一份模型資訊，不會自動換（V6）。外掛在註冊變動後，掃描地圖上的項目，對受影響的「類別／名稱」呼叫 `VehicleModel.setVehicleInfo()`，立即換成新模型 |
 | 告知使用者 | 安裝完成的通知列出被取代的模型數與名稱（過多時只列前幾個與總數） |
 | 記錄 | `packs/state.json` 記錄每個包的 id、版本、安裝順序與安裝時間，以及每一筆取代：類別／名稱、被取代的包 id 與版本、取代者的包 id 與版本。log 每筆寫一行 `Override <類別/名稱>: <舊包>@<版本> -> <新包>@<版本>` |
-| 回復 | 移除取代者的那一包（S9 的畫面提供「移除」，或刪除 `packs/<包id>/` 後重新載入外掛）。外掛重新依安裝順序註冊，被取代的模型自動恢復：內建模型在 APK 內，其他外部包仍在 `packs/` |
+| 回復 | 移除取代者的那一包（S9 的畫面提供「移除」，或刪除 `packs/<包id>/` 後重新載入外掛）。外掛重新依安裝順序註冊，被取代的模型自動恢復：內建模型在 APK 內，其他外部包仍在 `packs/`。地圖上的既有項目同樣要由外掛主動更新；只重新載入外掛時，它們會停在被取代的版本，直到 ATAK 重啟（V6） |
 
-**外部包之間是否也能互相取代，待使用者確認。** 使用者的原話是「名稱衝突規則 可以外部強制取代」，沒有明說對象是否包含其他外部包。本計畫暫定「可以」（上表），兩種做法的差異如下：
+**已決定：外部包之間也可以互相取代，後安裝者生效**（上表）。當時比較的兩種做法如下，保留作為紀錄：
 
-| | 外部包之間也可取代（暫定） | 外部包只能取代內建模型 |
+| | 外部包之間也可取代（採用） | 外部包只能取代內建模型 |
 |---|---|---|
 | 行為 | 後安裝者生效，一律成功 | 與另一個外部包同名時，後到的那一包整包拒絕 |
 | 優點 | 規則單一；任何單位都能發布修正包 | 不會有兩個來源互相蓋掉而使用者沒注意到 |
@@ -164,7 +165,7 @@ APK 的簽章不受影響：正式版 APK 仍走 TPP（5.1 節），那確保的
 | 取代記錄 | 既有設計（3.1 節） | `packs/state.json` 與 log 的 `Override` 行記錄每一筆取代：哪個模型、被哪一包的哪個版本取代 |
 | 一鍵移除回復 | 既有設計（3.1 節、S9） | 在已安裝的包一覽中移除取代者那一包，被取代的模型自動恢復 |
 | 匯入前的摘要確認 | 已決定，列入必做（S5） | 驗證通過後、套用前，先顯示包 id、版本、將新增的模型與「將被取代」的模型（與被取代者的包 id 和版本），由使用者按「安裝」才套用，按「取消」就不動任何東西。見下方說明 |
-| 只允許取代內建模型 | 待使用者確認（3.1 節） | 外部包之間不得互相取代，可減少「兩個來源互相蓋掉而沒人注意」的情況，但不影響外部包取代內建模型 |
+| 只允許取代內建模型 | 不採用（3.1 節：外部包之間也可取代） | 原本可減少「兩個來源互相蓋掉而沒人注意」的情況；改由摘要確認列出被取代模型所屬的包與版本，以及取代記錄來補足 |
 
 實際的防線主要在發布管道：使用者只匯入來自已知來源的連結或資料包。
 
@@ -175,7 +176,7 @@ APK 的簽章不受影響：正式版 APK 仍走 TPP（5.1 節），那確保的
 
 | 入口 | 確認方式 |
 |---|---|
-| Import Manager、資料包、`tak://` | 匯入處理器的 `beginImport()` 只做 `preparePack()` 後立即返回，再在 UI 執行緒顯示摘要對話框；不在 `beginImport()` 內等待使用者。檔案先複製出 `atak/tmp/`，以免 ATAK 在匯入結束後清掉原檔 [未驗證，V8] |
+| Import Manager、資料包、`tak://` | 匯入處理器的 `beginImport()` 只做 `preparePack()` 後立即返回，再在 UI 執行緒顯示摘要對話框；不在 `beginImport()` 內等待使用者。檔案先複製到 `packs/.staging/<每次不同的名稱>.twvm`：`atak/tmp/` 會在 ATAK 重啟時清空，資料包內容與 Import Manager 選的使用者檔案也不屬於外掛。外掛不刪除、不搬移來源檔 [實測，V8] |
 | 階段一的 `import/` 資料夾 | 放檔的是管理者或 MDM，外掛啟動時同樣顯示摘要對話框，使用者確認後才安裝。地圖畫面還沒準備好時，延後到可顯示對話框再問 |
 
 摘要中有「將被取代」的模型時，對話框以醒目方式列出，並標明取代後可在已安裝的包一覽（S9）移除回復。驗證失敗或版本不高於已安裝版本的包不會走到確認這一步，直接通知拒絕原因。
@@ -185,10 +186,10 @@ APK 的簽章不受影響：正式版 APK 仍走 TPP（5.1 節），那確保的
 | 來源 | 網址形式 | 說明 |
 |---|---|---|
 | 一般 HTTPS 伺服器 | `https://example.com/packs/tw-vehicles-12.twvm` | 最單純。路徑最後一段就是檔名，副檔名保留。回應的 Content-Type 建議用 `application/octet-stream`，避免 ATAK 在檔名後面加上 `.zip` |
-| TAK Server 檔案 | `https://<server>:8443/Marti/sync/content?hash=<sha256>` | 已連線時會用用戶端憑證。路徑最後一段是 `content`，沒有副檔名，匯入處理器必須能靠內容辨認。是否會先被內建處理器接走 [未驗證] |
-| TAK Server 資料包 | 把 `.twvm` 放進資料包，由伺服器或聯絡人傳送 | 不需要 `tak://`。解開後交給同一組匯入處理器 [原始碼]，端到端 [未驗證] |
+| TAK Server 檔案 | `https://<server>:8443/Marti/sync/content?hash=<sha256>` | 已連線時會用用戶端憑證。路徑最後一段是 `content`，沒有副檔名，匯入處理器必須能靠內容辨認。靠內容辨認在 V3 已確認可行，但未在真的 TAK Server 上測過 [未驗證] |
+| TAK Server 資料包 | 把 `.twvm` 放進資料包，由伺服器或聯絡人傳送 | 不需要 `tak://`。解開後交給外掛處理器 [實測，V5；以 `tak://` 匯入資料包測試，未經 TAK Server 傳送] |
 
-`tak://` 連結可以放在網頁、訊息或 QR code。ATAK 沒有執行時，點連結會先啟動 ATAK；外掛是否已在廣播送出前載入並註冊好匯入處理器 [未驗證]。
+`tak://` 連結可以放在網頁、訊息或 QR code。ATAK 沒有執行時，點連結會先啟動 ATAK，等外掛載入並註冊好匯入處理器後才處理網址 [實測，V4]。使用 HTTPS 時，伺服器必須用系統或 ATAK 信任的憑證；自簽憑證會下載失敗 [實測，V2]。
 
 三種來源都由 ATAK 內建機制處理，外掛不區分，也不需要為個別來源寫程式。
 
@@ -232,12 +233,27 @@ APK 的簽章不受影響：正式版 APK 仍走 TPP（5.1 節），那確保的
 
 V1 到 V5、V8 決定階段二的做法；V6、V7 決定「更新後要不要提示重啟」。
 
+### 驗證結果（2026-11-19，ATAK-CIV 5.7.0.15，emulator-5554）
+
+V3 至 V8 用的測試程式在分支 `spike/import-resolver`（worktree `atak-tw-vehicle-models-spike`，未 commit），不在 `master`。過程中沒有 crash、ANR 或低記憶體事件。
+
+| 編號 | 結果 | 對計畫的影響 |
+|---|---|---|
+| V1 | 通過。確認對話框（No／Yes，不可取消）→ 下載到 `atak/tmp/v1-test.kml` → `ImportFileTask` 匯入，KML 出現在 Overlay Manager。按「否」完全不下載 | 1.2 節維持 |
+| V2 | 明文 HTTP 可用。自簽 HTTPS 握手失敗，只有一則「Remote File Download Failed」通知。網址檔名已有副檔名時不受 Content-Type 影響；沒有副檔名才補 | 1.2 節已改；文件要寫明 HTTPS 須用受信任的憑證 |
+| V3 | 通過。`test.twvm`（`application/octet-stream` 或 `application/zip`）與無副檔名的 `/pack`（落地為 `pack.zip`）都只有外掛處理器符合；後者靠內容（ZIP 根目錄有 `pack.json`）辨認，資料包備援處理器主動讓出 | `match()` 同時看副檔名與內容 |
+| V4 | 通過。ATAK 冷啟動時會等外掛載入、處理器註冊完成後才處理待處理的網址 | 不需要延後處理 |
+| V5 | 通過。資料包內的 `.twvm` 解開後交給外掛處理器（`IMPORT_COPY`）。ATAK 把 `getDestinationPath()` 回傳的路徑記為資料包內容 | `getDestinationPath()` 要回傳每次不同的暫存路徑，安裝或取消後刪除 |
+| V8 | 通過。`beginImport()` 複製檔案後立即回傳 true，再送到 UI 執行緒顯示對話框，各條路都正常。ATAK 不會在匯入後刪除原檔，`atak/tmp/` 在 ATAK 重啟時清空。即使旗標是 `IMPORT_MOVE`，ATAK 也不會替處理器搬移來源檔。處理器只回傳 true 時，ATAK 不顯示任何成功訊息 | 外掛自行發通知（或呼叫 `onFileSorted`／`notifyImportListeners`）；不刪除使用者自己選的來源檔 |
+| V6 | 只在 `VehicleModelCache` 執行 `removeVehicle()`／`addVehicle()`，已放在地圖上的項目不會換（平移、縮放都不會），因為每個項目自己持有一份 `VehicleModelInfo`。對受影響項目呼叫 `VehicleModel.setVehicleInfo(新 info)` 後立即換成新模型。重啟 ATAK、或收到同一 uid 的新 CoT 也會換。執行中重新載入外掛後，所有既有項目仍指向舊的 info | S6 由外掛主動更新地圖項目，不需要「重啟才生效」的提示；3.1 節的回復也要做同樣的更新 |
+| V7 | 通過。內容改變的模型只刪除它自己的縮圖，開啟面板時重算；其他縮圖的時間與雜湊都不變。執行中重新載入與重啟 ATAK 結果相同。改用不同主檔名的 ZIP 時，ATAK 產生新縮圖，舊的變成孤兒，下次啟動由現有清理機制刪除 | 現有的單一縮圖失效做法正確 |
+
 ### 階段一：資料夾掃描
 
 | 步驟 | 內容 | 要改的檔案 | 驗收 |
 |---|---|---|---|
-| S1 | 模型包建置：`build_models.py --pack OUT.twvm` 輸出 `pack.json`、`catalog.json`、模型 ZIP。不簽章（4.1 節），不需要簽章工具 | `tools/build_models.py`、`README.md` | 主機上解開檢查結構與雜湊；同樣輸入重建，內容相同 |
-| S2 | 外掛重構：把「讀目錄、解壓、註冊、清理」抽成與來源無關的類別，`builtin` 走同一條路。行為不變 | `TwVehicleModelsPlugin.java`、`PackRegistry.java`（新） | `acceptance.py --incremental` 全過；log 仍是「Registered 55 … catalog v11」 |
+| S1 | 模型包建置：`tools/make_pack.py OUT.twvm` 從已建好的 assets 輸出 `pack.json`、`catalog.json`、模型 ZIP（不放進 `build_models.py`，以免誤觸 Blender 重建）；`tools/verify_pack.py` 實作第 4 節的檢查，作為 Java 版的參考。不簽章（4.1 節）。**已完成（未 commit）** | `tools/make_pack.py`（新）、`tools/verify_pack.py`（新）、`README.md` | 主機上解開檢查結構與雜湊；同樣輸入重建，內容相同 |
+| S2 | 外掛重構：把「讀目錄、解壓、註冊、清理」抽成與來源無關的類別（`PackRegistry`＋`ModelSource`，內建目錄為 `AssetModelSource`），`builtin` 走同一條路。行為不變；縮圖清理改依所有來源目錄的聯集，讓 S3 的外部包與內建共用類別。**已實作（未 commit）** | `TwVehicleModelsPlugin.java`、`PackRegistry.java`、`ModelSource.java`、`AssetModelSource.java`（新） | `acceptance.py --incremental` 全過；log 仍是「Registered 56 vehicle models and 3 aliases (catalog v13)」 |
 | S3 | `PackInstaller`：第 3、4 節的驗證、版本比較、解開、強制取代（3.1 節）與 `state.json`；啟動時處理 `import/` 與 `packs/` | `PackInstaller.java`（新，`preparePack()`／`commitPack()`）、`PackVerifier.java`（新）、`PackConfirmDialog.java`（新，摘要確認）、`TwVehicleModelsPlugin.java` | 以 `adb push` 放入一個含 1 個新模型的包，重新載入外掛：出現摘要確認，按「取消」後什麼都沒變、暫存檔已刪；再載入一次按「安裝」：模型出現、縮圖產生、以 CoT 放置成功。再放入版本較低的包、雜湊錯誤的包、含 `../` 路徑的包、超過大小的包：全部被拒絕，既有模型不受影響。另放入一個與內建模型同名的包：摘要確認列出「將被取代」的模型，確認後該模型被取代、縮圖重算、log 有 `Override` 行；重啟後仍是新模型；移除該包後恢復內建模型 |
 | S4 | 驗收腳本支援模型包：`acceptance.py --pack FILE` 推送後檢查；基準檔依包 id 區分 | `tools/acceptance.py`、`tools/send_test_cot.py` | 腳本對 S3 的情境全過 |
 
@@ -245,31 +261,52 @@ V1 到 V5、V8 決定階段二的做法；V6、V7 決定「更新後要不要提
 
 | 步驟 | 內容 | 要改的檔案 | 驗收 |
 |---|---|---|---|
-| S5 | 註冊匯入處理器（`.twvm`，並依 V3 的結果決定是否也靠內容辨認）。`beginImport()` 呼叫 `preparePack()` 後返回，再顯示摘要確認（依 V8 的結果），確認後 `commitPack()`；成功或失敗都以通知告知使用者 | `PackImportResolver.java`（新）、`TwVehicleModelsPlugin.java` | 用 Import Manager 選取裝置上的 `.twvm`：出現摘要確認，取消不安裝、確認後安裝成功；壞包不出現確認，直接被拒絕並看到原因 |
-| S6 | 執行中重新註冊：安裝後立即 `removeVehicle()`／`addVehicle()`，依 V6 的結果決定是否提示重啟 | `PackRegistry.java` | 匯入後不重啟 ATAK，新模型出現在面板；既有項目的表現符合 V6 的記錄 |
+| S5 | 註冊匯入處理器：`match()` 認 `.twvm` 副檔名或 ZIP 根目錄有 `pack.json`（V3）；`getDestinationPath()` 回傳每次不同的暫存路徑；`beginImport()` 複製到暫存、呼叫 `preparePack()` 後立即回傳 true，再在 UI 執行緒顯示摘要確認（V8），確認後 `commitPack()`，取消或完成後刪除暫存檔；不動來源檔。成功或失敗都由外掛發通知 | `PackImportResolver.java`（新）、`TwVehicleModelsPlugin.java` | 用 Import Manager 選取裝置上的 `.twvm`：出現摘要確認，取消不安裝、確認後安裝成功；壞包不出現確認，直接被拒絕並看到原因。另測：無副檔名網址、資料包內的包、ATAK 未執行時點 `tak://`、重複匯入同一個包、Import Manager 以 HTTP 網址匯入、從 Data Packages 畫面刪除資料包 |
+| S6 | 執行中重新註冊：安裝、移除或外掛重新載入後，`removeVehicle()`／`addVehicle()`，再掃描 `MapView.getRootGroup()` 的項目，對本外掛受影響的「類別／名稱」呼叫 `VehicleModel.setVehicleInfo(cache 中的新 info)`。不需要「重啟才生效」的提示（V6） | `PackRegistry.java` | 匯入後不重啟 ATAK：新模型出現在面板，地圖上已放置的同名項目立即換成新外觀；移除該包後立即恢復；外掛在 ATAK 執行中重新安裝後，既有項目指向目前註冊的模型 |
 | S7 | `tak://` 下載：不寫下載程式，使用內建的 `tak://com.atakmap.app/import?url=`。提供產生連結與 QR code 的工具，並寫明伺服器的 Content-Type 要求 | `tools/make_link.py`（新）、`README.md` | 主機開靜態伺服器，用 `am start … -d "tak://…"` 觸發：確認對話框、下載、安裝、模型可用。再以資料包驗一次 |
 | S8 | **不做**（已決定）。原本是外掛自訂 `tak://` 動作並自行下載；下載改為完全交給 ATAK 內建機制 | — | — |
 | S9 | 已安裝的包一覽：在 log 與一個簡單畫面列出包 id、版本、安裝順序、模型數與取代記錄，並提供「移除」，方便比對各裝置的版本與回復取代 | 外掛新增工具列項目或設定頁 | 畫面顯示的內容與 `packs/state.json` 一致；移除取代者後，被取代的模型恢復 |
 | S10 | 文件：模型包格式、版本規則、發布流程、連結格式；寫明模型包不簽章、只應匯入已知來源的包；更新 `atak_docs` 規劃文件第九節 | `README.md`、`atak_docs/docs/atak-3d-models/vehicle-model-requirements.zh-TW.md` | 文件與實作一致；`mkdocs build --strict` 通過 |
-| S11 | 正式版：準備提交給 TPP 的原始碼包（含實際的模型 ZIP、不含 `local.properties` 與任何私鑰），提交、下載已簽章的 APK | `tools/make_tpp_source.py`（新）、`README.md` | 這一步不在模擬機上：開發版 ATAK 不檢查簽章，無法代表正式版。需要一台安裝一般發行版 ATAK-CIV 的裝置，確認外掛載入、55 個模型註冊、模型包可匯入 |
+| S11 | 正式版：準備提交給 TPP 的原始碼包（含實際的模型 ZIP、不含 `local.properties` 與任何私鑰），提交、下載已簽章的 APK | `tools/build_tpp_source.py`、`tools/check_tpp_exclusions.py`、`tools/stage_tpp_release.py`（新）、`docs/release/tpp-runbook.md`（新）、`app/build.gradle`、`app/proguard-gradle.txt`、`local.properties.example`、`README.md` | 這一步不在模擬機上：開發版 ATAK 不檢查簽章，無法代表正式版。需要一台安裝一般發行版 ATAK-CIV 的裝置，確認外掛載入、catalog 內 56 個模型全部註冊、模型包可匯入 |
 
-建議順序：V1 至 V5、V8 → S1 → S2 → S3 → S4 → V6、V7 → S5 → S6 → S7 → S9 → S10 → S11。S11 可以提早用現有的外掛先送一次 TPP，及早確認原始碼包的要求。
+建議順序（V1 至 V8 已完成）：S1 → S2 → S3 → S4 → S5 → S6 → S7 → S9 → S10 → S11。S11 可以提早用現有的外掛先送一次 TPP，及早確認原始碼包的要求。
+
+### S11 的現況（本機工具已備妥，尚未送 TPP）
+
+流程寫在 `docs/release/tpp-runbook.md`：凍結版本 → 檢查（`python tools/build_tpp_source.py --check-only`、以 JDK 17 執行 `gradlew :app:clean :app:assembleCivRelease`、`--verify-build`）→ 由維護者手動上傳到 tak.gov/user_builds → 以 `tools/stage_tpp_release.py` 整理回傳的檔案 → 在一般發行版 ATAK-CIV 上載入 TPP 簽章的 APK 並執行 `tools/acceptance.py` → 是否打 tag 與發布由維護者決定。
+
+已套用的決定：
+
+- **ATAK 版本。** `ATAK_VERSION` 維持 `5.6.0`（manifest 的 `atakApiVersion`）。實際載入只在 ATAK-CIV 5.7.0.15 驗證過，文件照實寫明。
+- **版本與名稱。** 第一個 TPP 正式版是 `v0.2.0`（`PLUGIN_VERSION` 不變）。公開的 APK 檔名為 `ATAK-Plugin-TWVehicles-v0.2.0-ATAK-<顯示版本>.apk`；原始碼包的根目錄是 `atak-tw-vehicle-models/`，與 `rootProject.name` 相同，TPP 以它命名 APK。
+- **Flavor。** 只保留 `civ`，移除 `mil`、`gov`、`xyz` 與 `src/gov` 的 sourceSet。
+- **簽章。** `app/build.gradle` 不再寫死 keystore 與密碼。正式版一律不簽章、不使用任何金鑰，TPP 送件是無金鑰版本，由 TPP 簽章；偵錯版預設使用 Android 的預設偵錯金鑰，也可以用選用的 `debug*` 指向其他金鑰。換了偵錯金鑰後，模擬機上原有的外掛要先解除安裝才能再安裝。
+- **`-repackageclasses`。** 改成 `app/proguard-gradle.txt` 內的固定值 `atakplugin.twvehicles`，不再於建置時產生被 Git 忽略的檔案，原始碼包因此與本機建置一致。`rootProject.name` 含連字號，不能當套件名稱。
+
+原始碼包的內容：以 `git archive HEAD` 打包，排除 `docs/`、`tools/`、`blender/`、`dev/`、代理工具的資料夾、測試原始碼、`.mcp.json`、`Start-Blender-MCP.cmd` 與 `build.log`，保留 `app/src/main/assets/**` 與 `gradle/versions.gradle`。打包後檢查：沒有 Git LFS 指標檔、catalog 列出的模型全部在包內、都是有效的 ZIP 且 SHA-256 與 `catalog.json` 相同、沒有 keystore 與 `local.properties`、文字檔沒有本機路徑或密碼。`--worktree` 可以把尚未提交的工作目錄打包做預演，產物標為 dirty、檔名註明 NOT-FOR-UPLOAD，不能上傳。
+
+仍未驗證：
+
+- 實際送 TPP：原始碼包的結構與大小是否被接受、TPP 建置能否連網取得相依套件、Gradle 版本是否相容。
+- TPP 端對 Git LFS 的處理：原始碼包已帶實際的模型檔，但 TPP 端是否另有限制（例如單檔或總大小）未知。
+- TPP 簽章的憑證：`tools/stage_tpp_release.py` 預設的憑證 SHA-256 取自另一個外掛的 TPP 建置，第一次收到本外掛的回傳檔時要確認。
+- 正式版（經 R8 縮減與重新封裝類別）的 APK 還沒有在任何 ATAK 上執行過；到目前為止的驗收都是偵錯版。
+- ATAK 5.6 上的執行。
 
 ## 7. 未驗證項目
 
 | 項目 | 影響 | 由哪一步釐清 |
 |---|---|---|
-| 5.7 的匯入流程是否與 5.5.1.10 原始碼相同（確認對話框、落地位置、檔名規則） | 階段二的整體做法 | V1 |
-| 5.7 是否仍允許明文 HTTP | 文件與連結的要求 | V2 |
-| 外掛的匯入處理器能否拿到下載的檔案；內建處理器會不會先接走；Content-Type 對檔名的影響 | 副檔名與伺服器設定 | V3 |
-| ATAK 未執行時點連結，外掛是否來得及註冊 | 使用說明，或需要外掛補做延後處理 | V4 |
-| 資料包端到端 | 是否把資料包列為正式的發布方式 | V5 |
-| 執行中替換已載入的模型是否不必重啟 | 是否提示重啟 | V6 |
-| 單一縮圖重算 | 更新後的面板是否正確 | V7 |
-| 匯入處理器先返回、再顯示摘要確認是否可行；ATAK 是否在匯入後刪除 `atak/tmp/` 的原檔 | 摘要確認在階段二的做法 | V8 |
-| TAK Server `Marti/sync/content` 下載的檔名沒有副檔名時的行為 | 是否支援這種網址 | V3 之後另測，需要可用的 TAK Server |
+已由 V1 至 V8 釐清而移出本表的項目：5.7 匯入流程、明文 HTTP、匯入處理器能否拿到檔案、ATAK 未執行時點連結、資料包端到端、先返回再確認、`atak/tmp/` 何時清空、執行中替換模型、單一縮圖重算（結果見第 6 節）。
+
+| 項目 | 影響 | 由哪一步釐清 |
+|---|---|---|
+| ZIP 內容改變但縮圖沒刪時，面板是否繼續顯示舊縮圖（依快取以主檔名為鍵推斷是，未實測） | 是否一定要在換檔時刪縮圖（目前設計已刪） | S3 的驗收 |
+| TAK Server `Marti/sync/content` 下載：靠內容辨認在 V3 已確認可行（無副檔名網址），但未在真的 TAK Server 上測過 | 是否支援這種網址 | 需要可用的 TAK Server |
+| Import Manager 以 HTTP 網址匯入（`ImportRemoteFileTask`）時，目的檔 MD5 相同就略過、不呼叫 `beginImport()`，以及覆寫提示 | 重複匯入同一個包時的行為 | S5 的驗收；以每次不同的暫存路徑避開 |
+| 從 Data Packages 畫面刪除資料包時，會不會刪到外掛 `getDestinationPath()` 回傳的路徑 | 資料包來源的模型包會不會被誤刪 | S5 的驗收 |
 | 裝置啟用加密儲存時，手動放入 `import/` 的檔案能否讀取 | 階段一在這類裝置的可用性 | 需要有該設定的裝置 |
-| TPP 的提交規則：原始碼包的結構與大小限制、建置時能否連網、每個 ATAK 版本是否各建一份、Git LFS 檔案的處理 | S11 的做法與發布流程 | 登入 tak.gov 查閱 TPP 頁面的說明，並用現有外掛試送一次 |
+| TPP 的提交規則：原始碼包的結構與大小限制、建置時能否連網、每個 ATAK 版本是否各建一份、Git LFS 檔案的處理（原始碼包已改帶實際的模型檔，見 S11 的現況） | S11 的做法與發布流程 | 登入 tak.gov 查閱 TPP 頁面的說明，並用 `tools/build_tpp_source.py` 產生的原始碼包試送一次 |
 | TPP 簽章的 APK 在一般發行版 ATAK-CIV 上載入 | 正式版能否使用 | S11，需要實體裝置或安裝發行版 ATAK 的模擬機 |
 | 實體裝置、裝置之間互傳、ATAK 5.6 | 發布前要補 | 不在本計畫的模擬機驗收內 |
 
@@ -280,17 +317,19 @@ V1 到 V5、V8 決定階段二的做法；V6、V7 決定「更新後要不要提
 | 事項 | 使用者的決定 | 在計畫中的位置 |
 |---|---|---|
 | 正式版的簽章 | 走 tak.gov TPP 簽章流程 | 5.1 節、S11 |
+| 第一個 TPP 正式版 | `v0.2.0`，宣告 API 維持 `5.6.0`；公開名稱 `TWVehicles`；只保留 `civ` flavor；簽章只來自 `local.properties` 的選用設定 | S11 的現況 |
 | 下載來源 | 交給 ATAK 原本的機制處理，外掛只註冊認得模型包的匯入處理器 | 1.3 節、第 5 節；S8 不做 |
 | 名稱衝突 | 外部包可以強制取代 | 3.1 節 |
 | 模型包簽章 | 模型包本身不需要簽章（選項 A）；只做第 4 節的完整性檢查 | 4.1 節；S1 不含簽章工具 |
 | 匯入前的摘要確認 | 加入，列入必做 | 4.1 節、第 3 節、S3、S5、V8 |
+| 外部包之間的取代 | 可以，後安裝者生效 | 3.1 節、S3 |
 
 ### 待使用者確認
 
-1. **外部包之間是否也能互相取代**（3.1 節）。計畫暫定可以，後安裝者生效。若只允許取代內建模型，實作較簡單，但換來源時要先移除舊包。
+目前沒有。
 
 ### 沿用建議，未經使用者確認
 
-3. **APK 保留內建的 55 個模型。** 新裝置不必先匯入就能使用，之後的模型包可以取代它們。
+3. **APK 保留內建的 56 個模型。** 新裝置不必先匯入就能使用，之後的模型包可以取代它們。
 4. **先做成一包。** 分包可以只更新一部分，但各裝置的版本與安裝順序組合更難管理；在外部包可以互相取代的前提下更是如此。
 5. **優先支援的來源：一般 HTTPS 伺服器與資料包。** 兩者都由 ATAK 內建機制處理。TAK Server 的檔案網址沒有副檔名，等 V3 之後的驗證再決定是否列為支援。

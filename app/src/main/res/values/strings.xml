@@ -2,4 +2,35 @@
 <resources>
     <string name="app_name">TW Vehicle Models</string>
     <string name="app_desc">Adds Taiwan public-service vehicle models to the ATAK Vehicle Models palette</string>
+
+    <!-- Model pack confirmation (PackConfirmDialog) -->
+    <string name="pack_dialog_title">安裝車輛模型包？</string>
+    <string name="pack_install">安裝</string>
+    <string name="pack_cancel">取消</string>
+    <string name="pack_header">「%1$s」\nID：%2$s　版本：%3$d</string>
+    <string name="pack_installed_version">目前已安裝版本 %1$d，安裝後升級為版本 %2$d。</string>
+    <string name="pack_not_installed">尚未安裝過這個包。</string>
+    <string name="pack_overridden_header">將取代 %1$d 個既有模型：</string>
+    <string name="pack_overridden_item">%1$s（目前來自 %2$s）</string>
+    <string name="pack_override_note">若要恢復被取代的模型，請刪除資料夾 atak/tools/tw_vehicle_models/packs/%1$s/，再重新啟動 ATAK。</string>
+    <string name="pack_added_header">新增 %1$d 個模型：</string>
+    <string name="pack_updated_header">更新 %1$d 個模型：</string>
+    <string name="pack_removed_header">移除 %1$d 個模型：</string>
+    <string name="pack_removed_item_restored">%1$s（恢復為 %2$s）</string>
+    <string name="pack_shadowed_header">%1$d 個模型被較晚安裝的包取代，不會生效：</string>
+    <string name="pack_shadowed_item">%1$s（維持 %2$s）</string>
+    <string name="pack_unchanged">未變更 %1$d 個模型。</string>
+    <string name="pack_more">……共 %1$d 個</string>
+    <string name="pack_unsigned_note">模型包沒有簽章，請只安裝來自已知來源的包。</string>
+    <string name="pack_builtin">內建</string>
+
+    <!-- Notifications (PackImportController) -->
+    <string name="pack_notify_installed_title">已安裝車輛模型包 %1$s 版本 %2$d</string>
+    <string name="pack_notify_installed_msg">新增 %1$d、更新 %2$d、取代 %3$d、移除 %4$d 個模型</string>
+    <string name="pack_notify_overridden">被取代：%1$s</string>
+    <string name="pack_notify_rejected_title">車輛模型包被拒絕：%1$s</string>
+    <string name="pack_notify_rejected_msg">%1$s（完整原因見 import/rejected/）</string>
+    <string name="pack_notify_failed_title">車輛模型包安裝失敗：%1$s</string>
+    <string name="pack_notify_cancelled_title">已取消安裝車輛模型包 %1$s</string>
+    <string name="pack_notify_cancelled_msg">檔案已移到 import/cancelled/，不會再詢問。</string>
 </resources>

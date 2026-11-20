@@ -21,6 +21,9 @@
 -keepattributes SourceFile,LineNumberTable
 
 -applymapping <atak.proguard.mapping>
+# Plugin-specific package for repackaged classes (TPP requirement). A literal,
+# so the TPP source archive does not depend on a generated file.
+-repackageclasses atakplugin.twvehicles
 
 -keepattributes *Annotation*
 -keepattributes Signature, InnerClasses
