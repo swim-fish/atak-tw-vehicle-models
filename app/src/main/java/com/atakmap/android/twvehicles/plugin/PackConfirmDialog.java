@@ -17,9 +17,13 @@ import java.util.Map;
  * the models that will be overridden (listed first and highlighted, with their current
  * owner), added, updated, removed or stay shadowed by a pack installed later. Buttons
  * 安裝 and 取消; the dialog cannot be dismissed otherwise, so exactly one of the two
- * callbacks runs, unless the dialog is dismissed by the plugin stopping.
+ * callbacks runs. When the dialog goes away without an answer (the plugin stopped, or the
+ * Activity that hosts it, for example ATAK's settings screen, is closing), {@code onLost}
+ * runs instead, so the caller can ask again elsewhere.
  *
- * <p>Must be called on the UI thread with an Activity context (the MapView's).
+ * <p>Must be called on the UI thread with an Activity context (the MapView's). Texts are
+ * read from {@code plugin}, which the caller passes localised to the chosen UI language
+ * ({@link PluginLocale#localized}).
  */
 final class PackConfirmDialog {
 
@@ -30,7 +34,7 @@ final class PackConfirmDialog {
     }
 
     static AlertDialog show(Context ui, Context plugin, PackInstaller.Summary s,
-            Runnable onInstall, Runnable onCancel) {
+            Runnable onInstall, Runnable onCancel, Runnable onLost) {
         SpannableStringBuilder sb = new SpannableStringBuilder();
         sb.append(plugin.getString(R.string.pack_header, s.title, s.packId, s.version));
         sb.append('\n');
@@ -121,6 +125,12 @@ final class PackConfirmDialog {
                         })
                 .create();
         d.setCanceledOnTouchOutside(false);
+        d.setOnDismissListener(dialog -> {
+            if (!answered[0]) {
+                answered[0] = true;
+                onLost.run();
+            }
+        });
         d.show();
         return d;
     }
@@ -141,10 +151,13 @@ final class PackConfirmDialog {
         }
     }
 
-    /** "builtin@13" -> "內建 builtin@13"; pack owners unchanged. */
+    /**
+     * "builtin@13" -> "Built-in builtin@13" (or 內建 in zh-TW); pack owners unchanged.
+     * {@code plugin} is the localised plugin context ({@link PluginLocale#localized}).
+     */
     static String owner(Context plugin, String owner) {
         return owner.startsWith(AssetModelSource.ID + "@")
-                ? plugin.getString(R.string.pack_builtin) + " " + owner
+                ? plugin.getString(R.string.pack_builtin, owner)
                 : owner;
     }
 }

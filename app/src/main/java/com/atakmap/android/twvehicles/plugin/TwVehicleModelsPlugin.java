@@ -1,8 +1,10 @@
 package com.atakmap.android.twvehicles.plugin;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 
 import com.atak.plugins.impl.PluginContextProvider;
+import com.atakmap.app.preferences.ToolsPreferenceFragment;
 import com.atakmap.coremap.log.Log;
 
 import gov.tak.api.plugin.IPlugin;
@@ -26,8 +28,18 @@ import gov.tak.api.plugin.IServiceController;
  *
  * <p>On start: recover from an interrupted install, register {@code builtin} and the
  * packs, then offer the packs dropped into {@code import/} ({@link PackImportController}).
+ *
+ * <p>The plugin has no toolbar action. Its only screen is an entry under ATAK Settings &gt;
+ * Tool Preferences ({@link TwVehicleModelsPreferenceFragment}), registered with
+ * {@link ToolsPreferenceFragment#register} in {@link #onStart()} and removed in
+ * {@link #onStop()}. ATAK has no {@code gov.tak.api} counterpart for tool preferences, so
+ * the plugin uses the same static registry that MapComponent-based plugins use.
+ *
+ * <p>UI texts are English or Taiwan Traditional Chinese, chosen in the settings screen
+ * ({@link PluginLocale}); the entry is registered again when the choice changes.
  */
-public class TwVehicleModelsPlugin implements IPlugin {
+public class TwVehicleModelsPlugin implements IPlugin,
+        TwVehicleModelsPreferenceFragment.Host {
 
     static final String TAG = "TwVehicleModelsPlugin";
 
@@ -65,16 +77,60 @@ public class TwVehicleModelsPlugin implements IPlugin {
         }
         imports = new PackImportController(pluginContext, installer, this::reregister);
         imports.start();
+        registerPreferences();
     }
 
     @Override
     public void onStop() {
+        try {
+            ToolsPreferenceFragment.unregister(TwVehicleModelsPreferenceFragment.PREF_KEY);
+        } catch (Exception e) {
+            Log.w(TAG, "Failed to remove the settings entry", e);
+        }
+        TwVehicleModelsPreferenceFragment.clearHost();
         if (imports != null) {
             imports.stop();
             imports = null;
         }
         registry.unregisterAll();
         installer = null;
+    }
+
+    @Override
+    public PackInstaller installer() {
+        return installer;
+    }
+
+    @Override
+    public PackImportController imports() {
+        return imports;
+    }
+
+    /**
+     * The UI language changed in the settings screen (UI thread): register the settings
+     * entry again so its title follows. {@link ToolsPreferenceFragment#register} replaces
+     * the entry with the same key, and Specific Tool Preferences lists the entries again
+     * in its onResume, so the new title shows when the user goes back to that list.
+     */
+    @Override
+    public void languageChanged() {
+        if (installer != null && imports != null)
+            registerPreferences();
+    }
+
+    /** Add the settings entry under Tool Preferences, titled in the chosen UI language. */
+    private void registerPreferences() {
+        try {
+            Context text = PluginLocale.localized(pluginContext);
+            Drawable icon = pluginContext.getDrawable(R.drawable.ic_launcher);
+            ToolsPreferenceFragment.register(new ToolsPreferenceFragment.ToolPreference(
+                    text.getString(R.string.pref_screen_title),
+                    text.getString(R.string.pref_screen_summary),
+                    TwVehicleModelsPreferenceFragment.PREF_KEY, icon,
+                    new TwVehicleModelsPreferenceFragment(pluginContext, this)));
+        } catch (Exception e) {
+            Log.e(TAG, "Failed to add the settings entry", e);
+        }
     }
 
     /** Register builtin and the installed packs, and record the overrides applied. */

@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Taiwan Traditional Chinese (zh-TW). The only Chinese of the plugin: any Chinese system
+    language, and the 中文（臺灣） choice in the settings screen, resolve to this file
+    (PluginLocale). Keep the same keys and format arguments as values/strings.xml.
+-->
+<resources>
+    <string name="app_name">TW Vehicle Models</string>
+    <string name="app_desc">在 ATAK 車輛模型面板加入臺灣公務車輛模型</string>
+
+    <!-- Model pack confirmation (PackConfirmDialog) -->
+    <string name="pack_dialog_title">安裝車輛模型包？</string>
+    <string name="pack_install">安裝</string>
+    <string name="pack_cancel">取消</string>
+    <string name="pack_header">「%1$s」\nID：%2$s　版本：%3$d</string>
+    <string name="pack_installed_version">目前已安裝版本 %1$d，安裝後升級為版本 %2$d。</string>
+    <string name="pack_not_installed">尚未安裝過這個包。</string>
+    <string name="pack_overridden_header">將取代 %1$d 個既有模型：</string>
+    <string name="pack_overridden_item">%1$s（目前來自 %2$s）</string>
+    <string name="pack_override_note">若要還原被取代的模型，請在 Settings > Tool Preferences > Specific Tool Preferences >「臺灣車輛模型」移除模型包 %1$s。</string>
+    <string name="pack_added_header">新增 %1$d 個模型：</string>
+    <string name="pack_updated_header">更新 %1$d 個模型：</string>
+    <string name="pack_removed_header">移除 %1$d 個模型：</string>
+    <string name="pack_removed_item_restored">%1$s（還原為 %2$s）</string>
+    <string name="pack_shadowed_header">%1$d 個模型被較晚安裝的包取代，不會生效：</string>
+    <string name="pack_shadowed_item">%1$s（維持 %2$s）</string>
+    <string name="pack_unchanged">未變更 %1$d 個模型。</string>
+    <string name="pack_more">……共 %1$d 個</string>
+    <string name="pack_unsigned_note">模型包沒有簽章，請只安裝來自已知來源的包。</string>
+    <string name="pack_builtin">內建 %1$s</string>
+    <!-- Joins model names and folder names in lists -->
+    <string name="list_separator">、</string>
+
+    <!-- Notifications (PackImportController) -->
+    <string name="pack_notify_installed_title">已安裝車輛模型包 %1$s 版本 %2$d</string>
+    <string name="pack_notify_installed_msg">新增 %1$d、更新 %2$d、取代 %3$d、移除 %4$d 個模型</string>
+    <string name="pack_notify_overridden">被取代：%1$s</string>
+    <string name="pack_notify_rejected_title">車輛模型包被拒絕：%1$s</string>
+    <string name="pack_notify_rejected_msg">原因（英文）：%1$s（完整原因見 import/rejected/）</string>
+    <string name="pack_notify_failed_title">車輛模型包安裝失敗：%1$s</string>
+    <string name="pack_notify_cancelled_title">已取消安裝車輛模型包 %1$s</string>
+    <string name="pack_notify_cancelled_msg">檔案已移到 import/cancelled/，不會再詢問。</string>
+
+    <!-- Settings screen (TwVehicleModelsPreferenceFragment) -->
+    <string name="pref_screen_title">臺灣車輛模型</string>
+    <string name="pref_screen_summary">版本、匯入與更新模型包、檢查模型檔案</string>
+    <string name="pref_loading">讀取中……</string>
+    <string name="pref_unavailable">套件尚未啟動，無法執行這個動作。</string>
+
+    <string name="pref_language_header">語言</string>
+    <string name="pref_language_title">套件語言 / Plugin language</string>
+    <string name="pref_language_system">依系統設定</string>
+    <string name="pref_language_system_summary">依系統設定（目前為 %1$s）</string>
+    <string name="pref_language_english">English</string>
+    <string name="pref_language_chinese">中文（臺灣）</string>
+
+    <string name="pref_versions_header">版本</string>
+    <string name="pref_version_plugin_title">套件版本</string>
+    <string name="pref_version_plugin_summary">%1$s\n完整版本：%2$s</string>
+    <string name="pref_version_catalog_title">內建模型目錄</string>
+    <string name="pref_version_catalog_summary">catalog v%1$s，%2$d 個模型、%3$d 個別名</string>
+    <string name="pref_version_atak_title">ATAK 版本</string>
+    <string name="pref_version_atak_summary">建置目標：ATAK %1$s 以上\n目前執行：%2$s</string>
+
+    <string name="pref_packs_header">模型包</string>
+    <string name="pref_import_title">匯入</string>
+    <string name="pref_import_summary">選擇 .twvm 模型包，複製到 atak/tools/tw_vehicle_models/import/，經檢查後顯示安裝確認畫面</string>
+    <string name="pref_update_title">更新</string>
+    <string name="pref_update_summary">選擇已安裝模型包的新版 .twvm；版本較高時升級，版本相同或較低時拒絕</string>
+    <string name="pref_rescan_title">重新掃描匯入資料夾</string>
+    <string name="pref_rescan_summary">處理 import/ 資料夾內尚未處理的 .twvm，不必重新啟動 ATAK</string>
+    <string name="pref_check_title">檢查</string>
+    <string name="pref_check_summary">離線比對內建模型與已安裝模型包的 SHA-256，只回報結果，不修復</string>
+    <string name="pref_check_running">檢查中……</string>
+    <string name="pref_check_last_ok">上次檢查：%1$d 個模型檔案全部正常</string>
+    <string name="pref_check_last_issues">上次檢查：發現 %1$d 個問題</string>
+
+    <string name="pref_picker_import_title">選擇要匯入的模型包（.twvm）</string>
+    <string name="pref_picker_update_title">選擇要更新的模型包（.twvm）</string>
+    <string name="pref_import_queued">已複製「%1$s」，正在檢查。</string>
+    <string name="pref_import_failed">無法匯入「%1$s」。原因（英文）：%2$s</string>
+    <string name="pref_rescan_result">匯入資料夾內有 %1$d 個新的模型包待處理</string>
+    <string name="pref_rescan_none">匯入資料夾內沒有新的模型包</string>
+
+    <string name="pref_installed_header">已安裝的模型包</string>
+    <string name="pref_installed_none">尚未安裝任何模型包</string>
+    <string name="pref_installed_item_summary">ID：%1$s　版本：%2$d　安裝順序：%3$d\n%4$s</string>
+    <string name="pref_installed_models">%1$d 個模型，取代 %2$d 個</string>
+    <string name="pref_installed_models_unknown">無法讀取 catalog.json</string>
+    <string name="pref_pack_detail">ID：%1$s\n版本：%2$d\n安裝順序：%3$d\n模型數：%4$s\n安裝時間：%5$s\n更新時間：%6$s</string>
+    <string name="pref_pack_overrides_header">目前取代 %1$d 個模型：</string>
+    <string name="pref_pack_no_overrides">沒有取代其他來源的模型。</string>
+    <string name="pref_pack_override_item">%1$s（原為 %2$s）</string>
+    <string name="pref_pack_remove">移除</string>
+    <string name="pref_close">關閉</string>
+    <string name="pref_remove_title">移除模型包？</string>
+    <string name="pref_remove_message">將刪除「%1$s」（%2$s，版本 %3$d）與資料夾 packs/%2$s/。它的模型會從面板移除，被它取代的模型還原為原本的來源。地圖上已放置的項目要在 ATAK 重新啟動或收到新的 CoT 後才會更新。</string>
+    <string name="pref_removed">已移除模型包 %1$s</string>
+    <string name="pref_remove_failed">無法移除模型包 %1$s。原因（英文）：%2$s</string>
+
+    <string name="pref_download_header">下載</string>
+    <string name="pref_download_url_title">模型包下載網址</string>
+    <string name="pref_download_url_summary">之後可從 GitHub Release 等網址下載模型包，目前僅儲存設定</string>
+    <string name="pref_download_url_set">%1$s\n之後可從這個網址下載模型包，目前僅儲存設定，不會下載</string>
+    <string name="pref_download_url_dialog">輸入 http:// 或 https:// 開頭的網址，例如 GitHub Release 頁面。留白表示不設定。這個版本只儲存網址，不會下載。</string>
+    <string name="pref_download_url_save">儲存</string>
+    <string name="pref_download_url_invalid">網址必須以 http:// 或 https:// 開頭，並包含主機名稱</string>
+
+    <string name="check_title">檢查結果</string>
+    <string name="check_ok_all">全部 %1$d 個模型檔案的 SHA-256 與目錄一致。</string>
+    <string name="check_issues">發現 %1$d 個問題，詳見下方。這項檢查不會修改任何檔案。</string>
+    <string name="check_source_builtin">內建（catalog v%1$s）：%2$d 個正常</string>
+    <string name="check_source_pack">%1$s 版本 %2$s：%3$d 個正常</string>
+    <string name="check_missing">遺失 %1$d 個：</string>
+    <string name="check_damaged">損毀（SHA-256 不符）%1$d 個：</string>
+    <string name="check_problems">包內容問題（英文原文）：</string>
+    <string name="check_builtin_hint">內建模型會在下次啟動套件時自動從 APK 還原。</string>
+    <string name="check_pack_hint">模型包的檔案無法自動還原，請重新安裝這個模型包（需提高版本，或先移除再匯入）。</string>
+    <string name="check_unlisted">packs/ 內有 %1$d 個未登記在 state.json 的資料夾（不會載入）：%2$s</string>
+</resources>

@@ -312,7 +312,7 @@ packs, then handles every `*.twvm` in `import/`, one at a time in name order:
    their current owner (`內建 builtin@13`, `test-a@1`), followed by new, updated and
    removed models, and models that a pack installed later keeps (they will not take
    effect). When the map is not ready yet, the dialog waits until it can be shown.
-4. **安裝**: the pack is extracted to a temporary folder under `packs/`, which then
+4. **Install** (安裝): the pack is extracted to a temporary folder under `packs/`, which then
    replaces `packs/<id>/` by renaming; `packs/state.json` is updated, the staging copy and
    the file in `import/` are deleted, all models are registered again and a notification
    lists the counts and the overridden models. The new registration is applied to ATAK
@@ -320,7 +320,7 @@ packs, then handles every `*.twvm` in `import/`, one at a time in name order:
    is replaced while holding ATAK's cache lock, so items on the map never find their
    model missing (log: `Registration diff: N added, N changed, N removed, N unchanged,
    N alias changes`).
-5. **取消**: the staging copy is deleted and the file is moved to `import/cancelled/`, so
+5. **Cancel** (取消): the staging copy is deleted and the file is moved to `import/cancelled/`, so
    it is not offered again at every start. Move it back to `import/` to be asked again.
    A dialog that was never answered (ATAK closed) leaves the file in `import/`; it is
    offered again at the next start.
@@ -356,9 +356,10 @@ another pack. It then **overrides** that model; no flag is needed.
   ```
 
   The version is the pack version, or the catalog version for `builtin`.
-- To undo an override, remove the pack that made it: delete `packs/<id>/` and restart
-  ATAK (an installed-packs screen with a Remove button is planned). The pack is dropped
-  from `state.json` and the overridden model is registered again.
+- To undo an override, remove the pack that made it: tap the pack under Installed model packs
+  in the settings screen and choose Remove (see Settings), or delete `packs/<id>/` and
+  restart ATAK. The pack is dropped from `state.json` and the overridden model is
+  registered again.
 
 Palette icons: ATAK caches one icon per category and archive file name
 (`atak/tools/vehicle_models/.iconcache/<category>/<archive stem>.png`) and renders it
@@ -407,6 +408,60 @@ earlier build) deletes nothing at the first start and records the current models
 reinstalled pack goes last. `overrides` and `registered` are rewritten after a
 registration that changed them and list the overrides and models in effect. Folders under `packs/` that `state.json` does not list are
 ignored (with a warning in the log); do not copy pack folders by hand.
+
+## Settings
+
+The plugin has no toolbar button. Its screen is **ATAK Settings > Tool Preferences > Specific Tool Preferences >
+TW Vehicle Models** (臺灣車輛模型 in Chinese; `TwVehicleModelsPreferenceFragment`, registered
+from the `IPlugin` with `ToolsPreferenceFragment.register()`; there is no `gov.tak.api`
+equivalent). Row names below are the English UI, with the zh-TW UI in brackets.
+
+- **Plugin language** (套件語言): System default (依系統設定), English, or 中文（臺灣）.
+  Stored in ATAK's preferences (`twvm_ui_language`: `system`, `en`, `zh-TW`). System
+  default shows Chinese for any Chinese system language (zh, zh-TW, zh-HK, zh-CN,
+  zh-Hant, zh-Hans...) and English otherwise; the only Chinese is Taiwan Traditional
+  Chinese (`res/values-zh-rTW`), English is the default (`res/values`). The plugin applies
+  it with `Context.createConfigurationContext()` on its own context (`PluginLocale`) and
+  never changes ATAK's locale. A change relabels the settings screen at once and
+  re-registers the Tool Preferences entry, whose new title shows when you go back to
+  Specific Tool Preferences; the action bar subtitle follows when the screen is opened
+  again. Dialogs, toasts and notifications use the new language from their next use, with
+  no ATAK restart. Model data (category and model names in `catalog.json`, carried in CoT)
+  and log messages are not localised. Pack rejection reasons stay in English, the same
+  messages as `tools/verify_pack.py` and `<file>.reason.txt`; the zh-TW UI labels them
+  原因（英文）.
+- **Versions** (版本): plugin version (`PLUGIN_VERSION` and the full version name),
+  built-in catalog (`catalog v13`, number of models and aliases), the ATAK plugin API the
+  build declares (`ATAK_VERSION`) and the running ATAK.
+- **Import** / **Update** (匯入／更新): pick a `.twvm` with ATAK's file browser (starts in
+  `Download/`). The file is copied into `import/` and handled exactly like a dropped file
+  (Installing a pack): same rules, version check, summary dialog, `rejected/` and
+  `cancelled/`. The picked file itself is not changed. Update is the same action; a higher
+  version of an installed id is an upgrade. While the settings screen is open the dialog
+  shows there; if the screen closes with the dialog open, it is asked again on the map.
+  The installed packs list is read again after an install, rejection or cancel.
+- **Rescan import folder** (重新掃描匯入資料夾): handle `*.twvm` in `import/` without
+  restarting ATAK.
+- **Check** (檢查): offline, read-only. Compares every extracted built-in archive with the
+  APK catalog's SHA-256, and for each installed pack checks `pack.json` (id and version as
+  in `state.json`), `catalog.json` against `catalog_sha256` and every archive against the
+  catalog. Lists missing and damaged archives and pack folders `state.json` does not
+  know. Nothing is repaired: built-in archives are restored at the next start, a pack has
+  to be installed again.
+- **Installed model packs** (已安裝的模型包): the packs of `state.json` in install order
+  with id, version, order, model count and overrides; install and update times are shown
+  in local time. Tap one for details and **Remove** (移除): `packs/<id>/` is moved aside,
+  the pack is dropped from `state.json`, the folder is deleted and all sources are
+  registered again, so the models it overrode come back. Items already on the map keep
+  the removed model until ATAK restarts or a new CoT arrives.
+- **Model pack download URL** (模型包下載網址): an http(s) URL with a host (for example a
+  GitHub Release) stored in ATAK's preferences (`twvm_download_url`); empty clears it.
+  This version only stores it; nothing is downloaded.
+
+The language and URL rows are plain preferences that open their own dialogs on the
+settings Activity (a `DialogPreference` inflated with the plugin context has no window
+token). File work runs on the import worker thread, the same one that installs packs, so
+a check or removal never overlaps an install.
 
 ## Acceptance
 

@@ -130,6 +130,16 @@ final class PackInstaller {
         return new File(root, IMPORT);
     }
 
+    /** {@code atak/tools/tw_vehicle_models/packs/}. */
+    File packsDir() {
+        return packsDir;
+    }
+
+    /** The built-in source (APK assets). */
+    AssetModelSource builtin() {
+        return builtin;
+    }
+
     synchronized PackState loadState() {
         return PackState.load(stateFile);
     }
@@ -347,6 +357,40 @@ final class PackInstaller {
         FileSystemUtils.delete(staged.file);
     }
 
+    /**
+     * Uninstall a pack (S9): move {@code packs/<id>/} aside to a temporary folder, drop the
+     * pack from {@code state.json}, then delete the folder. When {@code state.json} cannot be
+     * written the folder is put back. An interrupted removal leaves a {@code .tmp-*} folder
+     * that {@link #recover()} deletes. The caller registers the models again
+     * ({@link #sources}); models the pack had overridden then come back from their earlier
+     * source. Reinstalling the id later gives it a new install order.
+     */
+    synchronized void removePack(String id) throws Rejected {
+        PackState state = PackState.load(stateFile);
+        PackState.Pack p = state.find(id);
+        if (p == null)
+            throw new Rejected("pack " + id + " is not installed");
+        File dir = new File(packsDir, id);
+        File tmp = new File(packsDir, TMP_PREFIX + UUID.randomUUID());
+        boolean moved = false;
+        if (IOProviderFactory.exists(dir)) {
+            if (!IOProviderFactory.renameTo(dir, tmp))
+                throw new Rejected("cannot move " + dir + " aside");
+            moved = true;
+        }
+        state.packs.remove(p);
+        try {
+            state.save(stateFile);
+        } catch (Exception e) {
+            if (moved)
+                IOProviderFactory.renameTo(tmp, dir);
+            throw new Rejected("cannot write " + stateFile + ": " + e.getMessage());
+        }
+        if (moved)
+            FileSystemUtils.delete(tmp);
+        Log.i(TAG, "Removed pack " + id + "@" + p.version + " (order " + p.order + ")");
+    }
+
     private void checkVersion(JSONObject pack, PackState state) throws Exception {
         String id = pack.getString("id");
         int version = pack.getInt("version");
@@ -505,6 +549,38 @@ final class PackInstaller {
     /** Move an import file to {@code import/cancelled/}, so it is not offered again. */
     File moveToCancelled(File f) {
         return moveTo(f, CANCELLED);
+    }
+
+    /**
+     * Copy a {@code .twvm} picked in the settings screen into {@code import/}, under a
+     * name that is not taken yet, so that it goes through the same folder-drop flow
+     * ({@link PackImportController}). {@code src} itself is never changed. The copy is
+     * written as a hidden {@code .part} file first, so a scan never sees half a pack.
+     */
+    File copyToImport(File src) throws Exception {
+        long size = IOProviderFactory.length(src);
+        if (size > PackVerifier.MAX_PACK_BYTES)
+            throw new Exception(size + " bytes, over " + PackVerifier.MAX_PACK_BYTES);
+        File dir = importDir();
+        if (!IOProviderFactory.exists(dir) && !IOProviderFactory.mkdirs(dir))
+            throw new Exception("cannot create " + dir);
+        String name = src.getName();
+        if (!name.toLowerCase(java.util.Locale.ROOT).endsWith(EXTENSION))
+            name = name + EXTENSION;
+        File dst = new File(dir, name);
+        for (int i = 1; IOProviderFactory.exists(dst); i++)
+            dst = new File(dir, stem(name) + "-" + i + EXTENSION);
+        File part = new File(dir, "." + dst.getName() + ".part");
+        try {
+            copyLimited(src, part, PackVerifier.MAX_PACK_BYTES);
+            if (!IOProviderFactory.renameTo(part, dst))
+                throw new Exception("cannot rename " + part + " to " + dst);
+        } finally {
+            if (IOProviderFactory.exists(part))
+                FileSystemUtils.delete(part);
+        }
+        Log.i(TAG, "Copied " + src + " to " + dst);
+        return dst;
     }
 
     /** Delete an import file after it was installed. */

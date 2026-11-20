@@ -211,6 +211,8 @@ android {
          applicationVariants.all { variant ->
              variant.resValue "string", "versionName", variant.versionName
              buildConfigField 'String', 'ATAK_PACKAGE_NAME', '"com.atakmap.app.civ"'
+             // ATAK plugin API the build declares, shown in the settings screen
+             buildConfigField 'String', 'ATAK_VERSION', "\"${ATAK_VERSION}\""
         }
     }
 

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Settings screen of the plugin (Tool Preferences). Hosted by
+    TwVehicleModelsPreferenceFragment, which fills in the summaries, the installed packs
+    and the click actions. The fragment also sets every title and summary again from the
+    plugin context localised to the chosen UI language (PluginLocale), so the texts here
+    only show until then.
+-->
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <PreferenceCategory
+        android:layout="@layout/pref_category"
+        android:key="twvm_language_header"
+        android:title="@string/pref_language_header"/>
+
+    <!-- A plain Preference: the fragment shows the choice in its own dialog on the
+         Activity (a DialogPreference made with the plugin context has no window token)
+         and stores PluginLocale.SYSTEM/ENGLISH/CHINESE under this key -->
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_ui_language"
+        android:title="@string/pref_language_title"
+        android:persistent="false"/>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_category"
+        android:key="twvm_versions_header"
+        android:title="@string/pref_versions_header"/>
+
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_version_plugin"
+        android:title="@string/pref_version_plugin_title"
+        android:selectable="false"/>
+
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_version_catalog"
+        android:title="@string/pref_version_catalog_title"
+        android:summary="@string/pref_loading"
+        android:selectable="false"/>
+
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_version_atak"
+        android:title="@string/pref_version_atak_title"
+        android:selectable="false"/>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_category"
+        android:key="twvm_packs_header"
+        android:title="@string/pref_packs_header"/>
+
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_import"
+        android:title="@string/pref_import_title"
+        android:summary="@string/pref_import_summary"/>
+
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_update"
+        android:title="@string/pref_update_title"
+        android:summary="@string/pref_update_summary"/>
+
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_rescan"
+        android:title="@string/pref_rescan_title"
+        android:summary="@string/pref_rescan_summary"/>
+
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_check"
+        android:title="@string/pref_check_title"
+        android:summary="@string/pref_check_summary"/>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_category"
+        android:key="twvm_installed_header"
+        android:title="@string/pref_installed_header"/>
+
+    <PreferenceCategory
+        android:layout="@layout/pref_category"
+        android:key="twvm_download_header"
+        android:title="@string/pref_download_header"/>
+
+    <!-- A plain Preference for the same reason; the fragment edits the stored URL
+         (same key) in its own dialog on the Activity -->
+    <Preference
+        android:layout="@layout/pref_item"
+        android:key="twvm_download_url"
+        android:title="@string/pref_download_url_title"
+        android:summary="@string/pref_download_url_summary"
+        android:persistent="false"/>
+
+</PreferenceScreen>

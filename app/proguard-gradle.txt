@@ -97,3 +97,8 @@
 ## dontwarn and keep directives
 ######################################################################
 
+
+# Settings screen: ATAK may re-create the fragment by class name
+-keep class * extends com.atakmap.android.preference.PluginPreferenceFragment {
+    public <init>();
+}

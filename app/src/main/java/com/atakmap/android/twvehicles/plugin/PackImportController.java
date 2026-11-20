@@ -15,8 +15,10 @@ import com.atakmap.coremap.log.Log;
 import java.io.File;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Deque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -40,6 +42,14 @@ import java.util.concurrent.TimeUnit;
  * <p>Packs are processed strictly one after another, because each install changes the
  * version check and the summary of the next pack.
  *
+ * <p>The settings screen ({@link TwVehicleModelsPreferenceFragment}) uses the same path: a
+ * picked file is copied into {@code import/} ({@link #importFile}) or the folder is
+ * scanned again ({@link #rescan}), and the file is queued like one found at start. While
+ * the settings screen is shown, the dialog opens on it ({@link #setDialogHost}); when that
+ * screen closes with the dialog open, the dialog is asked again on the map. Removing a
+ * pack ({@link #removePack}) and the read-only check run on the same worker thread, so
+ * they never overlap an install.
+ *
  * <p>The S5 import resolver is meant to reuse this path: {@code beginImport()} calls
  * {@link PackInstaller#preparePack} and returns, then the same dialog, commit and
  * notifications run, except that the resolver never moves or deletes its source file.
@@ -55,14 +65,25 @@ final class PackImportController {
         void run();
     }
 
+    /** Result of a settings action, delivered on the UI thread. */
+    interface Done<T> {
+        void done(T result, String error);
+    }
+
     private final Context plugin;
     private final PackInstaller installer;
     private final Reregister reregister;
     private final Handler ui = new Handler(Looper.getMainLooper());
     private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    // Worker thread only: packs waiting, and the one being checked or waiting for an answer
     private final Deque<File> queue = new ArrayDeque<>();
+    private File current;
     private volatile boolean stopped;
+    // UI thread only
     private AlertDialog dialog;
+    private Context dialogContext;
+    private Activity dialogHost;
+    private Runnable onPacksChanged;
 
     PackImportController(Context plugin, PackInstaller installer, Reregister reregister) {
         this.plugin = plugin;
@@ -77,9 +98,106 @@ final class PackImportController {
             if (!files.isEmpty())
                 Log.i(TAG, "Found " + files.size() + " model pack(s) in "
                         + installer.importDir());
-            queue.addAll(files);
-            next();
+            enqueue(files);
         });
+    }
+
+    /**
+     * Scan {@code import/} again and queue the packs that are not queued yet. Reports the
+     * number of packs queued now.
+     */
+    void rescan(Done<Integer> done) {
+        submit(() -> {
+            int n = enqueue(installer.pendingImports());
+            Log.i(TAG, "Rescan of " + installer.importDir() + ": " + n + " new pack(s)");
+            post(done, n, null);
+        });
+    }
+
+    /**
+     * Copy a picked {@code .twvm} into {@code import/} (a file already in {@code import/}
+     * is used as it is) and queue it. Reports the file in {@code import/}.
+     */
+    void importFile(File picked, Done<File> done) {
+        submit(() -> {
+            File f;
+            try {
+                File parent = picked.getAbsoluteFile().getParentFile();
+                boolean inImport = parent != null && parent.getCanonicalPath()
+                        .equals(installer.importDir().getCanonicalPath())
+                        && picked.getName().toLowerCase(Locale.ROOT)
+                                .endsWith(PackInstaller.EXTENSION);
+                f = inImport ? picked : installer.copyToImport(picked);
+            } catch (Exception e) {
+                Log.w(TAG, "Cannot copy " + picked + " to " + installer.importDir(), e);
+                post(done, null, e.getMessage() != null ? e.getMessage() : e.toString());
+                return;
+            }
+            post(done, f, null);
+            enqueue(Collections.singletonList(f));
+        });
+    }
+
+    /** Uninstall a pack and register everything again (S9). */
+    void removePack(String id, Done<Boolean> done) {
+        submit(() -> {
+            try {
+                installer.removePack(id);
+            } catch (PackInstaller.Rejected r) {
+                Log.w(TAG, "Cannot remove pack " + id + ": " + r.getMessage());
+                post(done, false, r.getMessage());
+                return;
+            }
+            ui.post(() -> {
+                if (!stopped)
+                    reregister.run();
+                if (done != null)
+                    done.done(true, null);
+            });
+        });
+    }
+
+    /** Run read-only work (settings overview, check) on the worker thread. */
+    void execute(Runnable r) {
+        submit(r);
+    }
+
+    /**
+     * Show confirmation dialogs on this Activity (ATAK's settings screen) while it is
+     * shown; UI thread.
+     */
+    void setDialogHost(Activity host) {
+        dialogHost = host;
+    }
+
+    /**
+     * The settings screen is closing: new dialogs go to the map again, and an open dialog
+     * on {@code host} is closed and asked again on the map; UI thread.
+     */
+    void releaseDialogHost(Activity host) {
+        if (dialogHost == host)
+            dialogHost = null;
+        if (dialog != null && dialogContext == host) {
+            try {
+                dialog.dismiss();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    /**
+     * Run {@code r} on the UI thread after a pack was installed, rejected, failed or
+     * cancelled, so the settings screen can list the installed packs again; null clears
+     * it. UI thread.
+     */
+    void setOnPacksChanged(Runnable r) {
+        onPacksChanged = r;
+    }
+
+    /** Clear the callback if it is still {@code r}; UI thread. */
+    void clearOnPacksChanged(Runnable r) {
+        if (onPacksChanged == r)
+            onPacksChanged = null;
     }
 
     /** Stop offering packs; an open dialog is dismissed without an answer. */
@@ -104,12 +222,28 @@ final class PackImportController {
 
     // ---- worker thread ------------------------------------------------------------------
 
+    /** Queue files that are not queued or in progress; returns how many were added. */
+    private int enqueue(List<File> files) {
+        int n = 0;
+        for (File f : files) {
+            if (f.equals(current) || queue.contains(f))
+                continue;
+            queue.add(f);
+            n++;
+        }
+        if (current == null)
+            next();
+        return n;
+    }
+
     private void next() {
+        current = null;
         if (stopped)
             return;
         File f = queue.poll();
         if (f == null)
             return;
+        current = f;
         PackInstaller.Staged staged;
         try {
             staged = installer.preparePack(f);
@@ -125,9 +259,12 @@ final class PackImportController {
         Log.w(TAG, "Rejected model pack " + f + ": " + TextUtils.join("; ", reasons));
         File moved = installer.moveToRejected(f, reasons);
         Log.i(TAG, "Moved " + f.getName() + " to " + moved);
-        notify(NotificationUtil.RED, plugin.getString(titleRes, name),
-                plugin.getString(R.string.pack_notify_rejected_msg,
+        // The reason stays in English, as written by PackVerifier / PackInstaller and in
+        // the .reason.txt (same messages as tools/verify_pack.py); the template labels it
+        notify(NotificationUtil.RED, text().getString(titleRes, name),
+                text().getString(R.string.pack_notify_rejected_msg,
                         reasons.isEmpty() ? "?" : reasons.get(0)));
+        ui.post(this::packsChanged);
     }
 
     private void install(PackInstaller.Staged staged) {
@@ -145,16 +282,17 @@ final class PackImportController {
             if (stopped)
                 return;
             reregister.run();
-            String msg = plugin.getString(R.string.pack_notify_installed_msg,
+            String msg = text().getString(R.string.pack_notify_installed_msg,
                     s.added.size(), s.updated.size(), s.overridden.size(),
                     s.removed.size());
             if (!s.overridden.isEmpty())
-                msg += "\n" + plugin.getString(R.string.pack_notify_overridden,
+                msg += "\n" + text().getString(R.string.pack_notify_overridden,
                         names(s.overridden));
             notify(s.overridden.isEmpty() ? NotificationUtil.GREEN : NotificationUtil.YELLOW,
-                    plugin.getString(R.string.pack_notify_installed_title, s.packId,
+                    text().getString(R.string.pack_notify_installed_title, s.packId,
                             s.version),
                     msg);
+            packsChanged();
         });
         next();
     }
@@ -166,9 +304,10 @@ final class PackImportController {
                 + staged.summary.version + "; moved " + staged.source.getName() + " to "
                 + moved);
         notify(NotificationUtil.WHITE,
-                plugin.getString(R.string.pack_notify_cancelled_title,
+                text().getString(R.string.pack_notify_cancelled_title,
                         staged.summary.packId),
-                plugin.getString(R.string.pack_notify_cancelled_msg));
+                text().getString(R.string.pack_notify_cancelled_msg));
+        ui.post(this::packsChanged);
         next();
     }
 
@@ -180,25 +319,48 @@ final class PackImportController {
             installer.cancel(staged);
             return;
         }
-        MapView mv = MapView.getMapView();
-        Context ctx = mv != null ? mv.getContext() : null;
-        boolean ready = ctx instanceof Activity && !((Activity) ctx).isFinishing()
-                && mv.getWindowToken() != null;
-        if (ready) {
+        Context ctx = null;
+        Activity host = dialogHost;
+        if (host != null && !host.isFinishing() && host.getWindow() != null
+                && host.getWindow().getDecorView().getWindowToken() != null) {
+            ctx = host;
+        } else {
+            MapView mv = MapView.getMapView();
+            Context c = mv != null ? mv.getContext() : null;
+            if (c instanceof Activity && !((Activity) c).isFinishing()
+                    && mv.getWindowToken() != null)
+                ctx = c;
+        }
+        if (ctx != null) {
             try {
-                dialog = PackConfirmDialog.show(ctx, plugin, staged.summary,
+                dialogContext = ctx;
+                dialog = PackConfirmDialog.show(ctx, text(), staged.summary,
                         () -> {
                             dialog = null;
+                            dialogContext = null;
                             submit(() -> install(staged));
                         },
                         () -> {
                             dialog = null;
+                            dialogContext = null;
                             submit(() -> cancel(staged));
+                        },
+                        () -> {
+                            // Closed without an answer: ask again (on the map), or drop
+                            // the staging copy when the plugin is stopping
+                            dialog = null;
+                            dialogContext = null;
+                            if (stopped)
+                                installer.cancel(staged);
+                            else
+                                ui.post(() -> ask(staged, 0));
                         });
                 Log.i(TAG, "Asking to install model pack " + staged.summary.packId + "@"
                         + staged.summary.version);
                 return;
             } catch (Exception e) {
+                dialog = null;
+                dialogContext = null;
                 Log.w(TAG, "Cannot show the model pack dialog yet", e);
             }
         }
@@ -217,6 +379,11 @@ final class PackImportController {
         }
     }
 
+    private <T> void post(Done<T> done, T result, String error) {
+        if (done != null)
+            ui.post(() -> done.done(result, error));
+    }
+
     private void notify(NotificationUtil.NotificationColor color, String title, String msg) {
         ui.post(() -> {
             try {
@@ -228,11 +395,30 @@ final class PackImportController {
         });
     }
 
+    /** The plugin context in the chosen UI language (read at every use). */
+    private Context text() {
+        return PluginLocale.localized(plugin);
+    }
+
+    /** The settings screen lists the installed packs again; UI thread. */
+    private void packsChanged() {
+        Runnable r = onPacksChanged;
+        if (r == null)
+            return;
+        try {
+            r.run();
+        } catch (Exception e) {
+            Log.w(TAG, "Settings refresh failed", e);
+        }
+    }
+
     private String names(Map<String, String> map) {
+        Context c = text();
+        String sep = c.getString(R.string.list_separator);
         List<String> keys = new ArrayList<>(map.keySet());
         if (keys.size() <= MAX_LISTED)
-            return TextUtils.join("、", keys);
-        return TextUtils.join("、", keys.subList(0, MAX_LISTED))
-                + plugin.getString(R.string.pack_more, keys.size());
+            return TextUtils.join(sep, keys);
+        return TextUtils.join(sep, keys.subList(0, MAX_LISTED))
+                + c.getString(R.string.pack_more, keys.size());
     }
 }
