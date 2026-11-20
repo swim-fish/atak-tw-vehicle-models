@@ -18,7 +18,7 @@ Current targets:
 | Declared plugin API | `ATAK_VERSION` = `5.6.0` (`com.atakmap.app@5.6.0.CIV`), compiled against the 5.7 SDK |
 | Verified on | ATAK-CIV 5.7.0.15 (emulator, developer build). ATAK 5.6 has not been run |
 | Flavor | `civ` only; TPP runs `assembleCivRelease` |
-| Source archive | `build/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip`, one root folder `atak-tw-vehicle-models/` (= `rootProject.name`; TPP names the APK after it) |
+| Source archive | `tpp/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip`, one root folder `atak-tw-vehicle-models/` (= `rootProject.name`; TPP names the APK after it) |
 | Public APK name | `ATAK-Plugin-TWVehicles-v<VERSION>-ATAK-<display>.apk`, e.g. `-ATAK-5.6+` |
 
 ## 1. Freeze the candidate
@@ -68,12 +68,12 @@ python tools/build_tpp_source.py --verify-build
 Dry run before committing: `python tools/build_tpp_source.py --worktree`
 packages the working tree (tracked and untracked files that are not ignored)
 with the same exclusions and checks, marks the provenance `"dirty": true` and
-writes `build/atak-tw-vehicle-models-source-tpp-v<VERSION>-worktree-NOT-FOR-UPLOAD.zip`.
+writes `tpp/atak-tw-vehicle-models-source-tpp-v<VERSION>-worktree-NOT-FOR-UPLOAD.zip`.
 Never upload it; `tools/stage_tpp_release.py` refuses it.
 
 ## 3. Submit to TPP (maintainer only)
 
-Upload `build/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip` at
+Upload `tpp/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip` at
 tak.gov/user_builds with a tak.gov account and select the ATAK version. Only the
 maintainer uploads and downloads; no script or agent does. Keep the returned
 bundle outside the repository and do not record its email-derived filename in
@@ -83,7 +83,7 @@ committed files or logs.
 
 ```powershell
 python tools/stage_tpp_release.py <TPP_BUNDLE> `
-  --source-zip build/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip
+  --source-zip tpp/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip
 ```
 
 The script writes `dist/release-v<VERSION>/` (gitignored, outside Gradle's

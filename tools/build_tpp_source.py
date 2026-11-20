@@ -24,7 +24,7 @@ Modes:
 Options: --allow-dirty (diagnostic only), --lfs-pull (fetch the model archives
 with `git lfs pull --include` before packaging), --ref, --out.
 
-Output: build/<rootProject.name>-source-tpp-v<PLUGIN_VERSION>.zip with one root
+Output: tpp/<rootProject.name>-source-tpp-v<PLUGIN_VERSION>.zip with one root
 folder named after rootProject.name, because TPP names the APK after it.
 
 Exit codes: 0 = ready (or dry run passed), 1 = at least one FAIL,
@@ -68,6 +68,9 @@ EXCLUDE_PREFIXES: tuple[str, ...] = (
     "blender/",
     # Local scratch directory
     "dev/",
+    # Earlier TPP source archives and staged releases (gitignored)
+    "tpp/",
+    "dist/",
     # Test sources (none yet; kept so future tests are not shipped)
     "app/src/test/",
     "app/src/androidTest/",
@@ -850,7 +853,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", type=Path, default=None,
-                    help="Output zip (default: build/<repo>-source-tpp-v<PLUGIN_VERSION>.zip).")
+                    help="Output zip (default: tpp/<repo>-source-tpp-v<PLUGIN_VERSION>.zip).")
     ap.add_argument("--ref", default="HEAD", help="Git ref to archive (default: HEAD).")
     ap.add_argument("--check-only", action="store_true",
                     help="Run static checks only; don't build the zip.")
@@ -877,7 +880,7 @@ def main() -> int:
     base = f"{name}-source-tpp-v{version}" if version else f"{name}-source-tpp"
     if WORKTREE:
         base += "-worktree-NOT-FOR-UPLOAD"
-    out_path = args.out or (root / "build" / f"{base}.zip")
+    out_path = args.out or (root / "tpp" / f"{base}.zip")
 
     sha = run(["git", "rev-parse", "--verify", f"{args.ref}^{{commit}}"], root, check=False)
     if sha.returncode != 0:

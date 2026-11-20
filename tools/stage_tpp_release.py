@@ -11,7 +11,7 @@ convention, verifies the APK signer and the source-archive provenance, and
 writes a provenance file. The procedure is docs/release/tpp-runbook.md.
 
     python tools/stage_tpp_release.py <TPP_BUNDLE.zip> \
-        --source-zip build/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip
+        --source-zip tpp/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip
 
     # Override anything auto-detection gets wrong:
     python tools/stage_tpp_release.py <bundle.zip> --version 0.2.0 \
@@ -190,7 +190,7 @@ def main() -> int:
                     help=f"Public short name in the APK filename (default: {DEFAULT_PUBLIC_NAME}).")
     ap.add_argument("--source-zip", type=Path, default=None,
                     help="The uploaded source archive (default: "
-                         "build/<repo>-source-tpp-v<VERSION>.zip).")
+                         "tpp/<repo>-source-tpp-v<VERSION>.zip).")
     ap.add_argument("--expected-signer", default=EXPECTED_SIGNER_SHA256,
                     help="Expected APK signer certificate SHA-256 (64 hex). Use on the "
                          "first bundle after confirming the signer.")
@@ -230,7 +230,7 @@ def main() -> int:
         atak_display = atak_display_from_version(configured_atak)
 
     out_dir = args.out or (root / "dist" / f"release-v{version}")
-    src_zip = args.source_zip or (root / "build" / f"{name}-source-tpp-v{version}.zip")
+    src_zip = args.source_zip or (root / "tpp" / f"{name}-source-tpp-v{version}.zip")
     if not src_zip.is_file():
         print("ERROR: source archive not found; pass --source-zip with the uploaded archive")
         return 1

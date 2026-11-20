@@ -464,9 +464,9 @@ Release distribution needs an APK built and signed through the TAK Third Party P
 
 ```bash
 python tools/build_tpp_source.py --check-only   # static gates
-python tools/build_tpp_source.py                # build/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip
+python tools/build_tpp_source.py                # tpp/atak-tw-vehicle-models-source-tpp-v<VERSION>.zip
 python tools/build_tpp_source.py --worktree     # dry run of uncommitted work, NOT FOR UPLOAD
-python tools/stage_tpp_release.py <TPP_BUNDLE> --source-zip build/...zip
+python tools/stage_tpp_release.py <TPP_BUNDLE> --source-zip tpp/...zip
 ```
 
 The source archive carries the real model archives (not Git LFS pointers) and leaves out

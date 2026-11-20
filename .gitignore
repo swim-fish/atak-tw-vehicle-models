@@ -22,3 +22,7 @@ docs/preview/atak_grid_rows*.png
 # Staged release assets (tools/stage_tpp_release.py); outside build/ so
 # `gradlew clean` cannot delete them
 dist/
+
+# TPP source archives for upload (tools/build_tpp_source.py), kept for later
+# releases; outside build/ so `gradlew clean` cannot delete them
+tpp/
