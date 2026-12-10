@@ -87,8 +87,11 @@ python tools/stage_tpp_release.py <TPP_BUNDLE> `
 ```
 
 The script writes `dist/release-v<VERSION>/` (gitignored, outside Gradle's
-`build/`): the renamed APK, the R8 mapping, the Fortify PDF, the dependency
-check report, the source archive and `provenance-v<VERSION>.json`. It refuses a
+`build/`): the renamed APK, the R8 mapping, the Fortify PDF, the CycloneDX SBOM
+(`bom.json` as `sbom-v<VERSION>.cdx.json`), the source archive and
+`provenance-v<VERSION>.json`. Bundles up to 0.2.0 had an OWASP dependency-check
+report instead of the SBOM; the script still keeps it when present. The `.aab`
+(with a code transparency signature), `bom.xml` and the raw logs stay out. It refuses a
 non-empty destination, a dirty or worktree source archive, a source commit
 other than `HEAD`, a version mismatch, and an unexpected APK signer.
 

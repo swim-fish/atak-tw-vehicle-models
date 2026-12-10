@@ -17,12 +17,13 @@ writes a provenance file. The procedure is docs/release/tpp-runbook.md.
     python tools/stage_tpp_release.py <bundle.zip> --version 0.2.0 \
         --atak-display 5.6+ --public-name TWVehicles
 
-What it produces in dist/release-v<VERSION>/ (6 assets):
+What it produces in dist/release-v<VERSION>/ (6 assets, 7 for an older
+bundle that still has a dependency-check report):
 
     ATAK-Plugin-<PUBLIC_NAME>-v<VERSION>-ATAK-<ATAK_DISPLAY>.apk   (from *-civ-release-unsigned.apk)
     mapping-v<VERSION>.txt                                          (from civRelease-app-mapping.txt)
     security-scan-v<VERSION>.pdf                                    (from fortify_scan_results.pdf)
-    dependency-check-v<VERSION>.html                                (from dependency-check-report.html)
+    sbom-v<VERSION>.cdx.json                                        (from bom.json, CycloneDX SBOM)
     source-archive-v<VERSION>.zip                                   (the uploaded source archive)
     provenance-v<VERSION>.json                                      (source/APK/signer SHA-256)
 
@@ -67,6 +68,15 @@ ESSENTIAL = [
     ("fortify-pdf",
      lambda b: b == "fortify_scan_results.pdf",
      "security-scan-v{ver}.pdf"),
+    ("sbom",
+     lambda b: b == "bom.json",
+     "sbom-v{ver}.cdx.json"),
+]
+
+# Kept when present. TPP bundles up to 0.2.0 shipped an OWASP dependency-check
+# report; from 0.3.0 (2026-12) they ship a CycloneDX SBOM (bom.json/bom.xml)
+# instead.
+OPTIONAL = [
     ("dep-check",
      lambda b: b == "dependency-check-report.html",
      "dependency-check-v{ver}.html"),
@@ -280,6 +290,10 @@ def main() -> int:
         for b in sorted(basenames):
             print(f"  - {b}")
         return 1
+    for label, pred, template in OPTIONAL:
+        hit = next((n for n in entries if pred(Path(n).name)), None)
+        if hit is not None:
+            plan.append((label, hit, template.format(**fmt)))
 
     # Verify the APK before creating the staging directory, so a failure
     # leaves nothing that looks release-ready.
