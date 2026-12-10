@@ -7,11 +7,13 @@ follows Semantic Versioning. The model catalog has its own version
 
 ## [Unreleased]
 
-## [0.3.0] — Unreleased — Settings screen, language switch and icon
+## [0.3.0] — 2026-12-10 — Settings screen, language switch and icon
 
-Second TPP submission. Minimum ATAK-CIV runtime: 5.6.0. Debug builds verified on
-ATAK-CIV 5.7.0.15 (emulator); the TPP-signed build has not been run on a
-device yet.
+Second TPP submission, built and signed by TPP on 2026-12-10. Minimum ATAK-CIV
+runtime: 5.6.0. The TPP-signed build was verified on a phone with the release
+build of ATAK-CIV 5.8.0.12 (installed over 0.2.0, signature accepted, 56 models
+registered, settings screen, SHA-256 check and language switch); debug builds on
+ATAK-CIV 5.7.0.15 (emulator). Pack import was not exercised on the phone.
 Model catalog: v13 (56 models, 3 aliases), unchanged.
 
 ### Added
@@ -103,6 +105,6 @@ Model catalog: v13 (56 models, 3 aliases).
 - Model catalog v9 to v11.
 
 [Unreleased]: #unreleased
-[0.3.0]: #030--unreleased--settings-screen-language-switch-and-icon
+[0.3.0]: #030--2026-12-10--settings-screen-language-switch-and-icon
 [0.2.0]: #020--2026-11-20--external-model-packs-and-tpp-release
 [0.1.0]: #010--2026-11-15--taiwan-vehicle-models
